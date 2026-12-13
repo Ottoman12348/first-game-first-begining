@@ -31,7 +31,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
-  - Kısa pas her zaman alıcıya ulaşır.
+  - A plase, C yerden şut, Boşluk yönlü çalım. Pas hedefi güç ve pas türüne göre gösterilir.
   - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
@@ -60,3 +60,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Kayıt yuvaları, yedek ve çakışma kontrolü eklendi. Kapalı yeteneklerin tanıtımı ve enerji çubukları gizlendi.
 - 2026-12-13, Codex: Devre arası yönetimi, taktikler, yedekler ve ileri pas kararları eklendi.
 - 2026-12-13, Codex: Transfer pazarı, satış onayı, haftalık görevler, oyuncu ve sezon geçmişi eklendi.
+- 2026-12-13, Codex: Şut çeşitleri, yönlü çalım, kaleci açı kapatma ve pas göstergesi eklendi.

@@ -56,15 +56,17 @@ function doPass(p,kind,q,pw){const t=p.t,b=S.ball;if(!q)return;const hp=pw!=null
  b.intended=q;b.passer=p;b.passTeam=t;t.st.pas++;
  if(hum&&!q.gk){S.ctrl=q;const iv=inVec();if(iv){q.ign=iv;q.ignT=3}}
  SFX.play('pass',hp?.35+pw*.6:lof?.85:.6,b.x)}
-function doShoot(p,pw,aim){const t=p.t,b=S.ball,gx=oppGoalX(t),gk=other(t).pl[0];
+function doShoot(p,pw,aim,key='KeyS'){
+ const placed=key==='KeyA',low=key==='KeyC';
+ const t=p.t,b=S.ball,gx=oppGoalX(t),gk=other(t).pl[0];
  let ty=aim?FH/2+Math.sign(aim)*(GW/2-.55):FH/2+(gk.y<FH/2?1:-1)*(GW/2-.6);
  const dist=HY(gx-b.x,ty-b.y);
  const e=((1.05-p.sht)*.9+pressure(p)*.7+Math.max(0,pw-.8)*2.5+dist/30)*(cpuT(t)?S.D.err:1);
- ty+=gs()*e*1.2;
- const sp=12.5+pw*11+p.sht*3,T=flightT(dist,sp),h=CL(R(.15,1.2)+pw*R(0,1.1)+Math.abs(gs())*e*.5,.1,3.6);
+ ty+=gs()*e*(placed?.66:1.2);
+ const sp=(12.5+pw*11+p.sht*3)*(placed?.82:1),T=flightT(dist,sp),h=CL(R(.15,1.2)+pw*R(0,1.1)+Math.abs(gs())*e*.5,.1,3.6);
  const ang=Math.atan2(ty-b.y,gx-b.x);
  release(p);p.kt=1;p.kp=pw;
- b.vx=Math.cos(ang)*sp;b.vy=Math.sin(ang)*sp;b.vz=Math.min(11,(h+GRAV*T*T/2)/T);b.spin=gs()*.12;b.shotBy=t;t.st.sut++;p.ms.sh++;
+ b.vx=Math.cos(ang)*sp;b.vy=Math.sin(ang)*sp;b.vz=low?.55:Math.min(11,(h+GRAV*T*T/2)/T);b.spin=gs()*.12;b.shotBy=t;t.st.sut++;p.ms.sh++;
  SFX.play('shot',.55+pw*.45,b.x);dust(b.x,b.y,8);if(pw>.75)shake(5)}
 function doSkill(p){if(!SKILLS_ON)return false;const t=p.t,sk=SKILLS[p.sk],b=S.ball,hum=t.human&&!S.demo;
  if(!sk){if(hum){toast(p.gk?'Kalecinin özel hareketi yok':'Özel hareket yalnızca Ender ve üstü oyuncularda');SFX.play('no')}return false}

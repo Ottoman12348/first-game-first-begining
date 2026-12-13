@@ -86,7 +86,8 @@ function aiGK(p,dt){const t=p.t,b=S.ball,gx=ownGoalX(t),dir=t.dir;
   if(c&&Math.abs(c.y-FH/2)<GW/2+1.2&&c.z<GH+.4){const ty=CL(c.y,GY1-.6,GY2+.6),tx=gx+dir*.7,d=HY(tx-p.x,ty-p.y);
    if(c.t<.62&&d>1.1&&p.dive<=0&&!(p.rec>0)){p.dive=p.diveT=.72;p.divZ=c.z;const s=Math.min(10.5,d/Math.max(.2,c.t-.05));p.vx=(tx-p.x)/d*s;p.vy=(ty-p.y)/d*s;p.divDir=Math.sign(ty-p.y)||1;p.divX=p.divDir*p.t.dir;SFX.play('dive',.8,p.x);return}
    seekTo(p,tx,ty,1.3);return}}
- const dx=b.x-gx,dy=b.y-FH/2,d=HY(dx,dy)||1,r=CL(d*.1,.8,4.2);
+ const dx=b.x-gx,dy=b.y-FH/2,d=HY(dx,dy)||1,duel=b.owner&&b.owner.t!==t&&d<15&&Math.abs(dy)<7;
+ const r=duel?CL(d*.42,1.1,5.2):CL(d*.1,.8,4.2);
  seekTo(p,gx+dx/d*r,CL(FH/2+dy/d*r,GY1-.4,GY2+.4),1.1)}
 
 function celebratePlan(t){const g=S.goalBy;for(const p of t.pl){
