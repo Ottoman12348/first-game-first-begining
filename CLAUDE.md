@@ -12,7 +12,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 ## Çalıştırma ve test
 - Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
 - Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
-- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --season (14 tam maç).
+- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --season (14 tam maç), python test.py --balance (24 eşit kadrolu maç).
 - Test kancaları:
   - `window.__S()` oyunun durumunu verir.
   - `window.__sim(n)` oyunu n kare ilerletir.
@@ -63,3 +63,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Transfer pazarı, satış onayı, haftalık görevler, oyuncu ve sezon geçmişi eklendi.
 - 2026-12-13, Codex: Şut çeşitleri, yönlü çalım, kaleci açı kapatma ve pas göstergesi eklendi.
 - 2026-12-13, Codex: Ana menü yenilendi, hedefli antrenman ve kalıcı görüntü ve ses seçenekleri eklendi.
+- 2026-12-13, Codex: İki yönde aynı kadroyla çalışan denge testi eklendi.

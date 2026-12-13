@@ -1,7 +1,7 @@
 import shutil,sys,json,tempfile,pathlib,subprocess,re
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  p=pathlib.Path(d)/'test.html'
- h=re.sub('<link [^>]+>','',pathlib.Path('index.html').read_text(encoding='utf8'))
+ h=re.sub('<link [^>]+https:[^>]+>','',pathlib.Path('index.html').read_text(encoding='utf8'))
  shutil.copytree('js',p.parent/'js')
  shutil.copy('style.css',p.parent)
  p.write_text(h.replace('</body>',"""<script>
@@ -23,6 +23,23 @@ sub.selectedIndex=1;sub.dispatchEvent(new Event('change',{bubbles:true}));
 document.querySelector('#resume').click();__sim(3);
 if(__S().off.length!==1||__S().plan!==1||__S().half!==2)throw Error('sub');
 G.openHub();
+if(BALANCE){
+ const totals=[[0,0,0],[0,0,0]];
+ for(let i=0;i<24;i++){
+  G.startCareer();
+  const s=__S();
+  s.demo=true;s.T[0].human=false;s.dur=180;
+  const roster=G.teamXI(i%8);
+  s.T=[0,1].map(id=>mkTeam(id,G.KITS[i%8],false,roster));
+  s.firstKick=s.T[i%2];kickoff(s.firstKick);
+  for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
+  if(s.phase!=='over')throw Error('balance');
+  s.T.forEach((t,k)=>{
+   totals[k][0]+=t.score;totals[k][1]+=t.st.sut;totals[k][2]+=t.st.pasOk;
+  });
+ }
+ out.push(totals);
+}
 for(let i=0;i<14;i++){
 G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.render(0);
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
@@ -52,10 +69,11 @@ for(const key of ['KeyA','KeyC','Space']){
  }
  if(s.demo)throw Error(key);
 }
-}catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
- r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=50)
+}catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=120)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])
+ if '--balance' in sys.argv:print('Goals, shots, passes:', data.pop(1))
  print(data[0],data[-2:])
  assert data[0]==[14,56,12] and len(data)==17 and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
