@@ -83,7 +83,7 @@ function hud(){if(S.demo)return;const k=CL(W/1050,.66,1.15),w=W/k,h=H/k;ctx.setT
  ctx.fillStyle='#fff';rr(100,20,92,36,9);ctx.fill();txt(A.score+' - '+B.score,146,39,'28px "Lilita One",Impact,sans-serif','#0b1d12','center');
  txt(B.kit.k,204,38,'900 17px Nunito,sans-serif','#fff');kitChip(246,27,B.kit);
  const mn=Math.min(90,Math.floor(S.clock/S.dur*90));ctx.fillStyle='#ffd23f';rr(276,20,74,36,9);ctx.fill();txt(mn+"'",313,39,'900 20px Nunito,sans-serif','#231a00','center');
- for(const [t,x] of [[A,14],[B,190]]){ctx.fillStyle='rgba(6,24,13,.8)';rr(x,66,168,10,5);ctx.fill();ctx.fillStyle=t.energy>=40?'#ffd23f':'#8aa894';rr(x+2,68,164*t.energy/100,6,3);ctx.fill()}
+ if(SKILLS_ON)for(const [t,x] of [[A,14],[B,190]]){ctx.fillStyle='rgba(6,24,13,.8)';rr(x,66,168,10,5);ctx.fill();ctx.fillStyle=t.energy>=40?'#ffd23f':'#8aa894';rr(x+2,68,164*t.energy/100,6,3);ctx.fill()}
  txt(S.half===1?'1. yarı':'2. yarı',366,38,'800 13px Nunito,sans-serif','rgba(255,255,255,.85)');
  if(S.ctrl){const p=S.ctrl,sk=SKILLS_ON?SKILLS[p.sk]:null,x=14,y=h-100;ctx.fillStyle='rgba(6,24,13,.88)';rr(x,y,318,86,14);ctx.fill();
   const jc=p.gk?p.t.kit.gk:p.t.kit.c1;ctx.fillStyle=jc;circ(x+34,y+32,20);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();

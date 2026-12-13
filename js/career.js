@@ -1,12 +1,55 @@
 'use strict';
 /* ---------- kariyer: 8 takımlı lig ---------- */
-const xpNeed=l=>60+l*30,trainCost=v=>Math.round(10+v*.8),SKUP=[0,250,600],PKEY='superayak_kariyer',SQMAX=20,SQMIN=12;
+const xpNeed=l=>60+l*30,trainCost=v=>Math.round(10+v*.8),SKUP=[0,250,600],slot=['2','3'].includes(location.hash.slice(1))?location.hash.slice(1):'1',
+ PKEY='superayak_kariyer'+(slot==='1'?'':'_'+slot),SQMAX=20,SQMIN=12;
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const cdist=(a,b)=>{const x=hexRGB(a),y=hexRGB(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 function fixKit(o,ka){return cdist(o.c1,ka.c1)>140?o:{...o,c1:o.c2,c2:o.c1,so:o.c2}}
 let PRO=null;
-try{PRO=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){PRO=null}
-function savePro(){try{localStorage.setItem(PKEY,JSON.stringify(PRO));return true}catch(e){return false}}
+const backupKey=PKEY+'_onceki';
+let lastSave=null;
+function warnSave(message){
+ const box=$('#saveWarning');
+ box.hidden=false;
+ box.textContent=message;
+}
+function savePro(){
+ try{
+  const current=localStorage.getItem(PKEY);
+  if(current!==lastSave) throw Error('Kayıt başka sekmede değişti. Sayfayı yenile.');
+  const next=JSON.stringify(PRO);
+  if(next===current)return true;
+  if(current){
+   try{localStorage.setItem(backupKey,current)}
+   catch{warnSave('Önceki sürüm yedeklenemedi. Tarayıcıda alan aç.')}
+  }
+  localStorage.setItem(PKEY,next);
+  lastSave=next;
+  return true;
+ }catch(e){
+  warnSave(e.message.startsWith('Kayıt')?e.message:'Kaydedilemedi. Tarayıcıda alan aç ve tekrar dene.');
+  return false;
+ }
+}
+function restorePrevious(){
+ try{
+  const previous=localStorage.getItem(backupKey);
+  if(!previous)return alert('Bu yuvada henüz yedek yok.');
+  const old=JSON.parse(previous);
+  if(!old?.squad || !KITS[old.team])throw Error();
+  if(!confirm(KITS[old.team].ad+' · Sezon '+old.season+' · '+old.played+' maç. Bu yedeğe dönülsün mü?'))return;
+  if(lastSave!==localStorage.getItem(PKEY))throw Error();
+  localStorage.setItem(PKEY,previous);
+  location.reload();
+ }catch{warnSave('Yedek yüklenemedi. Kaydı kontrol et.')}
+}
+try{
+ lastSave=localStorage.getItem(PKEY);
+ PRO=JSON.parse(lastSave);
+}catch{
+ try{if(lastSave)localStorage.setItem(PKEY+'_yedek',lastSave)}catch{}
+ warnSave('Kayıt okunamadı. Yeni kariyer açmadan önce önceki kaydı dene.');
+}
 /* çift devreli fikstür (çember yöntemi): 7 hafta, ikinci yarıda ev sahibi ve deplasman yer değiştirir = 14 hafta */
 function mkFixtures(rng){const n=KITS.length,ids=shufR([...Array(n).keys()],rng),R1=[];
  for(let r=0;r<n-1;r++){const w=[];for(let k=0;k<n/2;k++){let a=ids[k],b=ids[n-1-k];if((r+k)%2)[a,b]=[b,a];w.push([a,b])}R1.push(w);ids.splice(1,0,ids.pop())}
@@ -60,7 +103,7 @@ function validPro(){if(!PRO||typeof PRO!=='object'||!Array.isArray(PRO.squad))re
  if(!Array.isArray(PRO.fx)||PRO.fx.length!==(KITS.length-1)*2||!PRO.fx.every(w=>Array.isArray(w)&&w.some(m=>m[0]===PRO.team||m[1]===PRO.team))){PRO.fx=mkFixtures(Math.random);PRO.week=0;PRO.tbl=newTbl()}
  if(!Array.isArray(PRO.tbl)||PRO.tbl.length!==KITS.length||!PRO.tbl.every(r=>r&&typeof r.o==='number'))PRO.tbl=newTbl();
  PRO.week=CL(Math.floor(PRO.week),0,PRO.fx.length-1);return true}
-try{migrate();migrate3();if(PRO&&!validPro())throw new Error('kariyer kaydı okunamadı')}catch(e){console.warn('Kariyer kaydı sıfırlandı:',e);try{localStorage.setItem(PKEY+'_yedek',localStorage.getItem(PKEY)||'')}catch(_){}PRO=null}
+try{migrate();migrate3();if(PRO&&!validPro())throw new Error('kariyer kaydı okunamadı')}catch(e){console.warn('Kariyer kaydı sıfırlandı:',e);try{localStorage.setItem(PKEY+'_yedek',localStorage.getItem(PKEY)||'')}catch(_){}PRO=null;warnSave('Kariyer okunamadı. Önceki kaydı dene.')}
 /* paketler şimdilik rastgele oyuncu verir (mevki ve tip rastgele) */
 function rollPack(k){const o=PACKS[k].odds,tot=o.reduce((a,b)=>a+b,0);let x=Math.random()*tot,rar=0;for(let j=0;j<5;j++){if(x<o[j]){rar=j;break}x-=o[j]}
  const used=new Set(PRO.squad.map(s=>s.name)),pool=NAMES.filter(n=>!used.has(n)),nos=new Set(PRO.squad.map(s=>s.no));
