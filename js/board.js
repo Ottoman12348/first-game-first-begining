@@ -69,7 +69,14 @@ function renderBoard(message = '') {
      : ''
  }</aside></div>`;
   modelControls(p);
-  for(const c of board.querySelectorAll('canvas.por'))porDraw(c,draft.squad[+c.dataset.s.slice(1)],draft.kit);
+  for(const c of board.querySelectorAll('canvas.por')){
+    const sp=draft.squad[+c.dataset.s.slice(1)];
+    const ref=draft.id==null?null:matchFace(sp.no,draft.kit);
+    if(!ref){porDraw(c,sp,draft.kit);continue}
+    const div=document.createElement('div');
+    div.style.cssText='width:60px;height:56px;border-radius:10px;background:center top / '+(sp.no===1?165:120)+'px auto no-repeat';
+    div.style.backgroundImage='url('+ref.image.src+')';c.replaceWith(div);
+  }
 }
 function swapCards(a, b) {
   const xi = draft.xi;

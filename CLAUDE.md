@@ -110,3 +110,6 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Yükleme ekranı, yeni menü, fikstür kartı ve 8 kulübün kalıcı hızlı maç kadro düzeni eklendi.
 - 2026-12-14, Codex: Takım sekmeleri, kaleci değişikliği ve diziliş kaydı Chrome testine eklendi.
 - 2026-12-14, Codex: GLB seçimi, yerel model saklama ve oyun iskeletine uyarlama eklendi. PNG referansına göre kaleci sakalı, eldivenleri ve duruşu yenilendi.
+- 2026-12-14, Codex: Klasördeki kaleci ve 1–4 PNG karakterleri hızlı maç kadro kartlarına ve 3D yüz dokularına bağlandı.
+- 2026-12-14, Codex: PNG portrelerinin açısına göre iki yana ayrı doku koordinatları verildi.
+- 2026-12-14, Codex: Hızlı maç kadroları, GLB biçimi, model bağlantısı ve PNG kaynakları rehbere yazıldı.
