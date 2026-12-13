@@ -122,7 +122,7 @@ const rarDots = (r) => {
 const porHTML = (src, w, h, m) =>
   `<canvas class="por" data-s="${src}" data-w="${w}" data-h="${h}" data-m="${m}" style="width:${w}px;height:${h}px"></canvas>`;
 function myKit() {
-  return PRO.kitC || KITS[PRO.team];
+  return KITS[PRO.team];
 }
 /* kart portresi: tam boy kartta uzun oyuncular sığsın diye küçültülür; kafa kartında kafa hep aynı yerde ve boyda durur */
 function porDraw(c, sp, kit) {
@@ -137,7 +137,7 @@ function porDraw(c, sp, kit) {
   try {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     const B = bodyOf(sp),
-      top = (1.56 + (B.leg - 1) * 0.45) * B.sc + 0.5 * B.hd * B.sc;
+      top = (1.56 + (B.leg - 1) * 0.45) * B.sc + 0.73 * B.hd * B.sc;
     if (f) {
       const u = (h * 0.93) / Math.max(2.05, top);
       g.translate(w / 2, h * 0.95);
@@ -191,7 +191,7 @@ function hubHTML() {
     m = nextFx(),
     home = m[0] === PRO.team,
     oi = home ? m[1] : m[0],
-    o = fixKit(KITS[oi], kit),
+    o = KITS[oi],
     opp = teamXI(oi),
     rt = rosterOvr(opp),
     mine = xiOf(PRO.squad, PRO.xi),
@@ -273,7 +273,7 @@ function hubHTML() {
   const lastS = PRO.last
     ? `<div class="desc" style="margin-bottom:10px">Geçen sezon (${PRO.last.season}) ${PRO.last.pos}. oldun.</div>`
     : '';
-  return `<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="back" data-a="kit-ed">Forma editörü</button><button class="back" data-a="back">Ana menü</button></div>
+  return `<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="back" data-a="back">Ana menü</button></div>
  <div class="grid2"><div style="display:flex;flex-direction:column;gap:14px">
   ${rev}
   <div class="box"><h3>HAFTA ${PRO.week + 1} / ${PRO.fx.length} · ${home ? 'İÇ SAHA' : 'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
@@ -342,8 +342,8 @@ $('#hubIn').onclick = (e) => {
   } else if (a === 'play') {
     startCareer();
     return;
-  } else if (a === 'face-ed' || a === 'kit-ed') {
-    openEd(a === 'face-ed' ? 'face' : 'kit');
+  } else if (a === 'face-ed') {
+    openEd('face');
     return;
   } else if (a === 'sel') HSEL = +b.dataset.i;
   else if (a === 'pt') {

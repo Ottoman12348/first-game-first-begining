@@ -13,9 +13,6 @@ const cdist = (a, b) => {
     y = hexRGB(b);
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
-function fixKit(o, ka) {
-  return cdist(o.c1, ka.c1) > 140 ? o : { ...o, c1: o.c2, c2: o.c1, so: o.c2 };
-}
 let PRO = null;
 const backupKey = PKEY + '_onceki';
 let lastSave = null;
@@ -135,7 +132,7 @@ function teamSquad(ti) {
   let sq = SQC.get(key);
   if (!sq) {
     const T = KITS[ti],
-      rng = rngOf(hashS(T.ad) + PRO.season * 7919 + PRO.seed);
+      rng = rngOf(hashS(T.seedName) + PRO.season * 7919 + PRO.seed);
     sq = genSquad(rng, shufR(NAMES, rng), (T.lv || 0) + (PRO.season - 1) * 3);
     SQC.set(key, sq);
   }

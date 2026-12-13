@@ -1373,3 +1373,7 @@ summary {
 .next {
   flex-wrap: wrap;
 }
+
+.heads{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}
+.pickFace{aspect-ratio:1;background:#15352c url('js/heads.png') no-repeat;background-size:400% 400%;border-radius:8px;border:2px solid transparent}
+.pickFace.active{border-color:var(--acc)}

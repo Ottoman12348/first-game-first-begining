@@ -61,7 +61,7 @@
 <div id="hub" class="ov"><div class="hw" id="hubIn"></div></div>
 
 <div id="edit" class="ov" role="dialog" aria-label="Yüz ve forma editörü"><div class="ed">
- <div class="edl"><h2 id="edTitle">Editör</h2><canvas id="edCv"></canvas><div class="edv" id="edViews"></div><div class="tabs" id="edTabs"><button data-t="face">Yüz</button><button data-t="kit">Forma</button></div></div>
+ <div class="edl"><h2 id="edTitle">Editör</h2><canvas id="edCv"></canvas><div class="edv" id="edViews"></div><div class="tabs" id="edTabs"><button data-t="face">Yüz</button></div></div>
  <div class="edr"><div id="edBody"></div></div>
  <div class="btns edb"><button id="edRnd">Rastgele</button><button id="edCancel">Vazgeç</button><button class="pri" id="edSave">Kaydet</button></div>
 </div></div>
@@ -86,6 +86,7 @@
  window.addEventListener('unhandledrejection',function(e){showErr('Promise: '+(e.reason&&e.reason.message||e.reason))})})();
 </script>
 <button hidden id="saveWarning" role="alert" onclick="this.hidden=true"></button>
+<img id="headAtlas" src="js/heads.png" alt="" hidden>
 <script src="js/core.js"></script>
 <script src="js/career.js"></script>
 <script src="js/audio.js"></script>
