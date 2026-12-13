@@ -10,6 +10,7 @@ function initView() {
   fieldCanvas.style.display = world3D ? 'block' : 'none';
 }
 initView();
+if(world3D)restoreModels().catch(()=>{});
 fieldCanvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   endFilm();

@@ -234,6 +234,10 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         );
       }
     }
+    if(id===7||id===3){
+      for(const s of [-1,1])round(hair,s*.085,-.137,.417,.115,.037,.035,0,.16*s,-s*.15);
+      round(hair,0,-.373,.246,.224,.108,.115);
+    }
     const style = custom ? ([0, 8, 5, 12, 6, 10, 0][p.hs] ?? 0) : id;
     if (style !== 7) {
       go('ball', hair, 0, 0.18, -0.078, 0.492, 0.365, 0.423);
@@ -307,12 +311,12 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       hips = node(base),
       torso = node(hips),
       head = node(torso, 0, 0.73, 0);
-    const id = p.img ? -1 : (p.portrait ?? p.num % 16),
+    const id = p.img ? -1 : p.gk && p.num===1 && S.mode!=='career'?7:(p.portrait ?? p.num % 16),
       skin = headTones[id] || p.skin,
       hair = hairTones[id] || p.hair;
     const cloth = p.gk ? kit.gk : kit.c1,
       trim = p.gk ? '#202937' : kit.c2;
-    const width = p.bd.w,
+    const width = p.bd.w*(p.gk?1.12:1),
       leg = 0.31 * p.bd.leg;
     base.scale.setScalar(p.bd.sc);
     head.scale.setScalar(p.bd.hd);
@@ -341,12 +345,16 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       for(let j=0;j<3;j++)part(shoe,'box','#eaf5ff',0,.108-j*.009,.045+j*.037,.115,.011,.014,-.23,0,.04*s);
       part(shoe,'box',trim,s*.102,.023,.052,.014,.033,.14,-.33);
       part(arm, 'soft', cloth, 0, -0.043, 0, 0.115, 0.14, 0.117);
-      part(arm, 'tube', skin, 0, -0.184, 0, 0.071, 0.168, 0.074);
+      part(arm, 'tube', p.gk?cloth:skin, 0, -0.184, 0, 0.071, 0.168, 0.074);
       part(arm, 'tube', trim, 0, -0.132, 0, 0.102, 0.035, 0.103);
       part(elbow,'soft',skin,0,0,0,.073,.078,.073);
       part(elbow,'tube',p.gk?trim:'#f5f7fa',0,-.178,0,.071,.042,.075);
-      part(elbow, 'soft', skin, 0, -0.083, 0, 0.075, 0.154, 0.079);
+      part(elbow, 'soft', p.gk?cloth:skin, 0, -0.083, 0, 0.075, 0.154, 0.079);
       part(elbow, 'soft', p.gk ? '#fbfeff' : skin, 0, -0.235, 0.014, p.gk ? 0.119 : 0.084, 0.103, 0.096);
+      if(p.gk){
+        for(let i=0;i<4;i++)part(elbow,'soft','#fff9ee',(i-1.5)*.052,-.307,.02,.032,.095,.065,0,0,(i-1.5)*.11);
+        part(elbow,'soft','#fff9ee',-s*.109,-.24,.055,.05,.081,.06,0,0,-s*.66);
+      }
       return { s, thigh, shin, shoe, arm, elbow };
     });
     const shadow = shade(root, 1.84, 1.03);
@@ -435,6 +443,12 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       arm.rotation.z = s * (0.26 + mv * 0.18 + (hero ? 0.18 + 0.085 * Math.sin(time * 2 + s) : 0));
       elbow.rotation.x = -.36 - (.74+.18*sprint+.13*Math.cos(stride))*mv;
       if (kick) arm.rotation.z += s * 0.76 * Math.sin(kick * PI);
+      if(p.gk&&!save&&!dive){
+        arm.rotation.z+=s*.56*(1-mv);
+        thigh.rotation.z+=s*.21*(1-mv);
+        shin.rotation.x+=.28*(1-mv);
+        thigh.rotation.x-=.15*(1-mv);
+      }
       if (save) {
         arm.rotation.x = -0.65;
         elbow.rotation.x = -1.58;
@@ -457,24 +471,48 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     cast.position.set(x + 0.46, 0.012, z - 0.62);
   }
   function rebuild(show, S) {
+    for(const r of rigs)r.model?.root.removeFromParent();
     dispose(root);
     root = node(scene);
     pack = batch(root, true);
     shirtList = [];
     heroTeam = CFG.team;
     rigs = S.T.flatMap((t) =>
-      t.pl.map((p) => makePlayer(p, show && p.i === 6 && t.id === 0 ? KITS[CFG.team] : t.kit)),
+      t.pl.map(p=>{
+        const kit=show&&p.i===6&&t.id===0?KITS[CFG.team]:t.kit;
+        const rig=makePlayer(p,kit);
+        rig.key=modelKey(kit,p.num);
+        rig.model=!show?clubModels.get(rig.key):null;
+        if(rig.model)root.add(rig.model.root);
+        return rig;
+      }),
     );
   }
   function update(show, S) {
     if (
       !root ||
       (show && heroTeam !== CFG.team) ||
-      rigs.some((r, i) => S.T[i < 7 ? 0 : 1].pl[i % 7] !== r.p)
+      rigs.some((r, i) => (!show&&r.model!==clubModels.get(r.key))|| S.T[i < 7 ? 0 : 1].pl[i % 7] !== r.p)
     )
       rebuild(show, S);
     for (const [i, r] of rigs.entries()) {
+      r.base.scale.setScalar(r.p.bd.sc);
       pose(r, show && i === 6, S);
+      if(r.model){
+        const {root:body,bones}=r.model;
+        body.position.copy(r.base.position);body.rotation.copy(r.base.rotation);
+        body.scale.copy(r.base.scale);
+        body.position.y+=r.hips.position.y-(.093+r.leg*2);
+        r.base.scale.setScalar(0);
+        bones[0].rotation.copy(r.hips.rotation);
+        bones[1].rotation.copy(r.torso.rotation);
+        bones[2].rotation.copy(r.head.rotation);
+        r.limbs.forEach((l,j)=>{
+          const k=3+j*4;
+          [l.thigh,l.shin,l.arm,l.elbow].forEach((o,n)=>bones[k+n].rotation.copy(o.rotation));
+          bones[k+2].rotation.z-=l.s*.32;
+        });
+      }
       if (show && i !== 6) {
         r.base.position.set(13 + i * 5.1, 0, 7 + (i % 3) * 4);
         r.shadow.position.copy(r.base.position);

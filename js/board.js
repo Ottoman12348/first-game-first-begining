@@ -68,6 +68,7 @@ function renderBoard(message = '') {
          .join('')}`
      : ''
  }</aside></div>`;
+  modelControls(p);
   for(const c of board.querySelectorAll('canvas.por'))porDraw(c,draft.squad[+c.dataset.s.slice(1)],draft.kit);
 }
 function swapCards(a, b) {
