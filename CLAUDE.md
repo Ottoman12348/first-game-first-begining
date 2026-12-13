@@ -91,3 +91,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Top sürme, plase falsosu, yüzeye göre sekme ve yerel file esnemesi geliştirildi.
 - 2026-12-13, Codex: 16 portrenin arka görünümü eklendi, yüz seçimi tarayıcı testine alındı ve rehber güncellendi. Denge testi iki tarafa aynı dizilişi verir.
 - 2026-12-13, Codex: Yerel Three.js motoruyla 3D yan kamera, oyuncular, saha ve gol kutlaması eklendi.
+- 2026-12-13, Codex: Açılışta Ayışığı Arena, seçilen forma ve yüzü kapatmayan top sektirme hareketi ayarlandı.

@@ -1239,7 +1239,7 @@ select.mini option {
 }
 
 #menu {
-  background: linear-gradient(90deg, #061e1cf7 0%, #061e1ce8 min(400px, 60%), transparent 90%);
+  background: linear-gradient(90deg, #061e1cf7 0%, #061e1ce8 min(365px, 55%), transparent 68%);
 }
 #menu .pan {
   gap: 13px;
