@@ -32,6 +32,12 @@ Gollü bir maçın sonuç ekranında golü seç ve **3D tekrar** düğmesine bas
 
 ## Kadro ve saha
 
+Ana menüde **Takım kadroları** bölümünden bir kulüp seç. Aynı mevkide iki kart seçip **Kaydet** düğmesine bas. Hızlı maçta iki taraf da kendi kaydedilmiş dizilişini kullanır.
+
+**GLB model seç** düğmesi bir kartı seçince görünür. Ayakta, öne bakan, dokuları dosyanın içinde olan sıkıştırılmamış bir GLB kullan. Oyun modelin boyunu ayarlar ve kendi hareket iskeletini uygular. Farklı oranlar, kapalı kollar ve aksiyon pozları eklemlerde bozulma yapabilir. Model kendi kıyafetini korur. Model ayarı kulüp ve forma numarasına bağlıdır, yerel tarayıcıya hemen kaydedilir. **Kaldır** ile varsayılan görünüme dönebilirsin.
+
+Kadro portreleri ve hızlı maçtaki bazı yüzler klasöre eklenen beş PNG üzerinden çizilir. Çift tıklayarak açıldığında da çalışmaları için görseller js/faceAssets.js içine gömülüdür.
+
 Kariyerde **Kadroyu düzenle** düğmesine bas. Aynı mevkiden iki kartı seçerek veya birini diğerinin üzerine sürükleyerek yer değiştir. Dizilişini seç ve **Kaydet** düğmesine bas. Oyuncunun portresini **Yüzü düzenle** menüsünde değiştirebilirsin. Her kulüp kendi sabit formasını giyer.
 
 Hızlı maç ayarlarında Ayışığı Arena ve Hisar Park açıktır. Maç seslerinin kaynakları [AUDIO.md](AUDIO.md) dosyasındadır.
