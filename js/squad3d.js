@@ -1,256 +1,494 @@
 'use strict';
-function makeSquad3D({T,V,scene,node,mesh,batch,paint,plane,dispose,shared}){
- const half=PI/2;
- let root,rigs=[],pack,shirtList,heroTeam;
- const shadowTex=paint(128,128,g=>{
-  const r=g.createRadialGradient(64,64,2,64,64,64);
-  r.addColorStop(0,'#000d17ab');r.addColorStop(.45,'#00132266');r.addColorStop(1,'#00172200');
-  g.fillStyle=r;g.fillRect(0,0,128,128);
- });
- shared.add(shadowTex);
- function shade(owner,w,h){
-  return plane(owner,w,h,shadowTex,0,.016,0,-half,0,{transparent:true,depthWrite:false});
- }
- function ring(radius,c){
-  const r=mesh(scene,new T.RingGeometry(radius-.068,radius,48),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));
-  r.rotation.x=-half;
-  return r;
- }
- const marker=ring(.78,0xffdb32),target=ring(.64,0xeafffc);
- const football=mesh(scene,new T.SphereGeometry(.255,28,20),new T.MeshStandardMaterial({roughness:.53}));
- const patchGeo=new T.CircleGeometry(.101,5);
- const dark=new T.MeshStandardMaterial({color:0x101928});
- const phi=(1+Math.sqrt(5))/2;
- for(let i=0;i<3;i++)for(const a of [-1,1])for(const b of [-1,1]){
-  const v=new V(...[[0,a,b*phi],[b*phi,0,a],[a,b*phi,0]][i]).normalize();
-  const patch=mesh(football,patchGeo,dark);patch.position.copy(v).multiplyScalar(.257);
-  patch.quaternion.setFromUnitVectors(new V(0,0,1),v);
- }
- const spot=shade(scene,.85,.65);
- const flecks=new T.InstancedMesh(new T.BoxGeometry(.09,.032,.17),new T.MeshBasicMaterial(),800);
- flecks.frustumCulled=false;scene.add(flecks);
- const temp=new T.Object3D(),tint=new T.Color();
-
- function shirt(p,kit){
-  const tex=paint(384,128,(c,w,h)=>{
-   const main=p.gk?kit.gk:kit.c1;
-   c.fillStyle=main;c.fillRect(0,0,w,h);
-   c.fillStyle=p.gk?'#0d2139':kit.c2;
-   switch(p.gk?5:kit.pat||0){
-    case 0:c.fillRect(78,0,36,h);break;
-    case 1:for(let x=2;x<w;x+=48)c.fillRect(x,0,19,h);break;
-    case 2:for(let y=19;y<h;y+=46)c.fillRect(0,y,w,17);break;
-    case 3:c.transform(1,0,-.9,1,0,0);c.fillRect(138,0,33,h);c.resetTransform();break;
-    case 4:c.fillRect(0,0,96,h);break;
-   }
-   c.fillStyle=main;c.fillRect(238,4,100,112);
-   c.fillStyle='#ffe29f';c.beginPath();c.moveTo(107,38);c.lineTo(127,38);c.lineTo(125,54);c.lineTo(117,61);c.lineTo(109,54);c.fill();
-   c.font='900 14px sans-serif';c.fillStyle='#091831';c.textAlign='center';c.fillText('★',117,53);
-   c.fillStyle='#fff';c.strokeStyle='#162239';c.lineWidth=4;
-   c.font='900 italic 26px sans-serif';c.strokeText(kit.k,96,91);c.fillText(kit.k,96,91);
-   c.font='900 74px sans-serif';c.strokeText(p.num,288,98);c.fillText(p.num,288,98);
-   c.font='900 16px sans-serif';c.fillText(p.name.toLocaleUpperCase('tr').slice(0,10),288,29,84);
-   c.fillStyle=kit.c2;c.fillRect(0,120,w,5);
+function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, shared }) {
+  const half = PI / 2;
+  let root,
+    rigs = [],
+    pack,
+    shirtList,
+    heroTeam;
+  const shadowTex = paint(128, 128, (g) => {
+    const r = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+    r.addColorStop(0, '#000d17ab');
+    r.addColorStop(0.45, '#00132266');
+    r.addColorStop(1, '#00172200');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
   });
-  const shape=[[.219,-.29],[.251,-.24],[.225,-.1],[.266,.14],[.27,.2],[.21,.258],[.119,.288]].map(([x,y])=>new T.Vector2(x,y));
-  const jersey=mesh(root,new T.LatheGeometry(shape,24,-half),new T.MeshStandardMaterial({map:tex}));
-  jersey.matrixAutoUpdate=false;
-  return jersey;
- }
- function face(head,p,part,skin,hair,id){
-  const custom=id<0;
-  const go=(type,c,x,y,z,w,h,d,...r)=>part(head,type,c,x,y,z,w,h,d,...r);
-  const round=(...a)=>go('soft',...a);
-  const black='#1d1620';
-  const rand=rngOf(745+id);
-  go('ball',skin,0,0,0,.461,.48,.441);
-  for(const s of [-1,1]){
-   round(skin,s*.45,-.048,.015,.091,.118,.079);
-   round(new T.Color(skin).multiplyScalar(.68),s*.475,-.05,.077,.04,.061,.026);
+  shared.add(shadowTex);
+  function shade(owner, w, h) {
+    return plane(owner, w, h, shadowTex, 0, 0.016, 0, -half, 0, {
+      transparent: true,
+      depthWrite: false,
+    });
   }
-  if(p.img){
-   const tx=new T.Texture(),image=new Image();
-   image.onload=()=>{tx.image=image;tx.colorSpace=T.SRGBColorSpace;tx.needsUpdate=true};
-   image.src=p.img;
-   const mask=mesh(root,new T.SphereGeometry(.493,32,20,-2.78,2.42,.08,2.87),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.FrontSide}));
-   mask.matrixAutoUpdate=false;shirtList.push([mask,head]);
+  function ring(radius, c) {
+    const r = mesh(
+      scene,
+      new T.RingGeometry(radius - 0.068, radius, 48),
+      new T.MeshBasicMaterial({ color: c, side: T.DoubleSide }),
+    );
+    r.rotation.x = -half;
+    return r;
   }
-  const eyes=[];
-  for(const s of [-1,1]){
-   const eye=node(head,s*.172,.003,.391);
-   eye.rotation.y=s*.32;eyes.push(eye);
-   const add=(c,x,y,z,w,h,d)=>part(eye,'soft',c,x,y,z,w,h,d);
-   const height=custom&&p.eye===0?.069:.101;
-   add(black,0,.009,-.003,.118,height+.01,.036);
-   add('#fff8e9',0,0,0,.117,height,.039);
-   add(id%4===0?'#215469':'#503127',-s*.012,.003,.031,.071,height*.88,.024);
-   add('#150f18',-s*.012,.005,.05,.049,height*.68,.012);
-   add('#ffffff',.012,.044,.064,.019,.019,.009);
-   go('soft',hair,s*.173,.14,.384,.148,.032,.036,0,.34*s,s*(id%3===1?.11:.28));
-   if(id===12||id===0||p.acc===3)go('box',id===12?'#ffdfb2':'#b45745',s*.25,-.111,.353,.089,.025,.018,0,s*.54,.27*s);
+  const marker = ring(0.78, 0xffdb32),
+    target = ring(0.64, 0xeafffc);
+  const football = mesh(
+    scene,
+    new T.SphereGeometry(0.255, 28, 20),
+    new T.MeshStandardMaterial({ roughness: 0.53 }),
+  );
+  const patchGeo = new T.CircleGeometry(0.101, 5);
+  const dark = new T.MeshStandardMaterial({ color: 0x101928 });
+  const phi = (1 + Math.sqrt(5)) / 2;
+  for (let i = 0; i < 3; i++)
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        const v = new V(
+          ...[
+            [0, a, b * phi],
+            [b * phi, 0, a],
+            [a, b * phi, 0],
+          ][i],
+        ).normalize();
+        const patch = mesh(football, patchGeo, dark);
+        patch.position.copy(v).multiplyScalar(0.257);
+        patch.quaternion.setFromUnitVectors(new V(0, 0, 1), v);
+      }
+  const spot = shade(scene, 0.85, 0.65);
+  const flecks = new T.InstancedMesh(
+    new T.BoxGeometry(0.09, 0.032, 0.17),
+    new T.MeshBasicMaterial(),
+    800,
+  );
+  flecks.frustumCulled = false;
+  scene.add(flecks);
+  const temp = new T.Object3D(),
+    tint = new T.Color();
+
+  function shirt(p, kit) {
+    const tex = paint(384, 128, (c, w, h) => {
+      const main = p.gk ? kit.gk : kit.c1;
+      c.fillStyle = main;
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = p.gk ? '#0d2139' : kit.c2;
+      switch (p.gk ? 5 : kit.pat || 0) {
+        case 0:
+          c.fillRect(78, 0, 36, h);
+          break;
+        case 1:
+          for (let x = 2; x < w; x += 48) c.fillRect(x, 0, 19, h);
+          break;
+        case 2:
+          for (let y = 19; y < h; y += 46) c.fillRect(0, y, w, 17);
+          break;
+        case 3:
+          c.transform(1, 0, -0.9, 1, 0, 0);
+          c.fillRect(138, 0, 33, h);
+          c.resetTransform();
+          break;
+        case 4:
+          c.fillRect(0, 0, 96, h);
+          break;
+      }
+      c.fillStyle = main;
+      c.fillRect(238, 4, 100, 112);
+      c.fillStyle = '#ffe29f';
+      c.beginPath();
+      c.moveTo(107, 38);
+      c.lineTo(127, 38);
+      c.lineTo(125, 54);
+      c.lineTo(117, 61);
+      c.lineTo(109, 54);
+      c.fill();
+      c.font = '900 14px sans-serif';
+      c.fillStyle = '#091831';
+      c.textAlign = 'center';
+      c.fillText('★', 117, 53);
+      c.fillStyle = '#fff';
+      c.strokeStyle = '#162239';
+      c.lineWidth = 4;
+      c.font = '900 italic 26px sans-serif';
+      c.strokeText(kit.k, 96, 91);
+      c.fillText(kit.k, 96, 91);
+      c.font = '900 74px sans-serif';
+      c.strokeText(p.num, 288, 98);
+      c.fillText(p.num, 288, 98);
+      c.font = '900 16px sans-serif';
+      c.fillText(p.name.toLocaleUpperCase('tr').slice(0, 10), 288, 29, 84);
+      c.fillStyle = kit.c2;
+      c.fillRect(0, 120, w, 5);
+    });
+    const shape = [
+      [0.219, -0.29],
+      [0.251, -0.24],
+      [0.225, -0.1],
+      [0.266, 0.14],
+      [0.27, 0.2],
+      [0.21, 0.258],
+      [0.119, 0.288],
+    ].map(([x, y]) => new T.Vector2(x, y));
+    const jersey = mesh(
+      root,
+      new T.LatheGeometry(shape, 24, -half),
+      new T.MeshStandardMaterial({ map: tex }),
+    );
+    jersey.matrixAutoUpdate = false;
+    return jersey;
   }
-  round(skin,0,-.08,.431,.05,.038,.036);
-  const smile=id%3!==2;
-  for(let i=-3;i<=3;i++){
-   const x=i/3;
-   go('detail','#602e26',x*.094,-.192+(smile?.021:-.009)*x*x,.403-.011*x*x,.023,.013,.013);
-  }
-  if([3,7,10,14].includes(id)||custom&&p.br===2){
-   for(let i=-9;i<=9;i++){
-    const a=i/7;
-    round(hair,Math.sin(a)*.349,-.317+.175*a*a,.305*Math.cos(a),.088,.093,.075);
-   }
-  }
-  const style=custom?[0,8,5,12,6,10,0][p.hs]??0:id;
-  if(style!==7){
-   go('ball',hair,0,.18,-.078,.492,.365,.423);
-   round(hair,0,.022,-.205,.448,.373,.289);
-   const curls=[1,2,5,9,11].includes(style);
-   const count=curls?25:12;
-   for(let i=0;i<count;i++){
-    const a=2*PI*i/count;
-    const short=[8,14,12].includes(style);
-    const x=Math.sin(a),z=Math.cos(a);
-    const k=curls?.10+rand()*.075:short?.074:.142;
-    const y=.235+.09*z+(curls?rand()*.105:0);
-    go(curls?'soft':'detail',hair,x*.38,y,z*.335-.02,k,k*(curls?1:1.43),k*1.17,-.3,a,-.32);
-   }
-   if([0,3,4,6,12,13,15].includes(style)){
-    for(let i=-3;i<=3;i++){
-     const mohawk=style===12;
-     const x=mohawk?0:i*.096;
-     go('soft',hair,x,.482-.48*x*x,mohawk?i*.114:.14,.124,.205+rand()*.046,.163,-.68,0,mohawk?0:-.69);
+  function face(head, p, part, skin, hair, id) {
+    const custom = id < 0;
+    const go = (type, c, x, y, z, w, h, d, ...r) => part(head, type, c, x, y, z, w, h, d, ...r);
+    const round = (...a) => go('soft', ...a);
+    const black = '#1d1620';
+    const rand = rngOf(745 + id);
+    go('ball', skin, 0, 0, 0, 0.461, 0.48, 0.441);
+    for (const s of [-1, 1]) {
+      round(skin, s * 0.45, -0.048, 0.015, 0.091, 0.118, 0.079);
+      round(new T.Color(skin).multiplyScalar(0.68), s * 0.475, -0.05, 0.077, 0.04, 0.061, 0.026);
     }
-   }
-   if(style===10)round(hair,0,.47,-.32,.237,.217,.208);
-   if(style===11||style===1)for(let i=-3;i<=3;i++)round(hair,i*.121,.035,-.409+.021*i*i,.083,.322,.093);
+    if (p.img) {
+      const tx = new T.Texture(),
+        image = new Image();
+      image.onload = () => {
+        tx.image = image;
+        tx.colorSpace = T.SRGBColorSpace;
+        tx.needsUpdate = true;
+      };
+      image.src = p.img;
+      const mask = mesh(
+        root,
+        new T.SphereGeometry(0.493, 32, 20, -2.78, 2.42, 0.08, 2.87),
+        new T.MeshBasicMaterial({ map: tx, transparent: true, side: T.FrontSide }),
+      );
+      mask.matrixAutoUpdate = false;
+      shirtList.push([mask, head]);
+    }
+    const eyes = [];
+    for (const s of [-1, 1]) {
+      const eye = node(head, s * 0.172, 0.003, 0.391);
+      eye.rotation.y = s * 0.32;
+      eyes.push(eye);
+      const add = (c, x, y, z, w, h, d) => part(eye, 'soft', c, x, y, z, w, h, d);
+      const height = custom && p.eye === 0 ? 0.069 : 0.101;
+      add(black, 0, 0.009, -0.003, 0.118, height + 0.01, 0.036);
+      add('#fff8e9', 0, 0, 0, 0.117, height, 0.039);
+      add(id % 4 === 0 ? '#215469' : '#503127', -s * 0.012, 0.003, 0.031, 0.071, height * 0.88, 0.024);
+      add('#150f18', -s * 0.012, 0.005, 0.05, 0.049, height * 0.68, 0.012);
+      add('#ffffff', 0.012, 0.044, 0.064, 0.019, 0.019, 0.009);
+      go(
+        'soft',
+        hair,
+        s * 0.173,
+        0.14,
+        0.384,
+        0.148,
+        0.032,
+        0.036,
+        0,
+        0.34 * s,
+        s * (id % 3 === 1 ? 0.11 : 0.28),
+      );
+      if (id === 12 || id === 0 || p.acc === 3)
+        go(
+          'box',
+          id === 12 ? '#ffdfb2' : '#b45745',
+          s * 0.25,
+          -0.111,
+          0.353,
+          0.089,
+          0.025,
+          0.018,
+          0,
+          s * 0.54,
+          0.27 * s,
+        );
+    }
+    round(skin, 0, -0.08, 0.431, 0.05, 0.038, 0.036);
+    const smile = id % 3 !== 2;
+    for (let i = -3; i <= 3; i++) {
+      const x = i / 3;
+      go(
+        'detail',
+        '#602e26',
+        x * 0.094,
+        -0.192 + (smile ? 0.021 : -0.009) * x * x,
+        0.403 - 0.011 * x * x,
+        0.023,
+        0.013,
+        0.013,
+      );
+    }
+    if ([3, 7, 10, 14].includes(id) || (custom && p.br === 2)) {
+      for (let i = -9; i <= 9; i++) {
+        const a = i / 7;
+        round(
+          hair,
+          Math.sin(a) * 0.349,
+          -0.317 + 0.175 * a * a,
+          0.305 * Math.cos(a),
+          0.088,
+          0.093,
+          0.075,
+        );
+      }
+    }
+    const style = custom ? ([0, 8, 5, 12, 6, 10, 0][p.hs] ?? 0) : id;
+    if (style !== 7) {
+      go('ball', hair, 0, 0.18, -0.078, 0.492, 0.365, 0.423);
+      round(hair, 0, 0.022, -0.205, 0.448, 0.373, 0.289);
+      const curls = [1, 2, 5, 9, 11].includes(style);
+      const count = curls ? 25 : 12;
+      for (let i = 0; i < count; i++) {
+        const a = (2 * PI * i) / count;
+        const short = [8, 14, 12].includes(style);
+        const x = Math.sin(a),
+          z = Math.cos(a);
+        const k = curls ? 0.1 + rand() * 0.075 : short ? 0.074 : 0.142;
+        const y = 0.235 + 0.09 * z + (curls ? rand() * 0.105 : 0);
+        go(
+          curls ? 'soft' : 'detail',
+          hair,
+          x * 0.38,
+          y,
+          z * 0.335 - 0.02,
+          k,
+          k * (curls ? 1 : 1.43),
+          k * 1.17,
+          -0.3,
+          a,
+          -0.32,
+        );
+      }
+      if ([0, 3, 4, 6, 12, 13, 15].includes(style)) {
+        for (let i = -3; i <= 3; i++) {
+          const mohawk = style === 12;
+          const x = mohawk ? 0 : i * 0.096;
+          go(
+            'soft',
+            hair,
+            x,
+            0.482 - 0.48 * x * x,
+            mohawk ? i * 0.114 : 0.14,
+            0.124,
+            0.205 + rand() * 0.046,
+            0.163,
+            -0.68,
+            0,
+            mohawk ? 0 : -0.69,
+          );
+        }
+      }
+      if (style === 10) round(hair, 0, 0.47, -0.32, 0.237, 0.217, 0.208);
+      if (style === 11 || style === 1)
+        for (let i = -3; i <= 3; i++)
+          round(hair, i * 0.121, 0.035, -0.409 + 0.021 * i * i, 0.083, 0.322, 0.093);
+    }
+    if (style === 5 || style === 15 || p.acc === 1)
+      go(
+        'tube',
+        style === 15 ? '#d21c25' : style === 5 ? '#efb731' : p.accC,
+        0,
+        0.21,
+        -0.025,
+        0.494,
+        0.083,
+        0.469,
+      );
+    if (custom && p.acc === 2)
+      for (const s of [-1, 1]) go('brim', p.accC, s * 0.17, 0, 0.439, 0.134, 0.126, 0.13, 0, 0.28 * s);
+    return eyes;
   }
-  if(style===5||style===15||p.acc===1)go('tube',style===15?'#d21c25':style===5?'#efb731':p.accC,0,.21,-.025,.494,.083,.469);
-  if(custom&&p.acc===2)for(const s of [-1,1])go('brim',p.accC,s*.17,0,.439,.134,.126,.13,0,.28*s);
-  return eyes;
- }
 
- function makePlayer(p,kit){
-  const {part,tree}=pack;
-  const base=node(tree),hips=node(base),torso=node(hips),head=node(torso,0,.73,0);
-  const id=p.img?-1:p.portrait??p.num%16,skin=headTones[id]||p.skin,hair=hairTones[id]||p.hair;
-  const cloth=p.gk?kit.gk:kit.c1,trim=p.gk?'#202937':kit.c2;
-  const width=p.bd.w,leg=.31*p.bd.leg;
-  base.scale.setScalar(p.bd.sc);
-  head.scale.setScalar(p.bd.hd);
-  const eyes=face(head,p,part,skin,hair,id);
-  const top=node(torso,0,0,0);top.scale.set(width,1,.79);
-  shirtList.push([shirt(p,kit),top]);
-  part(torso,'tube',skin,0,.29,0,.118,.18,.11);
-  part(torso,'tube',trim,0,.261,0,.153,.036,.132);
-  part(hips,'soft',kit.sh,0,0,0,.281*width,.162,.209);
-  const limbs=[-1,1].map(s=>{
-   const thigh=node(hips,s*.137*width,-.011,0),shin=node(thigh,0,-leg,0),shoe=node(shin,0,-leg,.026);
-   const arm=node(torso,s*.258*width,.168,0),elbow=node(arm,0,-.264,0);
-   part(thigh,'tube',skin,0,-.171,0,.09,.29,.096);
-   part(thigh,'tube',kit.sh,0,-.078,0,.133,.199,.145);
-   part(thigh,'tube',trim,0,-.16,0,.135,.023,.147);
-   part(shin,'soft',skin,0,0,0,.091,.097,.095);
-   part(shin,'tube',kit.so,0,-leg*.56,0,.092,leg*.89,.096);
-   part(shin,'tube',trim,0,-.078,0,.095,.031,.099);
-   part(shoe,'soft','#171c30',0,.014,.049,.111,.099,.187);
-   part(shoe,'soft',id%2?'#ffb532':'#63ffce',0,-.039,.049,.116,.042,.193);
-   part(shoe,'box','#ffffff',0,.091,.106,.135,.014,.045,-.26);
-   part(arm,'soft',cloth,0,-.043,0,.115,.14,.117);
-   part(arm,'tube',skin,0,-.184,0,.071,.168,.074);
-   part(arm,'tube',trim,0,-.132,0,.102,.035,.103);
-   part(elbow,'soft',skin,0,-.083,0,.075,.154,.079);
-   part(elbow,'soft',p.gk?'#fbfeff':skin,0,-.235,.014,p.gk?.119:.084,.103,.096);
-   return {s,thigh,shin,shoe,arm,elbow};
-  });
-  const shadow=shade(root,1.84,1.03);
-  const cast=shade(root,1.35,2.78);cast.rotation.order='YXZ';cast.rotation.y=-.63;
-  return {p,base,hips,torso,head,eyes,limbs,shadow,cast,leg};
- }
- function pose(r,hero,S){
-  const {p,base,hips,torso,head,eyes,limbs,shadow,cast,leg}=r;
-  const time=S.time,phase=hero?time*4:p.ph;
-  const mv=hero?0:p.gait,cycle=Math.sin(phase);
-  const dive=hero?0:p.dive>0?Math.sin(CL(p.dive/.72,0,1)*PI):0;
-  const slide=hero?0:CL(p.slide/.14,0,1);
-  const kick=hero?0:p.kick>0?1-p.kick/.34:0;
-  const wind=hero?0:Math.min(1,(p.charge||p.pch||0)*1.3);
-  const save=!hero&&p.gk&&S.ball.owner===p;
-  const cheers=!hero&&S.phase==='goal'&&S.goalBy?.t===p.t;
-  const celebrating=cheers&&p===S.goalBy;
-  const jump=hero?0:dive*.69+(p.head>0?Math.sin(p.head/.35*PI)*.55:0)+(cheers?Math.abs(Math.sin(time*6+p.i))*.36:0);
-  const x=hero?48:p.x,z=hero?30:p.y;
-  base.position.set(x,jump,z);
-  base.rotation.y=hero?-.32+.11*Math.sin(time*.82):half-p.bodyAngle;
-  hips.position.y=.093+leg*2+.052*mv*Math.cos(phase)**2-.34*slide-.24*dive-.045*wind;
-  hips.rotation.set(-slide*.92,.095*cycle*mv,dive*p.divDir*1.42);
-  torso.position.y=.342+.009*Math.sin(time*3+p.i);
-  torso.rotation.set(mv*.155-.11*wind, -.22*cycle*mv + (hero?.13*Math.sin(time):0), p.stun>0?.15*Math.sin(time*22):-.034*cycle*mv);
-  head.rotation.set(-mv*.09+(hero?Math.sin(time*2)*.05:0),hero?.15*Math.sin(time*.93):CL(Math.sin(p.bodyAngle-p.ang),-.5,.5)+cycle*mv*.12,hero?-.064:0);
-  for(const e of eyes)e.scale.y=Math.max(.09,Math.min(1,Math.abs(((time+p.i*.53)%3.7)-.09)*16));
-  for(const l of limbs){
-   const {s,thigh,shin,shoe,arm,elbow}=l;
-   const stride=phase+(s>0?0:PI);
-   const swing=Math.sin(stride),recover=Math.max(0,Math.cos(stride));
-   const bend=.12+mv*(.19+recover*(1.16-.53*swing));
-   thigh.rotation.x=-(swing*.73*mv+bend*.48);
-   thigh.rotation.z=.053*s;
-   shin.rotation.x=bend;
-   shoe.rotation.x=-.38*bend+recover*.48*mv;
-   if(s>0&&kick){
-    const action=legTarget(1,{kick,kw:p.kw,kp:p.kp,kt:p.kt},0,0);
-    thigh.rotation.x=-action.fwd*2.7-action.lift*.77;
-    shin.rotation.x=.12+Math.max(0,-action.fwd)*3.5;
-   }else if(s>0&&wind){thigh.rotation.x+=wind*.36;shin.rotation.x+=wind*.64}
-   if(slide){thigh.rotation.x=-.66;shin.rotation.x=s>0?.06:1.03}
-   if(hero&&s>0){
-    const tap=Math.max(0,Math.cos(time*4.6))**4;
-    thigh.rotation.x=-.35-.57*tap;shin.rotation.x=.47-.38*tap;
-    shoe.rotation.x=-.22;
-   }
-   arm.rotation.x=.79*Math.sin(stride-.13)*mv+.15;
-   arm.rotation.z=s*(.26+mv*.18+(hero?.18+.085*Math.sin(time*2+s):0));
-   elbow.rotation.x=-.36-.94*mv;
-   if(kick)arm.rotation.z+=s*.76*Math.sin(kick*PI);
-   if(save){arm.rotation.x=-.65;elbow.rotation.x=-1.58;arm.rotation.z=-s*.07}
-   if(cheers||dive){arm.rotation.z=s*(dive?2.93:celebrating?1.69:2.46);arm.rotation.x=0;elbow.rotation.x=-.15}
+  function makePlayer(p, kit) {
+    const { part, tree } = pack;
+    const base = node(tree),
+      hips = node(base),
+      torso = node(hips),
+      head = node(torso, 0, 0.73, 0);
+    const id = p.img ? -1 : (p.portrait ?? p.num % 16),
+      skin = headTones[id] || p.skin,
+      hair = hairTones[id] || p.hair;
+    const cloth = p.gk ? kit.gk : kit.c1,
+      trim = p.gk ? '#202937' : kit.c2;
+    const width = p.bd.w,
+      leg = 0.31 * p.bd.leg;
+    base.scale.setScalar(p.bd.sc);
+    head.scale.setScalar(p.bd.hd);
+    const eyes = face(head, p, part, skin, hair, id);
+    const top = node(torso, 0, 0, 0);
+    top.scale.set(width, 1, 0.79);
+    shirtList.push([shirt(p, kit), top]);
+    part(torso, 'tube', skin, 0, 0.29, 0, 0.118, 0.18, 0.11);
+    part(torso, 'tube', trim, 0, 0.261, 0, 0.153, 0.036, 0.132);
+    part(hips, 'soft', kit.sh, 0, 0, 0, 0.281 * width, 0.162, 0.209);
+    const limbs = [-1, 1].map((s) => {
+      const thigh = node(hips, s * 0.137 * width, -0.011, 0),
+        shin = node(thigh, 0, -leg, 0),
+        shoe = node(shin, 0, -leg, 0.026);
+      const arm = node(torso, s * 0.258 * width, 0.168, 0),
+        elbow = node(arm, 0, -0.264, 0);
+      part(thigh, 'tube', skin, 0, -0.171, 0, 0.09, 0.29, 0.096);
+      part(thigh, 'tube', kit.sh, 0, -0.078, 0, 0.133, 0.199, 0.145);
+      part(thigh, 'tube', trim, 0, -0.16, 0, 0.135, 0.023, 0.147);
+      part(shin, 'soft', skin, 0, 0, 0, 0.091, 0.097, 0.095);
+      part(shin, 'tube', kit.so, 0, -leg * 0.56, 0, 0.092, leg * 0.89, 0.096);
+      part(shin, 'tube', trim, 0, -0.078, 0, 0.095, 0.031, 0.099);
+      part(shoe, 'soft', '#171c30', 0, 0.014, 0.049, 0.111, 0.099, 0.187);
+      part(shoe, 'soft', id % 2 ? '#ffb532' : '#63ffce', 0, -0.039, 0.049, 0.116, 0.042, 0.193);
+      part(shoe, 'box', '#ffffff', 0, 0.091, 0.106, 0.135, 0.014, 0.045, -0.26);
+      part(arm, 'soft', cloth, 0, -0.043, 0, 0.115, 0.14, 0.117);
+      part(arm, 'tube', skin, 0, -0.184, 0, 0.071, 0.168, 0.074);
+      part(arm, 'tube', trim, 0, -0.132, 0, 0.102, 0.035, 0.103);
+      part(elbow, 'soft', skin, 0, -0.083, 0, 0.075, 0.154, 0.079);
+      part(elbow, 'soft', p.gk ? '#fbfeff' : skin, 0, -0.235, 0.014, p.gk ? 0.119 : 0.084, 0.103, 0.096);
+      return { s, thigh, shin, shoe, arm, elbow };
+    });
+    const shadow = shade(root, 1.84, 1.03);
+    const cast = shade(root, 1.35, 2.78);
+    cast.rotation.order = 'YXZ';
+    cast.rotation.y = -0.63;
+    return { p, base, hips, torso, head, eyes, limbs, shadow, cast, leg };
   }
-  shadow.position.set(x,.016,z);shadow.scale.setScalar(1/(1+jump*.5));
-  cast.position.set(x+.46,.012,z-.62);
- }
- function rebuild(show,S){
-  dispose(root);root=node(scene);pack=batch(root,true);shirtList=[];
-  heroTeam=CFG.team;
-  rigs=S.T.flatMap(t=>t.pl.map(p=>makePlayer(p,show&&p.i===6&&t.id===0?KITS[CFG.team]:t.kit)));
- }
- function update(show,S){
-   if(!root||show&&heroTeam!==CFG.team||rigs.some((r,i)=>S.T[i<7?0:1].pl[i%7]!==r.p))rebuild(show,S);
-   for(const [i,r] of rigs.entries()){
-    pose(r,show&&i===6,S);
-    if(show&&i!==6){r.base.position.set(13+i*5.1,0,7+i%3*4);r.shadow.position.copy(r.base.position);r.cast.position.copy(r.base.position)}
-   }
-   pack.sync();
-   for(const [m,n] of shirtList){m.matrix.copy(n.matrixWorld);m.matrixWorldNeedsUpdate=true}
-   const b=S.ball;
-   football.position.set(b.x,.254+b.z,b.y);
-   if(show)football.position.set(47.99,.57+.315*(1-Math.cos(S.time*4.6)),30.56);
-   football.rotation.set(b.rot*.55,b.rot*.21,-b.rot);
-   football.material.color.set(S.th.ball||'#ffffff');
-   spot.position.set(football.position.x,.014,football.position.z);
-   spot.scale.setScalar(1+football.position.y*.09);
-   marker.visible=!!S.ctrl&&!S.demo;
-   if(marker.visible)marker.position.set(S.ctrl.x,.026,S.ctrl.y);
-   target.visible=!!S.passHi&&!S.demo;
-   if(target.visible)target.position.set(S.passHi.x,.023,S.passHi.y);
-   flecks.count=show?0:S.parts.length;
-   S.parts.forEach((p,i)=>{
-    temp.position.set(p.x,p.z,p.y);temp.rotation.set(p.r||0,p.r||0,S.time*6);
-    temp.scale.setScalar(p.k===3?1:.38);temp.updateMatrix();
-    flecks.setMatrixAt(i,temp.matrix);flecks.setColorAt(i,tint.set(p.c));
-   });
-   flecks.instanceMatrix.needsUpdate=true;
-   if(flecks.instanceColor)flecks.instanceColor.needsUpdate=true;
-   return rigs[6].base.position;
- }
- return {update};
+  function pose(r, hero, S) {
+    const { p, base, hips, torso, head, eyes, limbs, shadow, cast, leg } = r;
+    const time = S.time,
+      phase = hero ? time * 4 : p.ph;
+    const mv = hero ? 0 : p.gait,
+      cycle = Math.sin(phase);
+    const dive = hero ? 0 : p.dive > 0 ? Math.sin(CL(p.dive / 0.72, 0, 1) * PI) : 0;
+    const slide = hero ? 0 : CL(p.slide / 0.14, 0, 1);
+    const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
+    const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
+    const save = !hero && p.gk && S.ball.owner === p;
+    const cheers = !hero && S.phase === 'goal' && S.goalBy?.t === p.t;
+    const celebrating = cheers && p === S.goalBy;
+    const jump = hero
+      ? 0
+      : dive * 0.69 +
+        (p.head > 0 ? Math.sin((p.head / 0.35) * PI) * 0.55 : 0) +
+        (cheers ? Math.abs(Math.sin(time * 6 + p.i)) * 0.36 : 0);
+    const x = hero ? 48 : p.x,
+      z = hero ? 30 : p.y;
+    base.position.set(x, jump, z);
+    base.rotation.y = hero ? -0.32 + 0.11 * Math.sin(time * 0.82) : half - p.bodyAngle;
+    hips.position.y =
+      0.093 + leg * 2 + 0.052 * mv * Math.cos(phase) ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind;
+    hips.rotation.set(-slide * 0.92, 0.095 * cycle * mv, dive * p.divDir * 1.42);
+    torso.position.y = 0.342 + 0.009 * Math.sin(time * 3 + p.i);
+    torso.rotation.set(
+      mv * 0.155 - 0.11 * wind,
+      -0.22 * cycle * mv + (hero ? 0.13 * Math.sin(time) : 0),
+      p.stun > 0 ? 0.15 * Math.sin(time * 22) : -0.034 * cycle * mv,
+    );
+    head.rotation.set(
+      -mv * 0.09 + (hero ? Math.sin(time * 2) * 0.05 : 0),
+      hero
+        ? 0.15 * Math.sin(time * 0.93)
+        : CL(Math.sin(p.bodyAngle - p.ang), -0.5, 0.5) + cycle * mv * 0.12,
+      hero ? -0.064 : 0,
+    );
+    for (const e of eyes)
+      e.scale.y = Math.max(0.09, Math.min(1, Math.abs(((time + p.i * 0.53) % 3.7) - 0.09) * 16));
+    for (const l of limbs) {
+      const { s, thigh, shin, shoe, arm, elbow } = l;
+      const stride = phase + (s > 0 ? 0 : PI);
+      const swing = Math.sin(stride),
+        recover = Math.max(0, Math.cos(stride));
+      const bend = 0.12 + mv * (0.19 + recover * (1.16 - 0.53 * swing));
+      thigh.rotation.x = -(swing * 0.73 * mv + bend * 0.48);
+      thigh.rotation.z = 0.053 * s;
+      shin.rotation.x = bend;
+      shoe.rotation.x = -0.38 * bend + recover * 0.48 * mv;
+      if (s > 0 && kick) {
+        const action = legTarget(1, { kick, kw: p.kw, kp: p.kp, kt: p.kt }, 0, 0);
+        thigh.rotation.x = -action.fwd * 2.7 - action.lift * 0.77;
+        shin.rotation.x = 0.12 + Math.max(0, -action.fwd) * 3.5;
+      } else if (s > 0 && wind) {
+        thigh.rotation.x += wind * 0.36;
+        shin.rotation.x += wind * 0.64;
+      }
+      if (slide) {
+        thigh.rotation.x = -0.66;
+        shin.rotation.x = s > 0 ? 0.06 : 1.03;
+      }
+      if (hero && s > 0) {
+        const tap = Math.max(0, Math.cos(time * 4.6)) ** 4;
+        thigh.rotation.x = -0.35 - 0.57 * tap;
+        shin.rotation.x = 0.47 - 0.38 * tap;
+        shoe.rotation.x = -0.22;
+      }
+      arm.rotation.x = 0.79 * Math.sin(stride - 0.13) * mv + 0.15;
+      arm.rotation.z = s * (0.26 + mv * 0.18 + (hero ? 0.18 + 0.085 * Math.sin(time * 2 + s) : 0));
+      elbow.rotation.x = -0.36 - 0.94 * mv;
+      if (kick) arm.rotation.z += s * 0.76 * Math.sin(kick * PI);
+      if (save) {
+        arm.rotation.x = -0.65;
+        elbow.rotation.x = -1.58;
+        arm.rotation.z = -s * 0.07;
+      }
+      if (cheers || dive) {
+        arm.rotation.z = s * (dive ? 2.93 : celebrating ? 1.69 : 2.46);
+        arm.rotation.x = 0;
+        elbow.rotation.x = -0.15;
+      }
+    }
+    shadow.position.set(x, 0.016, z);
+    shadow.scale.setScalar(1 / (1 + jump * 0.5));
+    cast.position.set(x + 0.46, 0.012, z - 0.62);
+  }
+  function rebuild(show, S) {
+    dispose(root);
+    root = node(scene);
+    pack = batch(root, true);
+    shirtList = [];
+    heroTeam = CFG.team;
+    rigs = S.T.flatMap((t) =>
+      t.pl.map((p) => makePlayer(p, show && p.i === 6 && t.id === 0 ? KITS[CFG.team] : t.kit)),
+    );
+  }
+  function update(show, S) {
+    if (
+      !root ||
+      (show && heroTeam !== CFG.team) ||
+      rigs.some((r, i) => S.T[i < 7 ? 0 : 1].pl[i % 7] !== r.p)
+    )
+      rebuild(show, S);
+    for (const [i, r] of rigs.entries()) {
+      pose(r, show && i === 6, S);
+      if (show && i !== 6) {
+        r.base.position.set(13 + i * 5.1, 0, 7 + (i % 3) * 4);
+        r.shadow.position.copy(r.base.position);
+        r.cast.position.copy(r.base.position);
+      }
+    }
+    pack.sync();
+    for (const [m, n] of shirtList) {
+      m.matrix.copy(n.matrixWorld);
+      m.matrixWorldNeedsUpdate = true;
+    }
+    const b = S.ball;
+    football.position.set(b.x, 0.254 + b.z, b.y);
+    if (show) football.position.set(47.99, 0.57 + 0.315 * (1 - Math.cos(S.time * 4.6)), 30.56);
+    football.rotation.set(b.rot * 0.55, b.rot * 0.21, -b.rot);
+    football.material.color.set(S.th.ball || '#ffffff');
+    spot.position.set(football.position.x, 0.014, football.position.z);
+    spot.scale.setScalar(1 + football.position.y * 0.09);
+    marker.visible = !!S.ctrl && !S.demo;
+    if (marker.visible) marker.position.set(S.ctrl.x, 0.026, S.ctrl.y);
+    target.visible = !!S.passHi && !S.demo;
+    if (target.visible) target.position.set(S.passHi.x, 0.023, S.passHi.y);
+    flecks.count = show ? 0 : S.parts.length;
+    S.parts.forEach((p, i) => {
+      temp.position.set(p.x, p.z, p.y);
+      temp.rotation.set(p.r || 0, p.r || 0, S.time * 6);
+      temp.scale.setScalar(p.k === 3 ? 1 : 0.38);
+      temp.updateMatrix();
+      flecks.setMatrixAt(i, temp.matrix);
+      flecks.setColorAt(i, tint.set(p.c));
+    });
+    flecks.instanceMatrix.needsUpdate = true;
+    if (flecks.instanceColor) flecks.instanceColor.needsUpdate = true;
+    return rigs[6].base.position;
+  }
+  return { update };
 }

@@ -19,7 +19,8 @@ body {
     system-ui,
     sans-serif;
 }
-#stadium, #c {
+#stadium,
+#c {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -1545,18 +1546,46 @@ summary {
   }
 }
 
-#highlights button {margin:4px}
+#highlights button {
+  margin: 4px;
+}
 #cinema {
- position:fixed;inset:0;z-index:25;
- background:linear-gradient(#06112699,transparent 20%,transparent 72%,#071021ac);
- text-align:center;
- padding:3vh 8px;
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: linear-gradient(#06112699, transparent 20%, transparent 72%, #071021ac);
+  text-align: center;
+  padding: 3vh 8px;
 }
-#filmTitle {display:inline-block;padding:8px 18px;border-radius:8px;background:#07162ce0;color:white}
+#filmTitle {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: #07162ce0;
+  color: white;
+}
 .filmBar {
- position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);
- width:min(580px,96vw);padding:12px;border-radius:14px;
- background:#07162ce6;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  position: absolute;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(580px, 96vw);
+  padding: 12px;
+  border-radius: 14px;
+  background: #07162ce6;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-#filmSeek {width:100%;cursor:pointer;accent-color:#ffda3f}
-@media(max-width:480px){.filmBar button.mini{font-size:12px;padding:7px}}
+#filmSeek {
+  width: 100%;
+  cursor: pointer;
+  accent-color: #ffda3f;
+}
+@media (max-width: 480px) {
+  .filmBar button.mini {
+    font-size: 12px;
+    padding: 7px;
+  }
+}

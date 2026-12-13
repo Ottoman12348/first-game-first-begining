@@ -1,17 +1,22 @@
 'use strict';
-let world3D=null;
-const fieldCanvas=$('#stadium');
-function initView(){
-  try{
-    if(window.THREE)world3D=makeWorld3D(fieldCanvas);
-  }catch(e){console.warn('3D görünüm açılamadı',e)}
-  fieldCanvas.style.display=world3D?'block':'none';
+let world3D = null;
+const fieldCanvas = $('#stadium');
+function initView() {
+  try {
+    if (window.THREE) world3D = makeWorld3D(fieldCanvas);
+  } catch (e) {
+    console.warn('3D görünüm açılamadı', e);
+  }
+  fieldCanvas.style.display = world3D ? 'block' : 'none';
 }
 initView();
-fieldCanvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();endFilm();world3D=null;fieldCanvas.style.display='none';
+fieldCanvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  endFilm();
+  world3D = null;
+  fieldCanvas.style.display = 'none';
 });
-fieldCanvas.addEventListener('webglcontextrestored',initView);
+fieldCanvas.addEventListener('webglcontextrestored', initView);
 $('#slots').value = slot;
 $('#slots').onchange = (e) => {
   location.hash = e.target.value;
@@ -130,9 +135,9 @@ $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
   const c = e.code;
-  if(cinema){
-    if(c==='Escape')endFilm();
-    if(c==='KeyV'&&!e.repeat)$('#filmAngle').click();
+  if (cinema) {
+    if (c === 'Escape') endFilm();
+    if (c === 'KeyV' && !e.repeat) $('#filmAngle').click();
     return;
   }
   if (board.open) return;
@@ -158,9 +163,10 @@ addEventListener('keydown', (e) => {
   if (!K[c]) PR[c] = true;
   K[c] = true;
   if (!e.repeat && (c === 'KeyP' || c === 'Escape')) togglePause();
-  if(c==='KeyV'&&!e.repeat&&world3D){
-   CFG.sideline=CFG.sideline===1?0:1;save();
-   if(S&&!S.demo)toast(CFG.sideline?'Saha kenarı':'Yayın kamerası');
+  if (c === 'KeyV' && !e.repeat && world3D) {
+    CFG.sideline = CFG.sideline === 1 ? 0 : 1;
+    save();
+    if (S && !S.demo) toast(CFG.sideline ? 'Saha kenarı' : 'Yayın kamerası');
   }
   if (c === 'KeyM') {
     $('#sound').checked = SFX.mute;
@@ -239,8 +245,8 @@ function loop(now) {
   const rdt = Math.min(0.05, (now - last) / 1000);
   last = now;
   try {
-    if(cinema) renderFilm(rdt);
-    else{
+    if (cinema) renderFilm(rdt);
+    else {
       if (S && !S.paused) update(rdt);
       render(rdt);
     }
