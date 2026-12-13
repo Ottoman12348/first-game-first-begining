@@ -347,7 +347,9 @@ function movePlayer(p, dt) {
   p.fy = Math.sin(p.ang);
   // Koşu ritmi adım boyuna bağlı. Omuzlar yön değişimini ayaklardan biraz sonra tamamlar.
   const turn = p.ang - p.bodyAngle;
-  p.bodyAngle += Math.atan2(Math.sin(turn), Math.cos(turn)) * -Math.expm1(-19 * dt);
+  const lag = Math.atan2(Math.sin(turn), Math.cos(turn));
+  p.lean = LE(p.lean || 0, CL(lag,-.85,.85)*p.gait, -Math.expm1(-10*dt));
+  p.bodyAngle += lag * -Math.expm1(-(p.kick>0?21:15)*dt);
   p.gait += (CL(sp / 5.2, 0, 1) - p.gait) * -Math.expm1(-14 * dt);
   p.sprintBlend += (CL((sp / p.spd - 0.72) / 0.5, 0, 1) - p.sprintBlend) * -Math.expm1(-10 * dt);
   const cadence = 2.55 - 0.42 * p.gait - 0.2 * p.sprintBlend;

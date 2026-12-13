@@ -188,9 +188,9 @@ function makeWorld3D(canvas) {
       const low = CFG.sideline === 1 ? 1 : 0;
       sideView = reset || !dt ? low : LE(sideView, low, 1 - Math.exp(-7 * dt));
       const scale = zoom * CL(1.58 / aspect, 1, 1.65);
-      const distance = LE(LE(31, 21, sideView) * scale, 69, intro);
-      const elevation = LE(LE(14.2, 6.8, sideView) * scale, 38, intro);
-      // Perspektifte yakın çizgi daha hızlı büyür. Topu mini haritanın üstünde tut.
+      const distance = LE(LE(35.5, 24, sideView) * scale, 69, intro);
+      const elevation = LE(LE(16, 7.6, sideView) * scale, 38, intro);
+      // Perspektifte yakın çizgi daha hızlı büyür. Topu kadraj içinde tut.
       const margin = distance * aspect * 0.19;
       const x = CL(CL(cam.x, 3, FW - 3), b.x - margin, b.x + margin);
       const z = CL(cam.y + 1.25, b.y - distance * 0.16, b.y + distance * 0.32);
