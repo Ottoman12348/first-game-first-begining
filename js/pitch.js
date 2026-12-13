@@ -34,21 +34,25 @@ function cameraScale() {
 
 function updCam(rdt) {
   if (S.paused || !rdt) return;
-  const b = S.ball, carrier = b.owner || b;
+  const b = S.ball,
+    carrier = b.owner || b;
   const goal = S.phase === 'goal';
   const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(carrier.vx, carrier.vy)));
   const target = cameraScale() * (goal ? 1.1 : 1);
   cam.ppm += (target - cam.ppm) * -Math.expm1(-2.8 * rdt);
-  const vw = W / cam.ppm, vh = H / (cam.ppm * TILT);
-  const x0 = -10 + vw / 2, x1 = FW + 10 - vw / 2;
-  const y0 = -13 + vh / 2, y1 = FH + 5.5 - vh / 2;
+  const vw = W / cam.ppm,
+    vh = H / (cam.ppm * TILT);
+  const x0 = -10 + vw / 2,
+    x1 = FW + 10 - vw / 2;
+  const y0 = -13 + vh / 2,
+    y1 = FH + 5.5 - vh / 2;
   const tx = b.x + carrier.vx * lead;
   const ty = b.y + carrier.vy * lead - 1.25 - Math.min(2, b.z * 0.4);
-  followAxis('x', 'vx', x0 > x1 ? FW / 2 : CL(tx,x0,x1), rdt);
-  followAxis('y', 'vy', y0 > y1 ? (y0+y1)/2 : CL(ty,y0,y1), rdt);
+  followAxis('x', 'vx', x0 > x1 ? FW / 2 : CL(tx, x0, x1), rdt);
+  followAxis('y', 'vy', y0 > y1 ? (y0 + y1) / 2 : CL(ty, y0, y1), rdt);
   // Dar ekranlarda uzun vuruşlarda bile topu kadrajda tut.
-  cam.x = CL(cam.x, b.x - vw * .38, b.x + vw * .38);
-  cam.y = CL(cam.y, b.y - vh * .38, b.y + vh * .38);
+  cam.x = CL(cam.x, b.x - vw * 0.38, b.x + vw * 0.38);
+  cam.y = CL(cam.y, b.y - vh * 0.38, b.y + vh * 0.38);
 }
 function setWorld() {
   ctx.setTransform(DPR * cam.ppm, 0, 0, DPR * cam.ppm * TILT, DPR * OX, DPR * OY);

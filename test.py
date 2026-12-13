@@ -7,6 +7,29 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  p.write_text(h.replace('</body>',"""<script>
 let out=[];try{
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
+// Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
+for(const fps of [30,60,120]){
+ G.startCareer();
+ const state=__S(), runner=state.T[0].pl[4];
+ state.phase='live';
+ state.ball.owner=runner;
+ for(const angle of [0,45,90,135,180,-135,-90,-45,135]){
+  const rad=angle*Math.PI/180;
+  runner.dvx=Math.cos(rad)*7;
+  runner.dvy=Math.sin(rad)*7;
+  for(let frame=0;frame<fps;frame++){
+   const prev=runner.bodyAngle;
+   movePlayer(runner,1/fps);
+   state.ball.x=runner.x;state.ball.y=runner.y;
+   updCam(1/fps);
+   if(!Number.isFinite(runner.bodyAngle+cam.x+cam.y)||Math.abs(runner.bodyAngle-prev)>11/fps)
+    throw Error('motion '+fps);
+  }
+  if(Math.cos(runner.bodyAngle-rad)<.995)throw Error('direction '+angle);
+  G.render(0);
+ }
+ G.openHub();
+}
 let pr=G.pro();
 pr.coins++;G.savePro();
 if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');

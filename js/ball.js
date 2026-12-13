@@ -559,6 +559,8 @@ function kickoff(kt) {
       p.y = w[1];
       p.vx = p.vy = p.dvx = p.dvy = 0;
       p.ang = t.dir > 0 ? 0 : PI;
+      p.bodyAngle = p.ang;
+      p.gait = p.sprintBlend = 0;
       p.fx = t.dir;
       p.fy = 0;
       p.stun = p.slide = p.rec = p.dash = p.dive = p.charge = 0;

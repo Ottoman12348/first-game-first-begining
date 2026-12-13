@@ -308,7 +308,8 @@ function movePlayer(p, dt) {
   }
   if (p.cutUntil > S.time && S.ball.owner === p) fixed = true;
   if (!fixed) {
-    const a = Math.min(1, (S.ball.owner === p ? 6.5 : 9) * (S.th.slip || 1) * dt);
+    const response = (S.ball.owner === p ? 6.9 : 9.6) * (S.th.slip || 1);
+    const a = -Math.expm1(-response * dt);
     p.vx += (p.dvx - p.vx) * a;
     p.vy += (p.dvy - p.vy) * a;
   }
@@ -328,17 +329,24 @@ function movePlayer(p, dt) {
     p.stun > 0 ||
     (S.phase === 'restart' && S.rest.p === p)
   ) {
-  } else if (sp > 0.6) ta = Math.atan2(p.vy, p.vx);
+  } else if (sp < 1.1 && HY(p.dvx, p.dvy) > 2) ta = Math.atan2(p.dvy, p.dvx);
+  else if (sp > 0.6) ta = Math.atan2(p.vy, p.vx);
   else if (S.ball.owner !== p) ta = Math.atan2(S.ball.y - p.y, S.ball.x - p.x);
   if (ta !== null) {
     let d = ta - p.ang;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     const rate = (S.ball.owner === p ? 10 : 14) * dt;
-    p.ang += CL(d, -rate, rate);
+    p.ang += CL(d * -Math.expm1(-18 * dt), -rate, rate);
   }
   p.fx = Math.cos(p.ang);
   p.fy = Math.sin(p.ang);
-  p.ph += (sp * dt * 2.4) / (p.bd ? p.bd.leg * p.bd.sc : 1);
+  // Koşu ritmi adım boyuna bağlı. Omuzlar yön değişimini ayaklardan biraz sonra tamamlar.
+  const turn = p.ang - p.bodyAngle;
+  p.bodyAngle += Math.atan2(Math.sin(turn), Math.cos(turn)) * -Math.expm1(-19 * dt);
+  p.gait += (CL(sp / 5.2, 0, 1) - p.gait) * -Math.expm1(-14 * dt);
+  p.sprintBlend += (CL((sp / p.spd - 0.72) / 0.5, 0, 1) - p.sprintBlend) * -Math.expm1(-10 * dt);
+  const cadence = 2.55 - 0.42 * p.gait - 0.2 * p.sprintBlend;
+  p.ph += (sp * dt * cadence) / (p.bd ? p.bd.leg * p.bd.sc : 1);
   for (const g of p.ghosts) g.a -= dt * 2.2;
   if (p.ghosts.length && p.ghosts[0].a <= 0) p.ghosts = p.ghosts.filter((g) => g.a > 0);
 }

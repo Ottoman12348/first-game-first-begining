@@ -20,7 +20,7 @@ function drawPlayer(p) {
     jc = p.gk ? kit.gk : kit.c1,
     sec = p.gk ? '#18221c' : kit.c2;
   const sp = HY(p.vx, p.vy),
-    mv = Math.min(1, sp / 4.5);
+    mv = p.gait;
   if (p === S.ctrl && !S.demo) {
     ctx.save();
     ctx.strokeStyle = '#ffd23f';
@@ -70,11 +70,16 @@ function drawPlayer(p) {
     if (p.rar === 4 && Math.random() < 0.06) spark(p.x + R(-0.4, 0.4), p.y, R(0.4, 2), rc);
   }
   // duruş: koşu döngüsü, eğilme, vuruş, sevinç, kaleci duruşu ve uçuşu
-  const spr = sp > p.spd * 0.92 ? 1 : 0,
-    sideV = Math.abs(p.fx) > 0.45,
-    sg = p.fx >= 0 ? 1 : -1;
-  const po = { ph: p.ph, mv, spr, bob: Math.abs(Math.cos(p.ph)) * (0.045 + 0.03 * spr) * mv, lean: 0 };
-  if (sideV) po.lean = sg * CL((sp - 2) / 7, 0, 1) * (0.12 + 0.06 * spr);
+  const spr = p.sprintBlend;
+  const side = Math.cos(p.bodyAngle);
+  const bounce = (1 + Math.cos(2 * p.ph)) * 0.5;
+  const po = {
+    ph: p.ph,
+    mv,
+    spr,
+    bob: bounce * (0.034 + 0.022 * spr) * mv + 0.009 * (1 - mv) * Math.sin(S.time * 3 + p.i),
+    lean: side * mv * (0.095 + 0.05 * spr) + (p.fx - side) * 0.09 * mv,
+  };
   if (p.kick > 0) {
     const k = 1 - p.kick / 0.34;
     Object.assign(po, {
@@ -86,14 +91,14 @@ function drawPlayer(p) {
       bob: 0,
     });
     po.hipDrop = 0.06 * Math.sin(Math.min(1, k * 1.7) * PI);
-    if (sideV) po.lean = -sg * (0.04 + 0.08 * po.kt * po.kp) * Math.sin(Math.min(1, k * 1.4) * PI);
+    po.lean = -side * (0.04 + 0.08 * po.kt * po.kp) * Math.sin(Math.min(1, k * 1.4) * PI);
     if (po.kt && po.kp > 0.5 && k > 0.16 && k < 0.62)
       z += Math.sin(((k - 0.16) / 0.46) * PI) * 0.1 * po.kp;
   } // sert şutta vuruştan sonra hafif sıçrama
   else if ((p.pch > 0 || p.charge > 0) && sp < 1.2) {
     const c = p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : CL(p.charge / 1.15, 0, 1);
     Object.assign(po, { wind: c, mv: 0, bob: 0, hipDrop: 0.04 * c });
-    if (sideV) po.lean = -sg * 0.1 * c;
+    po.lean = -side * 0.1 * c;
   }
   if (p.slide > 0)
     Object.assign(po, { kick: 0.33, kw: 0.6, kp: 0.2, kt: 0, mv: 0, bob: 0, armUp: 0.25 });
@@ -174,8 +179,8 @@ function drawPlayer(p) {
   ctx.rotate(rot);
   ctx.scale(u, u);
   if (dv === 1) ctx.scale(1, 1 + 0.12 * rotK);
-  const back = p.fy < -0.3;
-  chibi(p, kit, p.fx, back, 0, po);
+  const back = Math.sin(p.bodyAngle) < -0.3;
+  chibi(p, kit, side, back, 0, po);
   ctx.restore();
   const ny = numY(p),
     ty0 = topY(p);
