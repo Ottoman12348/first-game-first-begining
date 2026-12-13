@@ -1,0 +1,56 @@
+'use strict';
+/* ---------- durum ---------- */
+let S=null;
+const cam={x:FW/2,y:FH/2,ppm:30};
+const toW=(t,a,b)=>t.dir>0?[a*FW,b*FH]:[FW-a*FW,FH-b*FH];
+const aOf=(t,x)=>t.dir>0?x/FW:1-x/FW;
+const bOf=(t,y)=>t.dir>0?y/FH:1-y/FH;
+const oppGoalX=t=>t.dir>0?FW:0,ownGoalX=t=>t.dir>0?0:FW;
+const other=t=>S.T[1-t.id];
+const inBox=(t,x,y)=>Math.abs(x-ownGoalX(t))<BOXD&&Math.abs(y-FH/2)<BOXW/2;
+const cpuT=t=>!t.human&&!S.demo;
+
+function mkPlayer(t,i,sp){const f=FORM[i],s=sp.st;
+ const p={t,i,f,gk:i===0,sk:i===0?null:(sp.sk||null),skl:sp.skl||1,rar:sp.rar||0,lvl:sp.lvl||1,ovr:ovr(sp),name:sp.name,num:sp.no||f.n,ty:sp.ty||null,src:sp,x:0,y:0,vx:0,vy:0,dvx:0,dvy:0,run:1,ang:0,fx:1,fy:0,
+  spd:(i===0?5.8:6.3)+s.hiz/100*1.7,sht:(s.sut||40)/100,pas:s.pas/100,drb:(s.cal||40)/100,def:s.def/100,kon:s.kon/100,ref:(s.ref||50)/100,
+  stam:100,stun:0,slide:0,sdx:0,sdy:0,rec:0,tcd:0,noPick:0,
+  ph:Math.random()*6,dash:0,ddx:0,ddy:0,drad:2.4,boost:0,dive:0,divDir:1,head:0,hold:0,think:0,charge:0,runT:0,runOn:false,
+  ghosts:[],gT:0,hitSet:null,ic:null,hair:sp.hair||pick(HAIR),skin:sp.skin||pick(SKIN),hs:sp.hs||0,eye:sp.eye||0,br:sp.br||0,acc:sp.acc||0,accC:sp.accC||'#e63946',img:sp.img||null,ai:(TYPES[sp.ty]&&TYPES[sp.ty].ai)||{},...(()=>{const B=bodyOf(sp);return{bd:B,tall:B.sc*(.6+.4*B.leg),str:B.w*B.sc}})(),ms:{g:0,a:0,pc:0,tk:0,sv:0,sh:0}};
+ return p}
+function mkTeam(id,kit,human,roster){const t={id,dir:id===0?1:-1,kit,human,score:0,energy:30,pl:[],st:{sut:0,isa:0,pas:0,pasOk:0,pos:0}};
+ for(let i=0;i<7;i++)t.pl.push(mkPlayer(t,i,roster[i]));return t}
+function mkBall(){return{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,owner:null,last:null,intended:null,passer:null,passTeam:null,special:null,path:null,trail:[],gkTried:false,shotBy:null,ast:null,rgk:.2}}
+
+function newMatch(mode){
+ const demo=mode==='demo',nm=shuffle(NAMES);let ka,kb,ra,rb,th,dur=CFG.dur,D=DIFF[CFG.diff];
+ let lg=null;
+ if(mode==='career'){const m=nextFx(),home=m[0]===PRO.team,oi=home?m[1]:m[0];lg={oi,home,h:m[0]};ka=myKit();kb=fixKit(KITS[oi],ka);ra=xiOf(PRO.squad,PRO.xi);rb=teamXI(oi);th=KITS[m[0]].th;D=DIFF[1]}
+ else if(demo){ka=pick(KITS);kb=pick(KITS.filter(k=>k!==ka));ra=genXI(Math.random,nm.slice(0,12),R(0,12));rb=genXI(Math.random,nm.slice(12,24),R(0,12));th=pick(THORDER);dur=200;D=DIFF[1]}
+ else{ka=KITS[CFG.team];kb=fixKit(KITS[CFG.opp],ka);ra=genXI(Math.random,nm.slice(0,12),8);rb=genXI(Math.random,nm.slice(12,24),[0,8,16][CFG.diff]);th=THEMES[CFG.th]?CFG.th:'stadyum'}
+ S={mode,demo,T:[],ball:mkBall(),phase:'restart',clock:0,dur,half:1,D,ctrl:null,th:THEMES[th],
+  parts:[],banners:[],toasts:[],ts:1,slowT:0,slowTo:1,shk:0,net:[0,0],stT:0,next:null,rest:null,pred:[],firstKick:null,swT:0,
+  lg,time:0,deadT:0,possT:null,goalBy:null,kickT:null,paused:false,endShown:false,passHi:null,wx:[],spl:[]};
+ FRIC=S.th.fric;
+ if(S.th.weather)for(let i=0;i<(S.th.weather==='rain'?220:150);i++)S.wx.push({x:Math.random()*2000,y:Math.random()*1400,s:S.th.weather==='rain'?R(700,950):R(35,80),r:R(1.2,3.2),ph:Math.random()*6});
+ S.T=[mkTeam(0,ka,!demo,ra),mkTeam(1,kb,false,rb)];
+ S.firstKick=S.T[Math.random()<.5?0:1];
+ kickoff(S.firstKick);
+ cam.x=FW/2;cam.y=FH/2;
+}
+
+/* ---------- efektler ---------- */
+function part(o){if(S.parts.length<800)S.parts.push(o)}
+function dust(x,y,n){for(let i=0;i<n;i++)part({x,y,z:.05,vx:R(-2.5,2.5),vy:R(-2.5,2.5),vz:R(1,3.5),l:R(.3,.6),m:.6,s:R(.05,.11),c:pick(['#9be07a','#6fbf4f','#d8c79a']),k:0,g:1})}
+function fireP(x,y,z){part({x:x+R(-.2,.2),y:y+R(-.2,.2),z:z+R(0,.3),vx:R(-1,1),vy:R(-1,1),vz:R(.5,2),l:R(.25,.45),m:.45,s:R(.18,.34),c:pick(['#ffd23f','#ff8a1f','#ff4d1f']),k:1,g:-.05})}
+function spark(x,y,z,c){part({x,y,z,vx:R(-2,2),vy:R(-2,2),vz:R(-1,2),l:R(.4,.8),m:.8,s:R(.12,.22),c,k:2,g:.1,r:Math.random()*6})}
+function confetti(x,y){for(let i=0;i<140;i++)part({x:x+R(-10,10),y:y+R(-12,12),z:R(4,9),vx:R(-3,3),vy:R(-3,3),vz:R(0,3),l:R(2.2,3.6),m:3.6,s:R(.12,.2),c:pick(['#ffd23f','#e63946','#3fe0ff','#ffffff','#7bd88f','#ff8a1f']),k:3,g:.12,r:Math.random()*6})}
+function banner(tx,c,sub,sm){S.banners=[{tx,c,sub,t:0,d:sm?1.3:1.7,sm}]}
+function toast(tx){S.toasts=[{tx,t:0}]}
+function slow(to,d){S.slowTo=to;S.slowT=d}
+function shake(a){S.shk=Math.max(S.shk,a)}
+function updFx(dt,rdt){
+ for(const q of S.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vz-=GRAV*q.g*dt;if(q.k===3){q.vx*=Math.pow(.4,dt);q.vy*=Math.pow(.4,dt);q.r+=dt*6}if(q.z<0){q.z=0;q.vz*=-.3;q.vx*=.6;q.vy*=.6}q.l-=dt}
+ S.parts=S.parts.filter(q=>q.l>0);
+ for(const b of S.banners)b.t+=rdt;S.banners=S.banners.filter(b=>b.t<b.d);
+ for(const b of S.toasts)b.t+=rdt;S.toasts=S.toasts.filter(b=>b.t<1.6);
+}

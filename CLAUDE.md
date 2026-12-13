@@ -5,13 +5,14 @@ Kullanıcının kendi özgün 2D futbol oyunu. Kullanıcı Türkçe konuşur ve 
 Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyunun kopyası olmamalı.
 
 ## Dosyalar
-- `index.html`: oyunun tamamı. Tek dosya, HTML5 Canvas ve düz JavaScript. Kurulum gerekmez.
+- `index.html`: giriş sayfası. style.css ve js/ altındaki dosyalar sırayla yüklenir. HTML5 Canvas ve düz JavaScript. Kurulum gerekmez.
 - `KARAKTER_GORSEL_REHBERI.md`: kullanıcı için yapay zekâ ile oyuncu yüzü üretme rehberi.
 - Kayıtlar tarayıcının localStorage'ında: `superayak` (ayarlar), `superayak_kariyer` (kariyer, sürüm 3), `superayak_kariyer_yedek` (bozuk kayıt yedeği).
 
 ## Çalıştırma ve test
 - Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
 - Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
+- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --season (14 tam maç).
 - Test kancaları:
   - `window.__S()` oyunun durumunu verir.
   - `window.__sim(n)` oyunu n kare ilerletir.
@@ -52,3 +53,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: AGENTS.md dosyasına her değişiklikten sonra commit atma kuralı eklendi.
 - 2026-12-13, Codex: Claude için her değişiklikten sonra commit atma kuralı eklendi.
 - 2026-12-13, Codex: İki talimat dosyasına da commit mesajlarına [Codex] veya [Claude] ile başlama kuralı eklendi.
+- 2026-12-13, Codex: Oyun 16 JavaScript dosyasına ayrıldı, ayrı Chrome profiliyle sezon testi eklendi.

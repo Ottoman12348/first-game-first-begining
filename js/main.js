@@ -1,0 +1,43 @@
+'use strict';
+function show(id,on){$(id).classList.toggle('on',on)}
+function startMatch(){SFX.init();if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.resume();newMatch('quick');show('#menu',false);show('#end',false);show('#pause',false);show('#touch',TOUCH);banner('BAŞLA!','#ffd23f',S.T[0].kit.ad+' - '+S.T[1].kit.ad);SFX.play('whistle')}
+function toMenu(){newMatch('demo');show('#end',false);show('#pause',false);show('#touch',false);show('#menu',true);drawMenu()}
+function togglePause(){if(!S||S.demo||S.phase==='over')return;S.paused=!S.paused;show('#pause',S.paused)}
+function showEnd(){const A=S.T[0],B=S.T[1];$('#eScore').textContent=A.score+' - '+B.score;
+ $('#eRes').textContent=A.score>B.score?'Kazandın!':A.score<B.score?'Kaybettin, rövanş zamanı':'Berabere';$('#eRew').innerHTML='';
+ const car=S.mode==='career';$('#again').textContent=car?'Kariyere dön':'Rövanş';$('#again').onclick=car?openHub:startMatch;if(car)careerEnd();
+ const tp=A.st.pos+B.st.pos||1,pa=s=>s.pas?Math.round(s.pasOk/s.pas*100):0;
+ const rows=[['Şut',A.st.sut,B.st.sut,''],['İsabetli şut',A.st.isa,B.st.isa,''],['Pas isabeti',pa(A.st),pa(B.st),'%'],['Topa sahip olma',Math.round(A.st.pos/tp*100),Math.round(B.st.pos/tp*100),'%']];
+ $('#eRows').innerHTML=rows.map(r=>{const s=(r[1]+r[2])||1;return`<div class="row"><div class="t"><span>${r[1]}${r[3]}</span><span>${r[0]}</span><span>${r[2]}${r[3]}</span></div><div class="bar"><i style="width:${r[1]/s*100}%;background:${A.kit.c1}"></i><i style="width:${r[2]/s*100}%;background:${B.kit.c1}"></i></div></div>`}).join('');
+ show('#touch',false);show('#end',true)}
+$('#start').onclick=startMatch;$('#again').onclick=startMatch;$('#toHub').onclick=()=>{SFX.init();openHub()};$('#quit1').onclick=toMenu;$('#quit2').onclick=toMenu;$('#resume').onclick=togglePause;$('#tp').onclick=togglePause;
+addEventListener('keydown',e=>{const c=e.code;
+ if(ED&&c==='Escape'){edClose();return}
+ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c)&&!$('#menu').classList.contains('on'))e.preventDefault();
+ if(!K[c])PR[c]=true;K[c]=true;
+ if(c==='KeyP'||c==='Escape')togglePause();if(c==='KeyM'){SFX.setMute(!SFX.mute);if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
+addEventListener('keyup',e=>{K[e.code]=false;UP[e.code]=true});
+addEventListener('blur',()=>{for(const k in K)K[k]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.demo&&!S.paused&&S.phase!=='over')togglePause()});
+for(const b of document.querySelectorAll('#tb button')){const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!K[k])PR[k]=true;K[k]=true;b.setPointerCapture(e.pointerId)});
+ const up=()=>{if(K[k]){K[k]=false;UP[k]=true}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+{const joy=$('#joy'),knob=$('#knob');let id=null,ox=0,oy=0;
+ joy.addEventListener('pointerdown',e=>{id=e.pointerId;ox=e.clientX;oy=e.clientY;knob.style.display='block';knob.style.left=ox+'px';knob.style.top=oy+'px';joy.setPointerCapture(id)});
+ joy.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=(e.clientX-ox)/50,dy=(e.clientY-oy)/50;const n=Math.hypot(dx,dy);if(n>1){dx/=n;dy/=n}JOY.x=dx;JOY.y=dy;knob.firstChild.style.transform=`translate(${dx*32}px,${dy*32}px)`});
+ const end=e=>{if(e.pointerId!==id)return;id=null;JOY.x=JOY.y=0;knob.style.display='none';knob.firstChild.style.transform=''};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end)}
+
+let last=performance.now();
+function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
+ try{if(S&&!S.paused)update(rdt);render(rdt)}catch(err){console.error(err);if(!loop.e&&window.__showErr){loop.e=1;__showErr(String(err.stack||err).split('\n').slice(0,3).join('\n'))}}
+ for(const k in PR)delete PR[k];for(const k in UP)delete UP[k];
+ requestAnimationFrame(loop)}
+newMatch('demo');
+if(document.fonts&&document.fonts.load){document.fonts.load('20px "Lilita One"').catch(()=>{})}
+window.__S=()=>S;
+window.__G={THEMES,KITS,TYPES,genSquad,autoXI,simMatch,rankTbl,teamSquad,teamXI,render:r=>render(r),setTheme:k=>{S.th=THEMES[k];FRIC=S.th.fric;S.wx=[];if(S.th.weather)for(let i=0;i<180;i++)S.wx.push({x:Math.random()*2000,y:Math.random()*1400,s:S.th.weather==='rain'?R(700,950):R(35,80),r:R(1.2,3.2),ph:Math.random()*6})},
+ pro:()=>PRO,newPro,rollPack,ovr,RAR,openHub,startCareer,careerEnd,savePro,
+ stepBall:(o,dt)=>stepBall(o,dt),ballUpdate:dt=>ballUpdate(dt),passSpeed:(d,v)=>passSpeed(d,v),doShoot:(p,pw,a)=>doShoot(p,pw,a),doPass:(p,k,q,pw)=>doPass(p,k,q,pw),pickReceiver:(p,dx,dy,k,pw)=>pickReceiver(p,dx,dy,k,pw),possess:dt=>possess(dt),SFX,cam,setFric:f=>{FRIC=f}};
+window.__sim=(n,dt=1/60)=>{for(let i=0;i<n;i++){if(S&&!S.paused){update(dt);updCam(dt)}for(const k in PR)delete PR[k];for(const k in UP)delete UP[k]}};
+requestAnimationFrame(loop);
