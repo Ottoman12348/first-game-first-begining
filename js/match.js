@@ -12,7 +12,8 @@ const inBox = (t, x, y) => Math.abs(x - ownGoalX(t)) < BOXD && Math.abs(y - FH /
 const cpuT = (t) => !t.human && !S.demo;
 
 function mkPlayer(t, i, sp) {
-  const f = FORM[i],
+  const shape=S?.mode==='career'&&t.id===0?shapes[PRO.shape]:null;
+  const f = shape ? {...FORM[i],a:shape[i][0],b:shape[i][1]} : FORM[i],
     s = sp.st;
   const p = {
     t,

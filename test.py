@@ -31,6 +31,13 @@ for(const fps of [30,60,120]){
  G.openHub();
 }
 let pr=G.pro();
+if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
+document.querySelector('[data-a=board]').click();
+const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);
+for(const j of [oldKeeper,subKeeper])document.querySelector('[data-player="'+j+'"]').click();
+document.querySelector('[data-shape="2"]').click();
+document.querySelector('[data-cmd=save]').click();
+if(pr.xi[0]!==subKeeper||pr.shape!==2||JSON.parse(localStorage.superayak_kariyer).shape!==2)throw Error('board');
 pr.coins++;G.savePro();
 if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
 out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
