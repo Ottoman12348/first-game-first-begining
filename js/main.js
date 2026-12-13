@@ -5,7 +5,7 @@ $('#restore').onclick=restorePrevious;
 function show(id,on){$(id).classList.toggle('on',on)}
 function startMatch(){SFX.init();if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.resume();newMatch('quick');show('#menu',false);show('#end',false);show('#pause',false);show('#touch',TOUCH);banner('BAŞLA!','#ffd23f',S.T[0].kit.ad+' - '+S.T[1].kit.ad);SFX.play('whistle')}
 function toMenu(){newMatch('demo');show('#end',false);show('#pause',false);show('#touch',false);show('#menu',true);drawMenu()}
-function togglePause(){if(!S||S.demo||S.phase==='over')return;S.paused=!S.paused;show('#pause',S.paused)}
+function togglePause(){if(!S||S.demo||S.phase==='over')return;S.paused=!S.paused;if(S.paused)pausePanel();else if(S.phase==='half')S.stT=0;show('#pause',S.paused)}
 function showEnd(){const A=S.T[0],B=S.T[1];$('#eScore').textContent=A.score+' - '+B.score;
  $('#eRes').textContent=A.score>B.score?'Kazandın!':A.score<B.score?'Kaybettin, rövanş zamanı':'Berabere';$('#eRew').innerHTML='';
  const car=S.mode==='career';$('#again').textContent=car?'Kariyere dön':'Rövanş';$('#again').onclick=car?openHub:startMatch;if(car)careerEnd();
@@ -19,7 +19,7 @@ addEventListener('keydown',e=>{const c=e.code;
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c)&&!$('#menu').classList.contains('on'))e.preventDefault();
  if(!K[c])PR[c]=true;K[c]=true;
- if(c==='KeyP'||c==='Escape')togglePause();if(c==='KeyM'){SFX.setMute(!SFX.mute);if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
+ if(!e.repeat&&(c==='KeyP'||c==='Escape'))togglePause();if(c==='KeyM'){SFX.setMute(!SFX.mute);if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
 addEventListener('keyup',e=>{K[e.code]=false;UP[e.code]=true});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.demo&&!S.paused&&S.phase!=='over')togglePause()});

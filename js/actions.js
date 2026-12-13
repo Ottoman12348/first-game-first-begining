@@ -8,6 +8,7 @@ function evalPass(p){const t=p.t,o=other(t);let best=null;
  for(const q of t.pl){if(q===p||q.stun>0)continue;if(q.gk&&aOf(t,p.x)>.3)continue;
   const d=HY(q.x-p.x,q.y-p.y);if(d<4||d>42)continue;
   const gain=(aOf(t,q.x)-aOf(t,p.x))*FW,lane=laneOpen(p.x,p.y,q.x,q.y,o),sp=Math.min(8,nearOppD(q));
+  if(gain<0&&aOf(t,p.x)>=.32&&aOf(t,p.x)<=.68)continue;
   let s=gain/14+lane/3+sp/8-d/45;if(lane<1.3)s-=2;if(gain<-3&&aOf(t,p.x)>.35)s-=1;if(gain<2)s-=.4;
   if(!best||s>best.s)best={q,s,thr:gain>8&&sp>4&&!!(q.f.fw||q.f.wing)}}
  return best}

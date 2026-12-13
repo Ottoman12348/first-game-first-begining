@@ -80,7 +80,7 @@ function movePlayer(p,dt){
 function separate(){const A=S.T[0].pl.concat(S.T[1].pl);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j],dx=c.x-a.x,dy=c.y-a.y,d=HY(dx,dy);if(d<.85&&d>1e-4){const k=(.85-d)/d,ma=a.str||1,mc=c.str||1,wa=mc/(ma+mc),wc=ma/(ma+mc);a.x-=dx*k*wa;a.y-=dy*k*wa;c.x+=dx*k*wc;c.y+=dy*k*wc}}}
 
 /* ---------- ana güncelleme ---------- */
-function halfTime(){S.phase='half';S.stT=3;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('DEVRE ARASI','#ffd23f','İkinci yarı birazdan')}
+function halfTime(){S.phase='half';S.stT=3;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('DEVRE ARASI','#ffd23f','İkinci yarı birazdan');if(!S.demo)togglePause()}
 function fullTime(){S.phase='over';S.stT=S.demo?2.5:2;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('MAÇ BİTTİ','#ffd23f',S.T[0].score+' - '+S.T[1].score)}
 function update(rdt){
  S.time+=rdt;

@@ -11,6 +11,15 @@ let pr=G.pro();
 pr.coins++;G.savePro();
 if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
 out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
+window.confirm=()=>true;
+G.startCareer();__S().clock=__S().dur/2;__sim(1);
+if(!__S().paused)throw Error('half');
+document.querySelector('[data-plan="1"]').click();
+const sub=document.querySelector('[data-sub]');
+sub.selectedIndex=1;sub.dispatchEvent(new Event('change',{bubbles:true}));
+document.querySelector('#resume').click();__sim(3);
+if(__S().off.length!==1||__S().plan!==1||__S().half!==2)throw Error('sub');
+G.openHub();
 for(let i=0;i<14;i++){
 G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.render(0);
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
