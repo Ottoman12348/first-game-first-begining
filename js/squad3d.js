@@ -362,12 +362,16 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
     const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
     const save = !hero && p.gk && S.ball.owner === p;
+    // taç: top baş üstünde, sonra kollar öne savrulur
+    const holdThrow = !hero && S.phase === 'restart' && S.rest?.type === 'tac' && S.rest.p === p;
+    const throwing = !hero && p.thr > 0 ? 1 - p.thr / 0.45 : 0;
     const cheers = !hero && S.phase === 'goal' && S.goalBy?.t === p.t;
     const celebrating = cheers && p === S.goalBy;
     const jump = hero
       ? 0
       : dive * 0.69 +
         (p.head > 0 ? Math.sin((p.head / 0.35) * PI) * 0.55 : 0) +
+        (p.hop > 0 ? Math.sin((p.hop / 0.55) * PI) * 0.45 : 0) +
         (cheers ? Math.abs(Math.sin(time * 6 + p.i)) * 0.36 : 0);
     const x = hero ? 48 : p.x,
       z = hero ? 30 : p.y;
@@ -427,6 +431,12 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         arm.rotation.x = -0.65;
         elbow.rotation.x = -1.58;
         arm.rotation.z = -s * 0.07;
+      }
+      if (holdThrow || throwing) {
+        const swing = holdThrow ? 0 : Math.sin(CL(throwing * 1.6, 0, 1) * half);
+        arm.rotation.x = -3.05 + 2.1 * swing;
+        arm.rotation.z = s * 0.16;
+        elbow.rotation.x = -0.35 * (1 - swing);
       }
       if (cheers || dive) {
         arm.rotation.z = s * (dive ? 2.93 : celebrating ? 1.69 : 2.46);

@@ -95,6 +95,7 @@ function showEnd() {
       return `<div class="row"><div class="t"><span>${r[1]}${r[3]}</span><span>${r[0]}</span><span>${r[2]}${r[3]}</span></div><div class="bar"><i style="width:${(r[1] / s) * 100}%;background:${A.kit.c1}"></i><i style="width:${(r[2] / s) * 100}%;background:${B.kit.c1}"></i></div></div>`;
     })
     .join('');
+  $('#eRate').innerHTML = S.mode === 'practice' ? '' : ratingHTML();
   show('#touch', false);
   show('#end', true);
 }

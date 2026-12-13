@@ -473,6 +473,8 @@ function applyRestart(n) {
     inNet: null,
   });
   b.trail.length = 0;
+  S.wall = null;
+  S.wallT = null;
   let p;
   if (n.type === 'penalty' || n.type === 'free') {
     const pen = n.type === 'penalty',
@@ -495,6 +497,7 @@ function applyRestart(n) {
       keeper.y = FH / 2;
       keeper.dive = keeper.rec = keeper.stun = 0;
     }
+    if (!pen) makeWall(n.t, p);
     if (n.t.human && !S.demo) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
   } else if (n.type === 'aut') {
     p = n.t.pl[0];
@@ -528,6 +531,57 @@ function applyRestart(n) {
   setRestart(n.t, p, n.type);
 }
 
+/* Baraj: kaleye 30 m'den yakın serbest vuruşta savunan takım topla yakın direk arasına 2-3 kişilik duvar kurar. */
+function makeWall(t, k) {
+  const o = other(t),
+    gx = oppGoalX(t),
+    d = HY(gx - k.x, FH / 2 - k.y);
+  if (d > 30) return;
+  const n = d < 25 ? 3 : 2,
+    post = FH / 2 + Math.sign(k.y - FH / 2) * (GW / 2 - 1),
+    ux = gx - k.x,
+    uy = post - k.y,
+    L = HY(ux, uy) || 1,
+    dist = Math.min(8.5, d - 5),
+    cx = k.x + (ux / L) * dist,
+    cy = k.y + (uy / L) * dist,
+    vx = -uy / L,
+    vy = ux / L;
+  const spots = [];
+  for (let i = 0; i < n; i++) {
+    const s = (i - (n - 1) / 2) * 0.95;
+    spots.push([cx + vx * s, cy + vy * s]);
+  }
+  const free = o.pl.filter((q) => !q.gk);
+  const pl = spots.map(([x, y]) => {
+    let best = null,
+      bd = 1e9;
+    for (const q of free) {
+      const dd = HY(q.x - x, q.y - y);
+      if (dd < bd) {
+        bd = dd;
+        best = q;
+      }
+    }
+    free.splice(free.indexOf(best), 1);
+    best.x = x;
+    best.y = y;
+    best.vx = best.vy = 0;
+    best.ang = Math.atan2(k.y - y, k.x - x);
+    best.bodyAngle = best.ang;
+    best.stun = best.slide = best.rec = 0;
+    return best;
+  });
+  // Öteki oyuncular barajdan ve toptan uzakta beklesin
+  for (const q of free) {
+    if (HY(q.x - k.x, q.y - k.y) < 9.5) {
+      const a = Math.atan2(q.y - k.y, q.x - k.x);
+      q.x = CL(k.x + Math.cos(a) * 9.5, 1, FW - 1);
+      q.y = CL(k.y + Math.sin(a) * 9.5, 1, FH - 1);
+    }
+  }
+  S.wall = { t: o, pl, spots };
+}
 function setRestart(t, p, type) {
   const b = S.ball;
   S.phase = 'restart';
@@ -651,6 +705,11 @@ function release(p) {
   b.intended = null;
   b.passTeam = null;
   b.hdN = 0;
+  b.wallHit = false;
+  if (S.phase === 'restart' && S.wall) {
+    S.wallT = S.time;
+    for (const q of S.wall.pl) q.hop = 0.55;
+  }
   if (S.phase === 'restart') S.phase = 'live';
 }
 function take(p) {
@@ -691,6 +750,9 @@ function take(p) {
 function steal(q, p) {
   const b = S.ball;
   p.noPick = 0.55;
+  // Topu kaptıran oyuncu dengesini toplamadan hemen geri müdahale edemez.
+  p.tcd = Math.max(p.tcd, 0.8);
+  p.lost = (p.lost || 0) + 1;
   q.ms.tk++;
   p.charge = 0;
   q.t.energy = Math.min(100, q.t.energy + 6);
@@ -716,6 +778,10 @@ function gkSave(p, sp) {
     cpu = cpuT(p.t);
   let ps = 0.93 - Math.max(0, sp - 12) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
   ps -= HY(p.x - b.x, p.y - b.y) * 0.1;
+  // Köşeye ve üst köşeye giden şut daha zor kurtarılır.
+  ps -= Math.max(0, Math.abs(b.y - FH / 2) - 1.8) * 0.13 + Math.max(0, b.z - 1.5) * 0.12;
+  // Serbest vuruşta kaleci yerini önceden almıştır.
+  if (S.wallT != null && S.time - S.wallT < 2) ps += 0.14;
   if (b.special === 'roket') ps = b.rgk + (p.ref - 0.6) * 0.25 + (cpu ? S.D.gk * 0.5 : 0);
   ps = CL(ps, 0.04, 0.95);
   b.gkTried = true;
@@ -730,12 +796,21 @@ function gkSave(p, sp) {
       p.hold = 0;
       toast('Kurtarış!');
     } else {
-      const d = p.t.dir;
+      const d = p.t.dir,
+        wide = Math.abs(b.y - FH / 2) > GW / 2 - 1.3,
+        high = b.z > 1.9;
       p.parT = 0.4;
       b.ts = 0;
-      b.vx = d * R(4, 9);
-      b.vy = (b.y < FH / 2 ? -1 : 1) * R(3, 9);
-      b.vz = R(2.5, 5.5);
+      if ((wide || high) && Math.random() < 0.6) {
+        // Köşeye giden top direğin yanından ya da üst direğin üstünden dışarı çelinir: korner.
+        b.vx = -d * R(2.5, 5);
+        b.vy = (b.y < FH / 2 ? -1 : 1) * (wide ? R(5, 9) : R(0.5, 2));
+        b.vz = high ? R(5.5, 7) : R(1, 3);
+      } else {
+        b.vx = d * R(4, 9);
+        b.vy = (b.y < FH / 2 ? -1 : 1) * R(3, 9);
+        b.vz = R(2.5, 5.5);
+      }
       b.special = null;
       b.last = p;
       b.intended = null;
@@ -820,10 +895,12 @@ function possess(dt) {
   if (b.owner) {
     const p = b.owner,
       sp = HY(p.vx, p.vy),
-      hands = p.gk && inBox(p.t, p.x, p.y);
-    let off = 0.38,
+      hands = p.gk && inBox(p.t, p.x, p.y),
+      // taç atan oyuncu topu iki eliyle başının üstünde tutar
+      held = S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p;
+    let off = held ? 0 : 0.38,
       lateral = 0;
-    if (!hands) {
+    if (!hands && !held) {
       const k = CL(sp / 6.5, 0, 1);
       // Ayak öne çıktığında topu it. Bir sonraki temasa kadar oyuncu topa yetişir.
       const step = Math.floor((p.ph + PI * 0.5) / PI);
@@ -838,7 +915,7 @@ function possess(dt) {
     b.x = p.x + p.fx * off - p.fy * lateral;
     b.y = p.y + p.fy * off + p.fx * lateral;
     // Göğüsle alınan top bir anda yere ışınlanmaz, hızla ayağa iner.
-    b.z = hands ? 0.95 : Math.max(0, b.z - dt * 7);
+    b.z = held ? 2.2 * (p.tall || 1) : hands ? 0.95 : Math.max(0, b.z - dt * 7);
     b.vx = p.vx;
     b.vy = p.vy;
     b.vz = 0;
@@ -889,6 +966,31 @@ function possess(dt) {
     bumped = false;
   const bx0 = b.px != null ? b.px : b.x,
     by0 = b.py != null ? b.py : b.y;
+  if (S.wall && S.wallT != null && S.time - S.wallT < 1.2 && !b.wallHit) {
+    for (const q of S.wall.pl) {
+      // zıplayan oyuncunun kafası ve omuzları en fazla bu yüksekliğe çıkar
+      const top = 1.75 * (q.tall || 1) + (q.hop > 0 ? Math.sin((q.hop / 0.55) * PI) * 0.5 : 0);
+      if (segD(q.x, q.y, bx0, by0, b.x, b.y) < 0.5 && b.z < top) {
+        b.wallHit = true;
+        const sp0 = HY(b.vx, b.vy),
+          a = Math.atan2(b.vy, b.vx) + PI + R(-1.1, 1.1);
+        b.vx = Math.cos(a) * sp0 * R(0.18, 0.35);
+        b.vy = Math.sin(a) * sp0 * R(0.18, 0.35);
+        b.vz = R(1, 4);
+        b.ts = 0;
+        b.spin = 0;
+        b.last = q;
+        b.shotBy = null;
+        b.intended = null;
+        b.special = null;
+        q.noPick = 0.3;
+        SFX.play('touch', 0.9, b.x);
+        SFX.cheer(0.3);
+        toast('Barajdan döndü!');
+        return;
+      }
+    }
+  }
   for (const t of S.T)
     for (const p of t.pl) {
       if (p.noPick > 0 || p.stun > 0 || p.slide > 0 || p.rec > 0) {

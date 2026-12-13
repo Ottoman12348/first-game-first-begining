@@ -1589,3 +1589,78 @@ summary {
     padding: 7px;
   }
 }
+
+/* maç sonu oyuncu notları */
+#eRate:empty {
+  display: none;
+}
+.motm-banner {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 210, 63, 0.22), rgba(255, 210, 63, 0.05));
+  border: 1px solid rgba(255, 210, 63, 0.45);
+  margin-bottom: 10px;
+}
+.motm-banner span {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.motm-banner b {
+  font-family: 'Lilita One', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.motm-banner em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--soft);
+}
+.rates {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+.rate {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.rate.motm {
+  background: rgba(255, 210, 63, 0.12);
+}
+.rate .pos {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--soft);
+}
+.rate .nm {
+  font-weight: 800;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rate small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--soft);
+}
+.rate b {
+  min-width: 40px;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  color: #0b1d12;
+  font-weight: 900;
+}

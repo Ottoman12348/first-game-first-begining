@@ -241,6 +241,8 @@ function movePlayer(p, dt) {
   p.noPick -= dt;
   p.boost -= dt;
   if (p.head > 0) p.head -= dt;
+  if (p.thr > 0) p.thr -= dt;
+  if (p.hop > 0) p.hop -= dt;
   if (p.getUp > 0) p.getUp -= dt;
   if (p.parT > 0) p.parT -= dt;
   let fixed = false;
@@ -320,6 +322,8 @@ function movePlayer(p, dt) {
   p.x = CL(p.x + p.vx * dt, -3, FW + 3);
   p.y = CL(p.y + p.vy * dt, -2.5, FH + 2.5);
   if (p.gk && S.ball.owner === p) p.x = CL(p.x, 0.8, FW - 0.8);
+  // Kaleci uçtuktan sonra filenin içine girmez.
+  else if (p.gk) p.x = CL(p.x, 0.25, FW - 0.25);
   if (sp > 5.2 && !S.demo && Math.random() < dt * 5) dust(p.x - p.vx * 0.05, p.y - p.vy * 0.05, 1);
   let ta = null;
   if (
