@@ -112,7 +112,25 @@ function outOfPlay(kind,gx){const b=S.ball,last=b.last||{t:S.T[0]};
 
 function applyRestart(n){const b=S.ball;Object.assign(b,{vx:0,vy:0,vz:0,z:0,special:null,path:null,spin:0,intended:null,passTeam:null,shotBy:null,inNet:null});b.trail.length=0;
  let p;
- if(n.type==='aut'){p=n.t.pl[0];p.x=ownGoalX(n.t)+n.t.dir*4;p.y=FH/2;p.ang=n.t.dir>0?0:PI}
+ if(n.type==='penalty'||n.type==='free'){
+  const pen=n.type==='penalty',gx=oppGoalX(n.t);
+  p=n.t.pl[6];
+  p.x=pen?gx-n.t.dir*10:CL(n.x,1,FW-1);
+  p.y=pen?FH/2:CL(n.y,1,FH-1);
+  p.ang=Math.atan2(FH/2-p.y,gx-p.x);
+  p.pch=p.charge=0;b.ast=null;
+  if(pen){
+   for(const t of S.T)for(const q of t.pl){
+    if(q===p||q.gk)continue;
+    q.x=gx-n.t.dir*(18+t.id*2);q.y=FH/2+(q.i-3.5)*4;
+   }
+   const keeper=other(n.t).pl[0];
+   keeper.x=gx-n.t.dir*.5;keeper.y=FH/2;
+   keeper.dive=keeper.rec=keeper.stun=0;
+  }
+  if(n.t.human&&!S.demo)toast(pen?'Yön + S ile vur':'S şut · D pas');
+ }
+ else if(n.type==='aut'){p=n.t.pl[0];p.x=ownGoalX(n.t)+n.t.dir*4;p.y=FH/2;p.ang=n.t.dir>0?0:PI}
  else{let bd=1e9;for(const q of n.t.pl){if(q.gk)continue;const d=HY(q.x-n.x,q.y-n.y);if(d<bd){bd=d;p=q}}
   if(n.type==='tac'){p.x=n.x;p.y=n.y===0?-.55:FH+.55;p.ang=n.y===0?PI/2:-PI/2}
   else{p.x=n.x===0?-.5:FW+.5;p.y=n.y===0?-.5:FH+.5;p.ang=Math.atan2(FH/2-p.y,(n.x===0?9:FW-9)-p.x)}}

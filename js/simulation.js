@@ -29,14 +29,16 @@ function human(p,dt){const b=S.ball,has=b.owner===p;
    return;
   }
   if(rest&&S.rest.time<.35)return;
+  const penalty=rest&&S.rest.type==='penalty';
+  const direct=penalty||(rest&&S.rest.type==='free');
   const corner=rest&&S.rest.type==='korner';
   if(hands)p.hold+=dt;
   // pas: tuş basılı tutuldukça güç dolar, bırakınca atılır (kısa basış = yakına yumuşak, uzun = uzağa sert)
   if(!(p.pch>0)&&!(p.charge>0)){
-   if(PR.KeyD){p.pch=.001;p.pk='KeyD'}
-   else if(PR.KeyE||(PR.KeyS&&(rest||hands))){p.pch=.001;p.pk=PR.KeyE?'KeyE':'KeyS'}
+   if(PR.KeyD&&!penalty){p.pch=.001;p.pk='KeyD'}
+   else if((PR.KeyE&&!penalty)||(PR.KeyS&&((rest&&!direct)||hands))){p.pch=.001;p.pk=PR.KeyE?'KeyE':'KeyS'}
    else if(PR.KeyW&&!rest&&!hands)doSkill(p);
-   else if((PR.KeyS||PR.KeyA||PR.KeyC)&&!rest&&!hands){
+   else if((PR.KeyS||PR.KeyA||PR.KeyC)&&(!rest||direct)&&!hands){
     p.shotKey=PR.KeyA?'KeyA':PR.KeyC?'KeyC':'KeyS';
     p.charge=.001;
    }}
@@ -57,11 +59,25 @@ function autoSwitch(dt){if(S.demo||!S.ctrl)return;S.swT-=dt;const b=S.ball,h=S.T
 /* ---------- hareket ---------- */
 function slideHit(p){const b=S.ball;if(b.owner===p)return;const dx=b.x-p.x-p.sdx*.5,dy=b.y-p.y-p.sdy*.5;
  if(b.owner&&b.owner.t!==p.t){const q=b.owner;if(q.dash>0||(q.gk&&inBox(q.t,q.x,q.y))||S.phase!=='live')return;
+  if(HY(q.x-p.x,q.y-p.y)<1.25&&HY(dx,dy)>1.05){
+   const penalty=inBox(p.t,q.x,q.y);
+   p.t.st.fouls++;p.slide=0;p.rec=.6;
+   S.phase='dead';S.deadT=1.25;
+   S.next={type:penalty?'penalty':'free',t:q.t,x:q.x,y:q.y};
+   b.owner=null;b.ast=null;b.intended=null;b.vx=b.vy=b.vz=0;
+   SFX.play('whistle');
+   banner(penalty?'PENALTI':'SERBEST VURUŞ','#ffd23f',q.t.kit.ad);
+   return;
+  }
   if(HY(q.x-p.x,q.y-p.y)<1.25||HY(dx,dy)<1.1){loose(p.sdx*6+R(-1,1),p.sdy*6+R(-1,1),1);b.last=p;q.stun=.8;q.noPick=.6;S.possT=p.t;p.ms.tk++;p.t.energy=Math.min(100,p.t.energy+6);SFX.play('tackle');dust(b.x,b.y,10)}}
  else if(!b.owner&&b.z<.6&&HY(dx,dy)<1.1&&!b.special&&S.phase==='live'){b.vx=p.sdx*8;b.vy=p.sdy*8;b.last=p;b.intended=null;p.noPick=.15;SFX.play('pass',.5,b.x)}}
 function dashHit(p){for(const q of other(p.t).pl){if(q.gk||p.hitSet.has(q))continue;const dx=q.x-p.x,dy=q.y-p.y,d=HY(dx,dy);
  if(d<p.drad){p.hitSet.add(q);q.stun=1.3;q.vx=dx/(d||1)*5;q.vy=dy/(d||1)*5;q.slide=0;for(let i=0;i<10;i++)spark(q.x,q.y,1.5,'#c792ff')}}}
 function movePlayer(p,dt){
+ if(S.phase==='restart'&&S.rest.type==='penalty'&&p!==S.rest.p){
+  p.vx=p.vy=p.dvx=p.dvy=0;
+  return;
+ }
  p.tcd-=dt;p.noPick-=dt;p.boost-=dt;if(p.head>0)p.head-=dt;if(p.getUp>0)p.getUp-=dt;if(p.parT>0)p.parT-=dt;
  let fixed=false;
  if(p.stun>0){p.stun-=dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);fixed=true}

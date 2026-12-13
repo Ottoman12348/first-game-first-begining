@@ -22,6 +22,20 @@ const sub=document.querySelector('[data-sub]');
 sub.selectedIndex=1;sub.dispatchEvent(new Event('change',{bubbles:true}));
 document.querySelector('#resume').click();__sim(3);
 if(__S().off.length!==1||__S().plan!==1||__S().half!==2)throw Error('sub');
+for(const type of ['free','penalty']){
+ const s=__S(),p=s.T[0].pl[6],q=s.T[1].pl[2];
+ s.phase='live';s.ball.owner=p;p.x=type==='free'?55:88;p.y=30;
+ q.x=p.x-1.2;q.y=30;q.sdx=1;q.sdy=0;
+ s.ball.x=p.x+.5;s.ball.y=30;
+ slideHit(q);
+ if(s.next?.type!==type)throw Error('foul '+type);
+ __sim(110);
+ if(s.phase!=='restart')throw Error('restart');
+ const shots=p.ms.sh;
+ window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS'}));__sim(5);
+ window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyS'}));__sim(1);
+ if(p.ms.sh!==shots+1)throw Error('kick '+type);
+}
 G.openHub();
 if(BALANCE){
  const totals=[[0,0,0],[0,0,0]];
