@@ -23,7 +23,7 @@ function makeSquad3D({T,V,scene,node,mesh,batch,paint,plane,dispose,shared}){
  const phi=(1+Math.sqrt(5))/2;
  for(let i=0;i<3;i++)for(const a of [-1,1])for(const b of [-1,1]){
   const v=new V(...[[0,a,b*phi],[b*phi,0,a],[a,b*phi,0]][i]).normalize();
-  const patch=mesh(football,patchGeo,dark);patch.position.copy(v).multiplyScalar(.253);
+  const patch=mesh(football,patchGeo,dark);patch.position.copy(v).multiplyScalar(.257);
   patch.quaternion.setFromUnitVectors(new V(0,0,1),v);
  }
  const spot=shade(scene,.85,.65);
@@ -233,7 +233,7 @@ function makeSquad3D({T,V,scene,node,mesh,batch,paint,plane,dispose,shared}){
    for(const [m,n] of shirtList){m.matrix.copy(n.matrixWorld);m.matrixWorldNeedsUpdate=true}
    const b=S.ball;
    football.position.set(b.x,.254+b.z,b.y);
-   if(show)football.position.set(47.94,.432+.58*(1-Math.cos(S.time*4.6)),30.6);
+   if(show)football.position.set(47.99,.57+.315*(1-Math.cos(S.time*4.6)),30.56);
    football.rotation.set(b.rot*.55,b.rot*.21,-b.rot);
    football.material.color.set(S.th.ball||'#ffffff');
    spot.position.set(football.position.x,.014,football.position.z);

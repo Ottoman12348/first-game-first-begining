@@ -156,11 +156,12 @@ function newMatch(mode) {
     th = KITS[m[0]].th;
     D = DIFF[PRO.difficulty] || DIFF[1];
   } else if (demo) {
-    ka = pick(KITS);
+    ka = KITS[CFG.team];
     kb = pick(KITS.filter((k) => k !== ka));
     ra = genXI(Math.random, nm.slice(0, 12), R(0, 12));
     rb = genXI(Math.random, nm.slice(12, 24), R(0, 12));
-    th = pick(THORDER);
+    ra[6].portrait = [0, 1, 2, 3, 4, 5, 10, 15][CFG.team];
+    th = 'ayisigi';
     dur = 200;
     D = DIFF[1];
   } else {

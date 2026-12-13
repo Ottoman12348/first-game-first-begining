@@ -104,10 +104,10 @@ function makeWorld3D(canvas) {
    const goal=S.phase==='goal'&&S.goalBy&&S.stT<2.65;
    if(show){
     // Menüde seçilen kulübün oyuncusunu saha kenarından göster.
-    const dx=Math.min(.95,Math.max(0,(420/W)*1.7));
+    const dx=Math.min(1.25,Math.max(.96,(420/W)*2.4));
     const a=.31*Math.sin(S.time*.32);
-    pos.set(hero.x+Math.sin(a)*4.6,1.5+.18*Math.sin(S.time*.56),hero.z+Math.cos(a)*4.6);
-    focus.set(hero.x-dx,1.23,hero.z+dx*Math.sin(a));
+    pos.set(hero.x+Math.sin(a)*5,1.5+.18*Math.sin(S.time*.56),hero.z+Math.cos(a)*5);
+    focus.set(hero.x-dx,1.26,hero.z+dx*Math.sin(a));
    }else if(goal){
     const g=S.goalBy,angle=g.bodyAngle;
     const t=2.65-S.stT;
