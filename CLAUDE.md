@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-14)
+- Kadroda GLB içe aktarma kulüp ve forma numarasıyla IndexedDB içine kaydedilir. js/models.js önden ayakta duran modele oyun iskeletini uyarlar.
 - Ana menüde sekiz kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
@@ -108,3 +109,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Kamera, kale ölçüleri, tribün ve kulübeler, koşu, virajda eğilme, şut takibi ve kramponlar geliştirildi. Mini harita kaldırıldı.
 - 2026-12-14, Codex: Yükleme ekranı, yeni menü, fikstür kartı ve 8 kulübün kalıcı hızlı maç kadro düzeni eklendi.
 - 2026-12-14, Codex: Takım sekmeleri, kaleci değişikliği ve diziliş kaydı Chrome testine eklendi.
+- 2026-12-14, Codex: GLB seçimi, yerel model saklama ve oyun iskeletine uyarlama eklendi. PNG referansına göre kaleci sakalı, eldivenleri ve duruşu yenilendi.
