@@ -122,14 +122,14 @@ function applyRestart(n){const b=S.ball;Object.assign(b,{vx:0,vy:0,vz:0,z:0,spec
 function setRestart(t,p,type){const b=S.ball;S.phase='restart';S.rest={t,p,type,time:0};b.owner=p;b.last=p;p.hold=0;S.possT=t;if(t.human&&!S.demo)S.ctrl=p;
  if(!S.ctrl&&!S.demo)S.ctrl=S.T[0].pl[4]}
 
-function kickoff(kt){const b=S.ball;Object.assign(b,{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,owner:null,special:null,path:null,intended:null,passTeam:null,shotBy:null,spin:0,ast:null,inNet:null});b.trail.length=0;
+function kickoff(kt){S.frames=[];const b=S.ball;Object.assign(b,{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,owner:null,special:null,path:null,intended:null,passTeam:null,shotBy:null,spin:0,ast:null,inNet:null});b.trail.length=0;
  for(const t of S.T)for(const p of t.pl){const f=p.f;let a=Math.min(f.a,.42),bb=f.b;if(t===kt&&f.r==='MO'){a=.46;bb=.4}
   const w=toW(t,a,bb);p.x=w[0];p.y=w[1];p.vx=p.vy=p.dvx=p.dvy=0;p.ang=t.dir>0?0:PI;p.fx=t.dir;p.fy=0;p.stun=p.slide=p.rec=p.dash=p.dive=p.charge=0;p.ghosts.length=0;p.cutUntil=p.pch=0;if(S.phase==="half")p.stam=Math.min(100,p.stam+35)}
  const tk=kt.pl[6];tk.x=FW/2-kt.dir*.7;tk.y=FH/2;
  S.goalBy=null;setRestart(kt,tk,'kickoff');
  if(!S.demo&&!kt.human)S.ctrl=S.T[0].pl[6]}
 
-function goalScored(st){const b=S.ball,last=b.last;st.score++;S.phase='goal';S.stT=3.6;b.owner=null;
+function goalScored(st){const b=S.ball,last=b.last;st.score++;saveGoal(st,last);S.phase='goal';S.stT=3.6;b.owner=null;
  if(b.shotBy===st)st.st.isa++;b.shotBy=null;
  S.goalBy=last&&last.t===st?last:null;S.kickT=other(st);
  if(S.goalBy){S.goalBy.ms.g++;if(b.ast&&b.ast!==S.goalBy&&b.ast.t===st)b.ast.ms.a++}

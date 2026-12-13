@@ -27,7 +27,7 @@ function newMatch(mode){
  if(mode==='career'){const m=nextFx(),home=m[0]===PRO.team,oi=home?m[1]:m[0];lg={oi,home,h:m[0]};ka=myKit();kb=fixKit(KITS[oi],ka);ra=xiOf(PRO.squad,PRO.xi);rb=teamXI(oi);th=KITS[m[0]].th;D=DIFF[1]}
  else if(demo){ka=pick(KITS);kb=pick(KITS.filter(k=>k!==ka));ra=genXI(Math.random,nm.slice(0,12),R(0,12));rb=genXI(Math.random,nm.slice(12,24),R(0,12));th=pick(THORDER);dur=200;D=DIFF[1]}
  else{ka=KITS[CFG.team];kb=fixKit(KITS[CFG.opp],ka);ra=genXI(Math.random,nm.slice(0,12),8);rb=genXI(Math.random,nm.slice(12,24),[0,8,16][CFG.diff]);th=THEMES[CFG.th]?CFG.th:'stadyum'}
- S={mode,plan:0,off:[],demo,T:[],ball:mkBall(),phase:'restart',clock:0,dur,half:1,D,ctrl:null,th:THEMES[th],
+ S={mode,goals:[],frames:[],captureAt:0,plan:0,off:[],demo,T:[],ball:mkBall(),phase:'restart',clock:0,dur,half:1,D,ctrl:null,th:THEMES[th],
   parts:[],banners:[],toasts:[],ts:1,slowT:0,slowTo:1,shk:0,net:[0,0],stT:0,next:null,rest:null,pred:[],firstKick:null,swT:0,
   lg,time:0,deadT:0,possT:null,goalBy:null,kickT:null,paused:false,endShown:false,passHi:null,wx:[],spl:[]};
  FRIC=S.th.fric;

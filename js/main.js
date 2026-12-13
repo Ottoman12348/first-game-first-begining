@@ -8,6 +8,7 @@ function toMenu(){newMatch('demo');show('#end',false);show('#pause',false);show(
 function togglePause(){if(!S||S.demo||S.phase==='over')return;S.paused=!S.paused;if(S.paused)pausePanel();else if(S.phase==='half')S.stT=0;show('#pause',S.paused)}
 function showEnd(){const A=S.T[0],B=S.T[1];$('#eScore').textContent=A.score+' - '+B.score;
  $('#eRes').textContent=A.score>B.score?'Kazandın!':A.score<B.score?'Kaybettin, rövanş zamanı':'Berabere';$('#eRew').innerHTML='';
+ showHighlights();
  const car=S.mode==='career';$('#again').textContent=car?'Kariyere dön':'Rövanş';$('#again').onclick=car?openHub:startMatch;if(car)careerEnd();
  if(S.mode==='practice'){
   $('#again').textContent='Tekrar çalış';

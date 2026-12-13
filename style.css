@@ -176,3 +176,7 @@ summary{cursor:pointer;font-weight:800}
 #menu .skr{color:var(--soft);font-size:13px;gap:5px}
 #menu .mini{font-size:12px;padding:6px 8px}
 @media(max-width:600px){#menu{background:#041915dc}#menu .pan{padding:18px 14px}.teams .chip{font-size:11px}}
+
+#highlights:empty{display:none}
+#highlights select{max-width:65%;margin-right:8px}
+#highlights canvas{width:100%;margin-top:10px;border-radius:10px}
