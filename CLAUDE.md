@@ -46,7 +46,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Top sürme adımla eşleşir. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
 - Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
 - Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
-- 8 kulübün forma ve isimleri sabit. js/heads.png içinde 16 özgün portre var.
+- 8 kulübün forma ve isimleri sabit. js/heads.png ve js/backs.png içinde 16 özgün portrenin ön ve arka görünümleri var.
 - **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
 - **Kondisyon** yalnızca Shift ile depar atınca azalır.
 
@@ -88,3 +88,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: İki stadyum, katlı tribünler, projektörler ve geniş açıdan maç açılışı eklendi.
 - 2026-12-13, Codex: Vuruş ve file kayıtları eklendi. Seslerin başındaki sessizlik atlanır ve saha yankısı uygulanır.
 - 2026-12-13, Codex: Top sürme, plase falsosu, yüzeye göre sekme ve yerel file esnemesi geliştirildi.
+- 2026-12-13, Codex: 16 portrenin arka görünümü eklendi, yüz seçimi tarayıcı testine alındı ve rehber güncellendi. Denge testi iki tarafa aynı dizilişi verir.

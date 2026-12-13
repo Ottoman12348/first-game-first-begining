@@ -52,7 +52,8 @@ const KITS = [
   {
     ad: 'Kızılhisar',
     seedName: 'Kartallar',
-    k: 'KIZ', pat: 1,
+    k: 'KIZ',
+    pat: 1,
     c1: '#e63946',
     c2: '#ffffff',
     sh: '#ffffff',
@@ -64,7 +65,8 @@ const KITS = [
   {
     ad: 'Mavi Liman',
     seedName: 'Yunuslar',
-    k: 'MLM', pat: 2,
+    k: 'MLM',
+    pat: 2,
     c1: '#1f7ae0',
     c2: '#cfeaff',
     sh: '#0d3b75',
@@ -89,7 +91,8 @@ const KITS = [
   {
     ad: 'Akzirve',
     seedName: 'Kurtlar',
-    k: 'AKZ', pat: 3,
+    k: 'AKZ',
+    pat: 3,
     c1: '#f2f2f2',
     c2: '#2b2d42',
     sh: '#2b2d42',
@@ -529,7 +532,7 @@ function genPlayer(i, r, rng, name, rar, ty) {
   const sk = i > 0 && rar >= 2 ? (rng() < 0.6 ? f.sk : SKK[Math.floor(rng() * 3)]) : null;
   return {
     i,
-    portrait: hashS(name+ty)%16,
+    portrait: hashS(name + ty) % 16,
     pos,
     ty,
     no: f.n,
@@ -562,7 +565,7 @@ function genSquad(rng, names, off) {
       r = g[0] + rng() * (g[1] - g[0]) + off;
     return {
       ...genPlayer(POS[pos].i, r, rng, names[j % names.length], rar, ty),
-      portrait: (hashS(names[0]) + 5*j) % 16,
+      portrait: (hashS(names[0]) + 5 * j) % 16,
       no: SQNO[j],
       lvl: 1,
       xp: 0,
@@ -702,13 +705,22 @@ const THEMES = {
   },
 };
 THEMES.ayisigi = {
- ...THEMES.gece, ad:'Ayışığı Arena', g:['#328356','#39915b'],mows:['stripe','check'],
- rim:'#73e6ff',apron:'#1f6046'
+  ...THEMES.gece,
+  ad: 'Ayışığı Arena',
+  g: ['#328356', '#39915b'],
+  mows: ['stripe', 'check'],
+  rim: '#73e6ff',
+  apron: '#1f6046',
 };
 THEMES.kizil = {
- ...THEMES.stadyum, ad:'Hisar Park', g:['#438847','#549951'],mows:['wide','stripe'],
- rim:'#ff8759',apron:'#296437',night:1
+  ...THEMES.stadyum,
+  ad: 'Hisar Park',
+  g: ['#438847', '#549951'],
+  mows: ['wide', 'stripe'],
+  rim: '#ff8759',
+  apron: '#296437',
+  night: 1,
 };
-const THORDER = ['stadyum','ayisigi','kizil','mahalle','sahil','kar','yagmur','gece'];
-const openVenues=['stadyum','mahalle','ayisigi','kizil'];
+const THORDER = ['stadyum', 'ayisigi', 'kizil', 'mahalle', 'sahil', 'kar', 'yagmur', 'gece'];
+const openVenues = ['stadyum', 'mahalle', 'ayisigi', 'kizil'];
 let FRIC = 1;

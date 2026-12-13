@@ -12,8 +12,8 @@ const inBox = (t, x, y) => Math.abs(x - ownGoalX(t)) < BOXD && Math.abs(y - FH /
 const cpuT = (t) => !t.human && !S.demo;
 
 function mkPlayer(t, i, sp) {
-  const shape=S?.mode==='career'&&t.id===0?shapes[PRO.shape]:null;
-  const f = shape ? {...FORM[i],a:shape[i][0],b:shape[i][1]} : FORM[i],
+  const shape = S?.mode === 'career' && t.id === 0 ? shapes[PRO.shape] : null;
+  const f = shape ? { ...FORM[i], a: shape[i][0], b: shape[i][1] } : FORM[i],
     s = sp.st;
   const p = {
     t,
@@ -229,7 +229,7 @@ function newMatch(mode) {
   cam.x = FW / 2;
   cam.y = FH / 2 - 1.25;
   cam.vx = cam.vy = 0;
-  S.intro=!demo && S.th.bg==='crowd' && W>640;
+  S.intro = !demo && S.th.bg === 'crowd' && W > 640;
   cam.ppm = S.intro ? openingScale() : cameraScale();
 }
 

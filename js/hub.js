@@ -74,7 +74,7 @@ function drawMenu() {
       save();
     },
   );
-  const un = [...openVenues,...(PRO?.unlocked||[])];
+  const un = [...openVenues, ...(PRO?.unlocked || [])];
   if (!un.includes(CFG.th)) CFG.th = 'stadyum';
   chips(
     $('#ths'),
@@ -328,7 +328,10 @@ $('#hubIn').onclick = (e) => {
     sp = PRO && selP();
   SFX.init();
   SFX.play('kick', 0.3);
-  if(a==='board'){openBoard();return}
+  if (a === 'board') {
+    openBoard();
+    return;
+  }
   if (a === 'back') {
     show('#hub', false);
     show('#menu', true);

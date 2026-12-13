@@ -39,13 +39,14 @@ function updCam(rdt) {
   const goal = S.phase === 'goal';
   const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(carrier.vx, carrier.vy)));
   const target = cameraScale() * (goal ? 1.1 : 1);
-  if (S.intro && S.time<1.8 && S.phase==='restart') {
-    const u=CL((S.time-.45)/1.35,0,1);
-    cam.ppm=LE(openingScale(),target,u*u*(3-2*u));
-    cam.x=FW/2;cam.y=FH/2-1.25;
+  if (S.intro && S.time < 1.8 && S.phase === 'restart') {
+    const u = CL((S.time - 0.45) / 1.35, 0, 1);
+    cam.ppm = LE(openingScale(), target, u * u * (3 - 2 * u));
+    cam.x = FW / 2;
+    cam.y = FH / 2 - 1.25;
     return;
   }
-  S.intro=false;
+  S.intro = false;
   cam.ppm += (target - cam.ppm) * -Math.expm1(-3.5 * rdt);
   const vw = W / cam.ppm,
     vh = H / (cam.ppm * TILT);
@@ -589,23 +590,30 @@ function netGrid(fn, n) {
   ctx.lineWidth = 1;
   ctx.stroke();
 }
-function netSurface(side,bx,th) {
- const hit=S.netHits?.[side];
- const age=hit?S.time-hit.at:99;
- const stretch=age<1.4?(side?1:-1)*CL(hit.imp/23,0,1)*Math.exp(-3.8*age)*Math.sin(age*19):0;
- function node(u,v){
-  const y=GY1+u*GW,z=v*th;
-  const bend=stretch?stretch*Math.exp(-.42*(y-hit.y)**2-.65*(z-hit.z)**2)*Math.sin(PI*u)*Math.sin(PI*v):0;
-  return [bx+bend,y,z];
- }
- netGrid(u=>{
-  if(!stretch)return seg3(node(u,0),node(u,1));
-  for(let j=0;j<6;j++)seg3(node(u,j/6),node(u,(j+1)/6));
- },18);
- netGrid(v=>{
-  if(!stretch)return seg3(node(0,v),node(1,v));
-  for(let j=0;j<18;j++)seg3(node(j/18,v),node((j+1)/18,v));
- },6);
+function netSurface(side, bx, th) {
+  const hit = S.netHits?.[side];
+  const age = hit ? S.time - hit.at : 99;
+  const stretch =
+    age < 1.4 ? (side ? 1 : -1) * CL(hit.imp / 23, 0, 1) * Math.exp(-3.8 * age) * Math.sin(age * 19) : 0;
+  function node(u, v) {
+    const y = GY1 + u * GW,
+      z = v * th;
+    const bend = stretch
+      ? stretch *
+        Math.exp(-0.42 * (y - hit.y) ** 2 - 0.65 * (z - hit.z) ** 2) *
+        Math.sin(PI * u) *
+        Math.sin(PI * v)
+      : 0;
+    return [bx + bend, y, z];
+  }
+  netGrid((u) => {
+    if (!stretch) return seg3(node(u, 0), node(u, 1));
+    for (let j = 0; j < 6; j++) seg3(node(u, j / 6), node(u, (j + 1) / 6));
+  }, 18);
+  netGrid((v) => {
+    if (!stretch) return seg3(node(0, v), node(1, v));
+    for (let j = 0; j < 18; j++) seg3(node(j / 18, v), node((j + 1) / 18, v));
+  }, 6);
 }
 function goalBack(side) {
   const gx = side ? FW : 0,
@@ -631,7 +639,7 @@ function goalBack(side) {
     ],
     'rgba(255,255,255,.08)',
   );
-  netSurface(side,bx,th);
+  netSurface(side, bx, th);
   poly(
     [
       [gx, GY1, 0],
