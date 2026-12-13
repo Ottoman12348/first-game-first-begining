@@ -31,6 +31,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
+- Kayarak müdahalede topa ulaşmadan rakibe temas faul, ceza alanında penaltı.
 - Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
   - A plase, C yerden şut, Boşluk yönlü çalım. Pas hedefi güç ve pas türüne göre gösterilir.
@@ -66,3 +67,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Ana menü yenilendi, hedefli antrenman ve kalıcı görüntü ve ses seçenekleri eklendi.
 - 2026-12-13, Codex: İki yönde aynı kadroyla çalışan denge testi eklendi.
 - 2026-12-13, Codex: Maç sonuna gol seçimi ve taktik tahtasında yavaş çekim tekrar eklendi.
+- 2026-12-13, Codex: Faul, serbest vuruş, penaltı ve bilgisayarın kayarak müdahalesi eklendi.

@@ -17,7 +17,7 @@ function mkPlayer(t,i,sp){const f=FORM[i],s=sp.st;
   ph:Math.random()*6,dash:0,ddx:0,ddy:0,drad:2.4,boost:0,dive:0,divDir:1,head:0,hold:0,think:0,charge:0,runT:0,runOn:false,
   ghosts:[],gT:0,hitSet:null,ic:null,hair:sp.hair||pick(HAIR),skin:sp.skin||pick(SKIN),hs:sp.hs||0,eye:sp.eye||0,br:sp.br||0,acc:sp.acc||0,accC:sp.accC||'#e63946',img:sp.img||null,ai:(TYPES[sp.ty]&&TYPES[sp.ty].ai)||{},...(()=>{const B=bodyOf(sp);return{bd:B,tall:B.sc*(.6+.4*B.leg),str:B.w*B.sc}})(),ms:{g:0,a:0,pc:0,tk:0,sv:0,sh:0}};
  return p}
-function mkTeam(id,kit,human,roster){const t={id,dir:id===0?1:-1,kit,human,score:0,energy:30,pl:[],st:{sut:0,isa:0,pas:0,pasOk:0,pos:0}};
+function mkTeam(id,kit,human,roster){const t={id,dir:id===0?1:-1,kit,human,score:0,energy:30,pl:[],st:{fouls:0,sut:0,isa:0,pas:0,pasOk:0,pos:0}};
  for(let i=0;i<7;i++)t.pl.push(mkPlayer(t,i,roster[i]));return t}
 function mkBall(){return{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,spin:0,rot:0,owner:null,last:null,intended:null,passer:null,passTeam:null,special:null,path:null,trail:[],gkTried:false,shotBy:null,ast:null,rgk:.2}}
 

@@ -16,7 +16,7 @@ function showEnd(){const A=S.T[0],B=S.T[1];$('#eScore').textContent=A.score+' - 
   $('#eRes').textContent=(Number(A.st.pasOk>=5)+Number(A.st.isa>=2)+Number(A.score>=1))+' / 3 hedef · '+A.st.pasOk+' pas · '+A.st.isa+' isabet · '+A.score+' gol';
  }
  const tp=A.st.pos+B.st.pos||1,pa=s=>s.pas?Math.round(s.pasOk/s.pas*100):0;
- const rows=[['Başarılı pas',A.st.pasOk,B.st.pasOk,''],['Şut',A.st.sut,B.st.sut,''],['İsabetli şut',A.st.isa,B.st.isa,''],['Pas isabeti',pa(A.st),pa(B.st),'%'],['Topa sahip olma',Math.round(A.st.pos/tp*100),Math.round(B.st.pos/tp*100),'%']];
+ const rows=[['Faul',A.st.fouls,B.st.fouls,''],['Başarılı pas',A.st.pasOk,B.st.pasOk,''],['Şut',A.st.sut,B.st.sut,''],['İsabetli şut',A.st.isa,B.st.isa,''],['Pas isabeti',pa(A.st),pa(B.st),'%'],['Topa sahip olma',Math.round(A.st.pos/tp*100),Math.round(B.st.pos/tp*100),'%']];
  $('#eRows').innerHTML=rows.map(r=>{const s=(r[1]+r[2])||1;return`<div class="row"><div class="t"><span>${r[1]}${r[3]}</span><span>${r[0]}</span><span>${r[2]}${r[3]}</span></div><div class="bar"><i style="width:${r[1]/s*100}%;background:${A.kit.c1}"></i><i style="width:${r[2]/s*100}%;background:${B.kit.c1}"></i></div></div>`}).join('');
  show('#touch',false);show('#end',true)}
 $('#launch').onclick=startMatch;

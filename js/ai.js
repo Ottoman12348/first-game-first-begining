@@ -28,6 +28,10 @@ function plan(t,dt){const b=S.ball,o=other(t),own=b.owner,live=S.phase==='live';
   if(p===chaser&&!(hum&&p===S.ctrl)){seekTo(p,p.ic.x,p.ic.y,1.2);continue}
   if(p.gk){aiGK(p,dt);continue}
   if(p===presser||p===cover){const gx=ownGoalX(t),dx=gx-own.x,dy=FH/2-own.y,d=HY(dx,dy)||1,dd=HY(p.x-own.x,p.y-own.y);
+   if(p===presser&&!hum&&dd>1.7&&dd<2.6&&p.rec<=0&&p.slide<=0&&p.tcd<=0&&!own.gk&&Math.random()<dt*.36){
+    p.slide=.35;p.sdx=(own.x-p.x)/dd;p.sdy=(own.y-p.y)/dd;p.tcd=2;
+    continue;
+   }
    const off=p===cover||humNear?(p===cover?6:3.2):(dd>3?1.6:.9);
    seekTo(p,own.x+dx/d*off+own.vx*.25,own.y+dy/d*off+own.vy*.25,dd>6?1.15:1);continue}
   let [tx,ty]=homePos(p,has);
@@ -71,6 +75,7 @@ function aiCarrier(p,dt){const t=p.t,b=S.ball;
  if(A.crs&&aOf(t,p.x)>.68&&Math.abs(p.y-FH/2)>FH*.22&&Math.random()<.55){let best=null,bs=-1e9;const o=other(t);for(const q of t.pl){if(q===p||!inBox(o,q.x,q.y))continue;const s=nearOppD(q);if(s>bs){bs=s;best=q}}if(best){doPass(p,'cross',best);return}}
  if(e){let want=pr>.6?.6:pr>.3?.22:.05;if(A.drb)want*=.45;if(A.pas)want=Math.min(.8,want*1.6+.06);if(e.s>(A.drb?1.9:1.4)||(e.s>.2&&Math.random()<want)){doPass(p,e.thr?'through':'short',e.q);return}}}
 function restartAction(p){const ty=S.rest.type,t=p.t;
+ if(ty==='penalty'||(ty==='free'&&HY(oppGoalX(t)-p.x,FH/2-p.y)<24))return doShoot(p,.72,Math.random()<.5?-1:1);
  if(ty==='aut')return gkDistribute(p);
  if(ty==='korner'){const o=other(t);let best=null,bs=-1e9;for(const q of t.pl){if(q===p||!inBox(o,q.x,q.y))continue;const s=nearOppD(q);if(s>bs){bs=s;best=q}}if(best)return doPass(p,'cross',best)}
  if(ty==='kickoff')return doPass(p,'short',t.pl[4]);
