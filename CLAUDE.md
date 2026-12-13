@@ -1,0 +1,49 @@
+# Süper Ayak 2D
+
+Kullanıcının kendi özgün 2D futbol oyunu. Kullanıcı Türkçe konuşur ve programlamaya yeni başlıyor; cevaplar Türkçe ve sade olmalı.
+
+Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyunun kopyası olmamalı.
+
+## Dosyalar
+- `index.html`: oyunun tamamı. Tek dosya, HTML5 Canvas ve düz JavaScript. Kurulum gerekmez.
+- `KARAKTER_GORSEL_REHBERI.md`: kullanıcı için yapay zekâ ile oyuncu yüzü üretme rehberi.
+- Kayıtlar tarayıcının localStorage'ında: `superayak` (ayarlar), `superayak_kariyer` (kariyer, sürüm 3), `superayak_kariyer_yedek` (bozuk kayıt yedeği).
+
+## Çalıştırma ve test
+- Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
+- Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
+- Test kancaları:
+  - `window.__S()` oyunun durumunu verir.
+  - `window.__sim(n)` oyunu n kare ilerletir.
+  - `window.__G` kariyer, pas, çizim ve kamera fonksiyonlarını verir.
+- Görüntü almak için: `window.requestAnimationFrame=()=>0` ile döngüyü durdur, sonra `__G.cam`'i ayarlayıp `__G.render(0)` çağır.
+- İki takımı da bilgisayara oynatmak için `S.demo=true` yap. Demo kapalıyken kontrol edilen oyuncu klavye bekler.
+- Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
+
+## Oyunun şu anki durumu (2026-12-13)
+- **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
+  - Her takımda 12 kişi (7 as + 5 yedek): 10 Sıradan + 2 Normal. Aynı takımda en az 10 farklı oyuncu tipi olur.
+  - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
+  - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
+- **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
+- **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
+  - Kısa pas her zaman alıcıya ulaşır.
+  - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
+  - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
+  - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
+- **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
+- **Kondisyon** yalnızca Shift ile depar atınca azalır.
+
+## Kullanıcının tercihleri
+- Yapay zekâ ileri oynamalı: orta sahada geri pas yok, pas boş alana değil arkadaşa gitmeli, şuttan önce çalım ya da ara pas denemeli.
+- Yaptığın her değişikliği tarayıcıda gerçekten test et, sonucu sayılarla anlat.
+- Görselleri ileride kullanıcı başka bir yapay zekâya ürettirip getirecek.
+
+## Ortak çalışma (Claude + Codex)
+- Bu projede Codex de çalışıyor. Codex'in talimatları `AGENTS.md` içinde ve o da bu dosyayı okuyor.
+- Değişiklik yapmadan önce dosyayı yeniden oku, Codex onu az önce değiştirmiş olabilir.
+- Her değişiklikten sonra aşağıdaki "Son değişiklikler" bölümüne tarih, "Claude" ve kısa açıklama içeren bir satır ekle.
+
+## Son değişiklikler
+- 2026-12-13, Claude: Codex ile ortak çalışma için `AGENTS.md` eklendi, bu bölüm oluşturuldu.
+- 2026-12-13, Codex: Git başlatıldı ve proje dosyaları ilk commit için hazırlandı.
