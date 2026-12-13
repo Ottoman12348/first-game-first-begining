@@ -33,10 +33,10 @@ $('#practice').onclick=()=>{
  kickoff(S.T[0]);
  banner('ANTRENMAN','#ffd23f','5 pas · 2 isabetli şut · 1 gol');
 };
-$('#again').onclick=startMatch;$('#toHub').onclick=()=>{SFX.init();openHub()};$('#quit1').onclick=toMenu;$('#quit2').onclick=toMenu;$('#resume').onclick=togglePause;$('#tp').onclick=togglePause;
+$('#again').onclick=startMatch;$('#toHub').onclick=()=>{SFX.init();openHub()};$('#quit1').onclick=()=>{if(S.mode!=='career'||confirm('Bu maçtaki ilerlemen kaybolacak. Ana menüye dönülsün mü?'))toMenu()};$('#quit2').onclick=toMenu;$('#resume').onclick=togglePause;$('#tp').onclick=togglePause;
 addEventListener('keydown',e=>{const c=e.code;
  if(ED&&c==='Escape'){edClose();return}
- if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT'))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c)&&!$('#menu').classList.contains('on'))e.preventDefault();
  if(!K[c])PR[c]=true;K[c]=true;
  if(!e.repeat&&(c==='KeyP'||c==='Escape'))togglePause();if(c==='KeyM'){$('#sound').checked=SFX.mute;$('#sound').onchange();if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
