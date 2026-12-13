@@ -50,6 +50,13 @@ function evalPass(p) {
     if (lane < 1.3) s -= 2;
     if (gain < -3 && aOf(t, p.x) > 0.35) s -= 1;
     if (gain < 2) s -= 0.4;
+    // 30 metreden uzun pas havadan gider ve kolay kesilir; yerden pas tercih edilir.
+    if (d > 30) s -= 0.5 + (d - 30) / 12;
+    // Sırtı dönük oyuncu topu arkasına atmak için önce dönmek zorunda; bu pas biraz daha zayıf.
+    {
+      const fa = Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - p.ang);
+      if (fa < 0 && !p.gk) s += fa * 0.35;
+    }
     if (!best || s > best.s) best = { q, s, thr: gain > 8 && sp > 4 && !!(q.f.fw || q.f.wing) };
   }
   return best;
@@ -218,6 +225,7 @@ function doPass(p, kind, q, pw) {
     d > 30 ||
     (kind === 'through' && laneOpen(b.x, b.y, tx, ty, other(t)) < 1.2);
   release(p);
+  p.kickA = ang;
   p.kp = hp ? pw : CL(d / 40, 0.2, 0.8);
   if (kind === 'long' || kind === 'cross') p.kp = Math.max(p.kp, 0.6);
   if (lof) {
@@ -269,6 +277,7 @@ function doShoot(p, pw, aim, key = 'KeyS') {
   const spin = placed ? Math.sign(ty - FH / 2) * t.dir * (0.14 + 0.13 * p.sht) : gs() * 0.1;
   const ang = Math.atan2(ty - b.y, gx - b.x) - spin * Math.min(T, 1.8) * 0.39;
   release(p);
+  p.kickA = ang;
   p.kt = 1;
   p.kp = pw;
   b.vx = Math.cos(ang) * sp;

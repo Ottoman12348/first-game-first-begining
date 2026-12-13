@@ -99,3 +99,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Taç çizgisi ve köşelerde topun kadrajı, V geçişi ve gol kutlaması düzeltildi. Dördüncü tribün eklendi.
 - 2026-12-13, Codex: Kamera, WebGL, 3D tekrar ve testler kullanım rehberine eklendi.
 - 2026-12-13, Codex: Varsayılan tarayıcı testi WebGL kapalıyken 2D görünümü denetliyor. 3D dosyaları biçimlendirildi.
+- 2026-12-14, Claude: Yapay zekâ düzeltildi: üst üste kafa vuruşu sınırlandı, yavaş top göğüsle alınıyor, oyuncu sırtı dönükken pas atmadan önce dönüyor, kaleci çizgiden çıkıp bire birde forvete çıkıyor, savunma kale ağzına yığılmıyor.

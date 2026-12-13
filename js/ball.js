@@ -119,7 +119,7 @@ function intercept(p) {
   const P = S.pred,
     b = S.ball;
   const sp = maxSpeed(p, 1.15),
-    zr = p.gk ? 2.6 : p === b.intended ? 2 : 0.95;
+    zr = p.gk ? 2.6 : p === b.intended ? 2 : 1.45;
   if (!P.length) return { x: b.x, y: b.y, t: HY(b.x - p.x, b.y - p.y) / sp };
   for (const q of P) {
     if (q.z > zr) continue;
@@ -632,6 +632,8 @@ function release(p) {
   p.charge = 0;
   p.pch = 0;
   p.kick = 0.34;
+  p.pend = null;
+  p.kickA = null;
   b.special = null;
   b.path = null;
   b.gkTried = false;
@@ -639,6 +641,7 @@ function release(p) {
   b.shotBy = null;
   b.intended = null;
   b.passTeam = null;
+  b.hdN = 0;
   if (S.phase === 'restart') S.phase = 'live';
 }
 function take(p) {
@@ -658,12 +661,14 @@ function take(p) {
   b.path = null;
   b.intended = null;
   b.spin = 0;
+  b.hdN = 0;
   b.gkTried = false;
   b.shotBy = null;
   b.vz = 0;
   p.hold = 0;
   p.charge = 0;
   p.pch = 0;
+  p.pend = null;
   p.think = R(0.45, 0.9);
   if (p.ign) p.ignT = Math.min(p.ignT, 0.4);
   const changed = S.possT !== p.t;
@@ -736,6 +741,10 @@ function header(p) {
     t = p.t;
   p.head = 0.35;
   p.noPick = 0.35;
+  // Ardışık kafa vuruşlarını sınırlamak için son kafa zamanı ve takımı saklanır.
+  b.hdT = S.time;
+  b.hdTeam = t;
+  b.hdN = (b.hdN || 0) + 1;
   b.last = p;
   b.intended = null;
   b.passTeam = null;
@@ -755,23 +764,30 @@ function header(p) {
     p.ms.sh++;
     toast('Kafa vuruşu!');
   } else if (Math.abs(p.x - ownGoalX(t)) < BOXD + 5) {
-    b.vx = t.dir * R(9, 14);
-    b.vy = (p.y < FH / 2 ? -1 : 1) * R(2, 6);
-    b.vz = R(5, 8);
+    // Uzaklaştırma: kanada doğru uzun ve orta yükseklikte.
+    b.vx = t.dir * R(11, 15);
+    b.vy = (p.y < FH / 2 ? -1 : 1) * R(3, 7);
+    b.vz = R(3.5, 5.5);
   } else {
+    // Kafa pası arkadaşın ayağına iner. Top yeniden kafa yüksekliğine çıkmaz.
     const e = evalPass(p);
-    if (e) {
-      const dx = e.q.x - b.x,
-        dy = e.q.y - b.y,
-        d = HY(dx, dy) || 1;
-      b.vx = (dx / d) * Math.min(12, d * 0.9);
-      b.vy = (dy / d) * Math.min(12, d * 0.9);
-      b.vz = 4;
-    } else {
-      b.vx = t.dir * 8;
-      b.vy = 0;
-      b.vz = 3;
+    let tx = p.x + t.dir * 8,
+      ty = p.y;
+    if (e && HY(e.q.x - b.x, e.q.y - b.y) < 20) {
+      tx = e.q.x + e.q.vx * 0.5;
+      ty = e.q.y + e.q.vy * 0.5;
+      b.intended = e.q;
     }
+    // Top hafifçe yükselip kısa sürede yere iner; kalan yolu yuvarlanarak gider.
+    const dx = tx - b.x,
+      dy = ty - b.y,
+      d = HY(dx, dy) || 1,
+      vz = 1.2,
+      T = (vz + Math.sqrt(vz * vz + 2 * GRAV * Math.max(0.3, b.z))) / GRAV,
+      v = CL((d / T) * 0.8, 4, 11);
+    b.vx = (dx / d) * v;
+    b.vy = (dy / d) * v;
+    b.vz = vz;
   }
   SFX.play('head', 0.8, b.x);
 }
@@ -808,7 +824,8 @@ function possess(dt) {
     }
     b.x = p.x + p.fx * off - p.fy * lateral;
     b.y = p.y + p.fy * off + p.fx * lateral;
-    b.z = hands ? 0.95 : 0;
+    // Göğüsle alınan top bir anda yere ışınlanmaz, hızla ayağa iner.
+    b.z = hands ? 0.95 : Math.max(0, b.z - dt * 7);
     b.vx = p.vx;
     b.vy = p.vy;
     b.vz = 0;
@@ -820,15 +837,19 @@ function possess(dt) {
     }
     if (S.phase !== 'live' || p.dash > 0 || hands) return;
     for (const q of other(p.t).pl) {
-      if (q.stun > 0 || q.slide > 0 || q.rec > 0 || q.dash > 0 || q.tcd > 0 || q.gk) continue;
-      if (HY(q.x - b.x, q.y - b.y) < 1.05 || HY(q.x - p.x, q.y - p.y) < 0.95) {
+      if (q.stun > 0 || q.slide > 0 || q.rec > 0 || q.dash > 0 || q.tcd > 0) continue;
+      // Kaleci yalnızca kendi ceza alanında forvetin ayağından topu alabilir.
+      const kp = q.gk;
+      if (kp && !inBox(q.t, q.x, q.y)) continue;
+      if (HY(q.x - b.x, q.y - b.y) < (kp ? 1.3 : 1.05) || HY(q.x - p.x, q.y - p.y) < 0.95) {
         const cpu = !q.t.human || S.demo;
         q.tcd = cpu ? (S.demo ? 0.9 : S.D.cd) : 0.55;
-        let ch =
-          0.28 +
-          (q.def - p.drb) * 0.45 +
-          ((q.str || 1) - (p.str || 1)) * 0.3 +
-          (cpuT(q.t) ? S.D.tack : 0);
+        let ch = kp
+          ? 0.3 + (q.ref - 0.6) * 0.5 - p.drb * 0.15 + (cpuT(q.t) ? S.D.gk : 0)
+          : 0.28 +
+            (q.def - p.drb) * 0.45 +
+            ((q.str || 1) - (p.str || 1)) * 0.3 +
+            (cpuT(q.t) ? S.D.tack : 0);
         if (q.t.human && !S.demo && q !== S.ctrl) ch -= 0.08;
         ch = CL(ch, 0.06, 0.7);
         if (Math.random() < ch) {
@@ -866,16 +887,25 @@ function possess(dt) {
       if (b.relT < 0.2 && b.last && b.last.t !== t) continue;
       const d = segD(p.x, p.y, bx0, by0, b.x, b.y),
         tl = p.tall || 1,
+        // Yavaş gelen top göğüs ve uylukla kontrol edilir; yalnızca hızlı top ayak yüksekliğinde alınır.
+        ctl = p === b.intended ? 2 : sp < 14 ? (b.passTeam && b.passTeam !== t ? 1.15 : 1.6) : 0.95,
         reach = gkb ? (p.dive > 0 ? 2.1 : 1.55) * (0.55 + 0.45 * tl) : p === b.intended ? 1.2 : 0.95,
-        zmax = gkb ? 2.75 * (0.7 + 0.3 * tl) : (p === b.intended ? 2 : 0.95) * (0.8 + 0.2 * tl);
+        zmax = gkb ? 2.75 * (0.7 + 0.3 * tl) : ctl * (0.8 + 0.2 * tl);
       if (d < reach && b.z < zmax && d < cd) {
         cand = p;
         cd = d;
       }
+      // Kafa: oyuncu yeni kafa vurmamış olmalı, top yükselmiyor olmalı ve aynı takım üst üste kafa yapmamalı.
+      const hdOk =
+        p.head <= 0 &&
+        b.vz < 2.5 &&
+        !(b.hdTeam === t && S.time - (b.hdT || -9) < 0.9) &&
+        (b.hdN || 0) < 3;
       if (
         !gkb &&
         !b.special &&
-        b.z > 0.95 * (0.8 + 0.2 * tl) &&
+        hdOk &&
+        b.z > zmax &&
         b.z < 2.7 * tl + (p.ai.hdr ? 0.25 : 0) &&
         d < 1 &&
         !hd

@@ -329,13 +329,14 @@ function movePlayer(p, dt) {
     p.stun > 0 ||
     (S.phase === 'restart' && S.rest.p === p)
   ) {
-  } else if (sp < 1.1 && HY(p.dvx, p.dvy) > 2) ta = Math.atan2(p.dvy, p.dvx);
+  } else if (p.kick > 0 && p.kickA != null) ta = p.kickA;
+  else if (sp < 1.1 && HY(p.dvx, p.dvy) > 2) ta = Math.atan2(p.dvy, p.dvx);
   else if (sp > 0.6) ta = Math.atan2(p.vy, p.vx);
   else if (S.ball.owner !== p) ta = Math.atan2(S.ball.y - p.y, S.ball.x - p.x);
   if (ta !== null) {
     let d = ta - p.ang;
     d = Math.atan2(Math.sin(d), Math.cos(d));
-    const rate = (S.ball.owner === p ? 10 : 14) * dt;
+    const rate = (p.kick > 0 && p.kickA != null ? 18 : S.ball.owner === p ? 10 : 14) * dt;
     p.ang += CL(d * -Math.expm1(-18 * dt), -rate, rate);
   }
   p.fx = Math.cos(p.ang);
