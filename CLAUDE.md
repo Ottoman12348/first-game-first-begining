@@ -43,6 +43,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
+- Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
 - Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
 - 8 kulübün forma ve isimleri sabit. js/heads.png içinde 16 özgün portre var.
 - **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
@@ -84,3 +85,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Kulüpler yenilendi, sabit formalar ve 16 seçilebilir yüz eklendi. Eski özel forma bilgileri saklanır ancak kullanılmaz.
 - 2026-12-13, Codex: Kartlı saha ve yedek listesi ile maça yansıyan 2–3–1, 2–1–3 ve 3–2–1 dizilişleri eklendi.
 - 2026-12-13, Codex: İki stadyum, katlı tribünler, projektörler ve geniş açıdan maç açılışı eklendi.
+- 2026-12-13, Codex: Vuruş ve file kayıtları eklendi. Seslerin başındaki sessizlik atlanır ve saha yankısı uygulanır.
