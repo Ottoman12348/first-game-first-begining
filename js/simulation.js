@@ -17,6 +17,17 @@ function human(p,dt){const b=S.ball,has=b.owner===p;
  if(p.stun>0||p.slide>0||p.rec>0)return;
  const dx=n>.15?ix/n:p.fx,dy=n>.15?iy/n:p.fy;
  if(has){
+  // Yön tuşu çalımın tarafını seçer. Savunmacı yine topu alabilir.
+  if(PR.Space&&!rest&&!hands&&S.phase==='live'&&S.time>=(p.nextCut||0)){
+   const side=Math.abs(iy)>.2?Math.sign(iy):(p.y<FH/2?1:-1);
+   p.charge=p.pch=0;
+   p.vx=(ix<-.2?-1:1)*p.spd*.68;
+   p.vy=side*p.spd*(.8+p.drb*.48);
+   p.nextCut=S.time+1.5-p.drb*.5;
+   p.cutUntil=S.time+.22;
+   dust(p.x,p.y,4);
+   return;
+  }
   if(rest&&S.rest.time<.35)return;
   const corner=rest&&S.rest.type==='korner';
   if(hands)p.hold+=dt;
@@ -25,12 +36,15 @@ function human(p,dt){const b=S.ball,has=b.owner===p;
    if(PR.KeyD){p.pch=.001;p.pk='KeyD'}
    else if(PR.KeyE||(PR.KeyS&&(rest||hands))){p.pch=.001;p.pk=PR.KeyE?'KeyE':'KeyS'}
    else if(PR.KeyW&&!rest&&!hands)doSkill(p);
-   else if(PR.KeyS&&!rest&&!hands)p.charge=.001}
+   else if((PR.KeyS||PR.KeyA||PR.KeyC)&&!rest&&!hands){
+    p.shotKey=PR.KeyA?'KeyA':PR.KeyC?'KeyC':'KeyS';
+    p.charge=.001;
+   }}
   if(p.pch>0&&b.owner===p){if(K[p.pk])p.pch+=dt;
    if(UP[p.pk]||!K[p.pk]||p.pch>=.85){const pw=CL((p.pch-.06)/.72,0,1),kd=p.pk;p.pch=0;
     const kind=corner?'cross':kd==='KeyD'?'short':hands&&kd==='KeyS'?'long':'through';
     const q=pickReceiver(p,dx,dy,kind==='short'?'short':kind==='cross'?'cross':'through',pw);if(q)doPass(p,kind,q,pw)}}
-  if(p.charge>0&&b.owner===p){if(K.KeyS)p.charge+=dt;if(UP.KeyS||!K.KeyS||p.charge>=1.15){const pw=CL(.25+p.charge*.7,.25,1);p.charge=0;doShoot(p,pw,Math.abs(iy)>.3?iy:null)}}
+  if(p.charge>0&&b.owner===p){const key=p.shotKey||'KeyS';if(K[key])p.charge+=dt;if(UP[key]||!K[key]||p.charge>=1.15){const pw=CL(.25+p.charge*.7,.25,1);p.charge=0;doShoot(p,pw,Math.abs(iy)>.3?iy:null,key)}}
   if(b.owner===p&&((rest&&S.rest.time>7)||(hands&&p.hold>5))){if(p.gk)gkDistribute(p);else restartAction(p)}
  }else{p.charge=0;p.pch=0;
   if(PR.KeyS){p.slide=.45;p.sdx=dx;p.sdy=dy;p.ang=Math.atan2(dy,dx);p.fx=dx;p.fy=dy;SFX.play('slide',.8,p.x)}
@@ -63,6 +77,7 @@ function movePlayer(p,dt){
  if(p.kick>0)p.kick-=dt;
  if(!fixed&&p.kick>0){// vuruş anı: oyuncu durmaz, adımını yavaşlatarak vurur (hızı yaklaşık yarıya iner)
   const k=Math.pow(.06,dt);p.vx*=k;p.vy*=k;fixed=true}
+ if(p.cutUntil>S.time&&S.ball.owner===p)fixed=true;
  if(!fixed){const a=Math.min(1,(S.ball.owner===p?6.5:9)*(S.th.slip||1)*dt);p.vx+=(p.dvx-p.vx)*a;p.vy+=(p.dvy-p.vy)*a}
  const sp=HY(p.vx,p.vy);
  // kondisyon: yalnızca gerçek depar (normal hızın üstü) tüketir; yürürken ve dururken hızlı dolar
@@ -108,5 +123,6 @@ function update(rdt){
  if(!S.ball.owner)possess(dt);
  if(ph==='live')autoSwitch(dt);
  S.passHi=null;
- if(!S.demo&&S.ctrl&&S.ball.owner===S.ctrl){const p=S.ctrl,l=p.lin&&(K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight||JOY.x||JOY.y)?p.lin:[p.fx,p.fy];S.passHi=pickReceiver(p,l[0],l[1],'short')}
+ if(!S.demo&&S.ctrl&&S.ball.owner===S.ctrl){const p=S.ctrl,l=p.lin&&(K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight||JOY.x||JOY.y)?p.lin:[p.fx,p.fy];const kind=S.phase==='restart'&&S.rest.type==='korner'?'cross':p.pch&&p.pk!=='KeyD'?'through':'short';
+ S.passHi=pickReceiver(p,l[0],l[1],kind,CL(((p.pch||0)-.06)/.72,0,1))}
 }

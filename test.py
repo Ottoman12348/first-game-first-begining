@@ -30,11 +30,28 @@ if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
 if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
 out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
-document.querySelector('[data-a=back]').click();document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode)
+document.querySelector('[data-a=back]').click();document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
+for(const key of ['KeyA','KeyC','Space']){
+ const s=__S();
+ s.demo=true;s.T[0].human=false;
+ for(let j=0;j<6000;j++){
+  const owner=s.ball.owner;
+  if(s.phase==='live'&&owner&&owner.t===s.T[0]&&!owner.gk&&owner.stun<=0&&owner.rec<=0&&owner.slide<=0){
+   s.demo=false;s.T[0].human=true;s.ctrl=owner;
+   const count=owner.ms.sh;
+   window.dispatchEvent(new KeyboardEvent('keydown',{code:key}));__sim(1);
+   window.dispatchEvent(new KeyboardEvent('keyup',{code:key}));__sim(1);
+   if(key==='Space'?owner.nextCut>s.time:owner.ms.sh>count)break;
+   s.demo=true;s.T[0].human=false;
+  }
+  __sim(1);
+ }
+ if(s.demo)throw Error(key);
+}
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
  r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=50)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])
  print(data[0],data[-2:])
- assert data[0]==[14,56,12] and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
+ assert data[0]==[14,56,12] and len(data)==17 and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
