@@ -73,15 +73,15 @@ $('#management').onchange = (e) => {
 
 // Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.
 const identities = {
-  KAR: { name: 'Dengeli' },
-  YUN: { name: 'Kısa pas', pass: 1.4 },
-  ARI: { name: 'Yüksek pres', press: 0.28 },
-  KUR: { name: 'Kontratak', runs: 0.18, depth: -0.025 },
-  KAP: { name: 'Bire bir', pass: 0.76 },
-  BAY: { name: 'Top kontrolü', pass: 1.25, depth: -0.02 },
-  AYI: { name: 'Derin savunma', depth: -0.055 },
-  ŞİM: { name: 'Hızlı kanatlar', runs: 0.22, width: 1.14 },
+  KIZ: { name: 'Dengeli' },
+  MLM: { name: 'Kısa pas', pass: 1.4 },
+  ALT: { name: 'Yüksek pres', press: 0.28 },
+  AKZ: { name: 'Kontratak', runs: 0.18, depth: -0.025 },
+  KOR: { name: 'Bire bir', pass: 0.76 },
+  MOR: { name: 'Top kontrolü', pass: 1.25, depth: -0.02 },
+  DMR: { name: 'Derin savunma', depth: -0.055 },
+  POY: { name: 'Hızlı kanatlar', runs: 0.22, width: 1.14 },
 };
 function identity(kit) {
-  return identities[kit.k] || identities.KAR;
+  return identities[kit.k] || identities.KIZ;
 }

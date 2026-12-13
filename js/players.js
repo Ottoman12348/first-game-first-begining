@@ -113,7 +113,15 @@ function legTarget(s, P, mv, ph) {
     lift = c * (0.09 + 0.08 * mv) * mv + Math.max(0, -sn) * c * (0.32 + 0.12 * (P.spr || 0)) * mv;
   return { fwd: sn * stride, lift };
 }
+const headAtlas = document.querySelector('#headAtlas');
+headAtlas.addEventListener('load',()=>{if(PRO)drawPortraits()});
+const headTones=['#ce8754','#804425','#f2ad82','#cc824e','#eca776','#753d26','#edaa7a','#b96b40','#804323','#efaa77','#cc8257','#834226','#d18a57','#f0ba96','#874a31','#e2a576'];
+const hairTones=['#321e1c','#2f1916','#b84b16','#201618','#da9e4b','#311916','#191418','#b96b40','#edd2af','#753820','#321d13','#301e18','#211418','#d9cbc2','#211515','#ca8744'];
 function chibi0(p, kit, side, back, sw, P, B) {
+ const id=p.portrait??(p.num??p.no??0)%16;
+ const preset=!p.img&&id>=0&&id<16&&headAtlas.naturalWidth>0;
+ if(preset)p={...p,skin:headTones[id],hair:hairTones[id],hs:[6,0,2,0,0,2,0,1,1,2,5,2,3,6,0,0][id]};
+
   const ol = 'rgba(18,22,26,.6)',
     profile = Math.abs(side),
     sideV = profile > 0.45,
@@ -365,6 +373,13 @@ function chibi0(p, kit, side, back, sw, P, B) {
   ctx.save();
   headT();
   // yüklenmiş yapay zekâ yüz görseli: önden ve yandan görselin kendisi, arkadan saç rengiyle çizilmiş ense
+  if(preset&&!back){
+   const w=headAtlas.naturalWidth/4,h=headAtlas.naturalHeight/4;
+   ctx.translate(hx,-1.065);
+   if(side<-.12)ctx.scale(-1,1);
+   ctx.drawImage(headAtlas,(id%4)*w+1,Math.floor(id/4)*h+1,w-2,h-2,-.61,-1.22,1.22,1.22);
+   ctx.restore();ctx.restore();return;
+  }
   const fim = !back && p.img ? faceImg(p.img) : null;
   if (fim) {
     const iw = fim.naturalWidth,

@@ -168,6 +168,7 @@ function openEd(tab) {
     sp,
     f: {
       name: sp.name,
+      portrait: sp.portrait ?? (sp.no%16),
       skin: sp.skin,
       hair: sp.hair,
       hs: sp.hs || 0,
@@ -200,7 +201,7 @@ function edRender() {
     .map((s) => `<span>${s}</span>`)
     .join('');
   $('#edBody').innerHTML = face
-    ? `<div class="lab">Yapay zekâ yüz görseli</div><div class="imr">${f.img ? `<img src="${f.img}" alt="Yüklenen yüz">` : ''}<button class="chip" data-a="img-up">${f.img ? 'Görseli değiştir' : 'Görsel yükle'}</button>${f.img ? '<button class="chip" data-a="img-del">Görseli kaldır</button>' : ''}<input type="file" id="edFile" accept="image/*" hidden></div>
+    ? `<div class="lab">Oyuncu yüzü</div><div class="heads">${Array.from({length:16},(_,i)=>`<button aria-label="Yüz ${i+1}" class="pickFace ${i===f.portrait&&!f.img?'active':''}" data-f="portrait" data-v="${i}" data-n="1" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div><button class="chip" data-f="portrait" data-v="-1" data-n="1">Kendi yüzünü çiz</button><div class="imr">${f.img ? `<img src="${f.img}" alt="Yüklenen yüz">` : ''}<button class="chip" data-a="img-up">${f.img ? 'Görseli değiştir' : 'Görsel yükle'}</button>${f.img ? '<button class="chip" data-a="img-del">Görseli kaldır</button>' : ''}<input type="file" id="edFile" accept="image/*" hidden></div>
   <div class="imh" id="edImgMsg">PNG ya da JPG, sadece kafa. Düz arka plan otomatik silinir. Görsel varken çizilmiş yüz yerine o kullanılır; arkadan görünüşte aşağıdaki saç rengi görünür.</div>
   <div class="lab">İsim</div><input class="tin" data-f="name" maxlength="12" value="${esc(f.name)}">
   <div class="lab">Ten rengi</div>${swatches('skin', SKIN_ALL, f.skin)}
@@ -305,6 +306,8 @@ $('#edBody').onclick = (e) => {
   }
   const b = e.target.closest('button[data-f]');
   if (!b || !ED) return;
+  if(b.dataset.f==='portrait')ED.f.img=null;
+  else if(ED.tab==='face'&&!ED.f.img)ED.f.portrait=-1;
   (ED.tab === 'face' ? ED.f : ED.k)[b.dataset.f] = b.dataset.n ? +b.dataset.v : b.dataset.v;
   SFX.play('kick', 0.25);
   edRender();
@@ -312,6 +315,7 @@ $('#edBody').onclick = (e) => {
 $('#edBody').oninput = (e) => {
   const t = e.target;
   if (!ED || !t.dataset.f) return;
+  if(t.type==='color')ED.f.portrait=-1;
   (ED.tab === 'face' ? ED.f : ED.k)[t.dataset.f] = t.value;
   edPreview();
 };
@@ -335,7 +339,7 @@ $('#edBody').onchange = (e) => {
 };
 $('#edRnd').onclick = () => {
   if (!ED) return;
-  if (ED.tab === 'face') Object.assign(ED.f, randFace(Math.random));
+  if (ED.tab === 'face') Object.assign(ED.f, randFace(Math.random),{portrait:Math.floor(Math.random()*16),img:null});
   else {
     const a = pick(KITPAL);
     let b = pick(KITPAL);
@@ -360,6 +364,7 @@ $('#edSave').onclick = () => {
     sp = ED.sp,
     old = myKit();
   Object.assign(sp, {
+    portrait: f.portrait,
     name: String(f.name).trim().slice(0, 12) || sp.name,
     skin: f.skin,
     hair: f.hair,
@@ -370,16 +375,6 @@ $('#edSave').onclick = () => {
     accC: f.accC,
     img: f.img || null,
   });
-  PRO.kitC = {
-    ad: String(k.ad).trim().slice(0, 16) || old.ad,
-    k: String(k.k).trim().toLocaleUpperCase('tr').slice(0, 3) || old.k,
-    c1: k.c1,
-    c2: k.c2,
-    sh: k.sh,
-    so: k.so,
-    gk: k.gk,
-    pat: +k.pat,
-  };
   if (!savePro()) {
     $('#edTitle').textContent = 'Kaydedilemedi: tarayıcı hafızası dolu';
     return;

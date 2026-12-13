@@ -81,6 +81,7 @@ function mkPlayer(t, i, sp) {
     br: sp.br || 0,
     acc: sp.acc || 0,
     accC: sp.accC || '#e63946',
+    portrait: sp.portrait,
     img: sp.img || null,
     ai: (TYPES[sp.ty] && TYPES[sp.ty].ai) || {},
     ...(() => {
@@ -148,7 +149,7 @@ function newMatch(mode) {
       oi = home ? m[1] : m[0];
     lg = { oi, home, h: m[0] };
     ka = myKit();
-    kb = fixKit(KITS[oi], ka);
+    kb = KITS[oi];
     ra = xiOf(PRO.squad, PRO.xi);
     rb = teamXI(oi);
     th = KITS[m[0]].th;
@@ -163,7 +164,7 @@ function newMatch(mode) {
     D = DIFF[1];
   } else {
     ka = KITS[CFG.team];
-    kb = fixKit(KITS[CFG.opp], ka);
+    kb = KITS[CFG.opp];
     ra = genXI(Math.random, nm.slice(0, 12), 8);
     rb = genXI(Math.random, nm.slice(12, 24), [0, 8, 16][CFG.diff]);
     th = THEMES[CFG.th] ? CFG.th : 'stadyum';

@@ -42,6 +42,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
+- 8 kulübün forma ve isimleri sabit. js/heads.png içinde 16 özgün portre var.
 - **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
 - **Kondisyon** yalnızca Shift ile depar atınca azalır.
 
@@ -78,3 +79,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Kamera açısı yükseltildi, kadraj genişletildi, sarsıntı ve çim dokusunun kontrastı azaltıldı.
 - 2026-12-13, Codex: Sağ, sol ve çapraz dönüşler yumuşatıldı. Chrome testine 30, 60 ve 120 FPS için yön ve gövde kontrolleri eklendi.
 - 2026-12-13, Claude: 19 oyuncu tipi için Meshy görsel komutları rehberi (`MESHY_OYUNCU_KOMUTLARI.md`) eklendi.
+- 2026-12-13, Codex: Kulüpler yenilendi, sabit formalar ve 16 seçilebilir yüz eklendi. Eski özel forma bilgileri saklanır ancak kullanılmaz.
