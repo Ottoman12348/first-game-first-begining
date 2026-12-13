@@ -58,7 +58,7 @@ const KITS = [
     sh: '#ffffff',
     so: '#e63946',
     gk: '#20b27a',
-    th: 'stadyum',
+    th: 'kizil',
     lv: 2,
   },
   {
@@ -120,7 +120,7 @@ const KITS = [
     sh: '#2a1d5c',
     so: '#5a3fc0',
     gk: '#3ddc84',
-    th: 'gece',
+    th: 'ayisigi',
     lv: 0,
     pat: 2,
   },
@@ -701,5 +701,14 @@ const THEMES = {
     fric: 1,
   },
 };
-const THORDER = ['mahalle', 'sahil', 'kar', 'yagmur', 'gece', 'stadyum'];
+THEMES.ayisigi = {
+ ...THEMES.gece, ad:'Ayışığı Arena', g:['#328356','#39915b'],mows:['stripe','check'],
+ rim:'#73e6ff',apron:'#1f6046'
+};
+THEMES.kizil = {
+ ...THEMES.stadyum, ad:'Hisar Park', g:['#438847','#549951'],mows:['wide','stripe'],
+ rim:'#ff8759',apron:'#296437',night:1
+};
+const THORDER = ['stadyum','ayisigi','kizil','mahalle','sahil','kar','yagmur','gece'];
+const openVenues=['stadyum','mahalle','ayisigi','kizil'];
 let FRIC = 1;

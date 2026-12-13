@@ -39,7 +39,14 @@ function updCam(rdt) {
   const goal = S.phase === 'goal';
   const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(carrier.vx, carrier.vy)));
   const target = cameraScale() * (goal ? 1.1 : 1);
-  cam.ppm += (target - cam.ppm) * -Math.expm1(-2.8 * rdt);
+  if (S.intro && S.time<1.8 && S.phase==='restart') {
+    const u=CL((S.time-.45)/1.35,0,1);
+    cam.ppm=LE(openingScale(),target,u*u*(3-2*u));
+    cam.x=FW/2;cam.y=FH/2-1.25;
+    return;
+  }
+  S.intro=false;
+  cam.ppm += (target - cam.ppm) * -Math.expm1(-3.5 * rdt);
   const vw = W / cam.ppm,
     vh = H / (cam.ppm * TILT);
   const x0 = -10 + vw / 2,
@@ -101,6 +108,7 @@ function drawPitch() {
       ctx.fillStyle = g2;
       ctx.fillRect(s ? FW + 12 : -60, -6, 48, FH + 12);
     }
+    arenaBowl(th);
   } else if (th.bg === 'city') {
     const gr = ctx.createLinearGradient(0, -30, 0, -5);
     gr.addColorStop(0, 'rgba(10,18,14,.7)');
@@ -441,7 +449,7 @@ const LAMPS = [
 ];
 function nightFx() {
   const u = cam.ppm;
-  ctx.fillStyle = 'rgba(3,6,26,.6)';
+  ctx.fillStyle = 'rgba(3,6,26,.32)';
   ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'lighter';
   for (const [x, y] of [
@@ -452,8 +460,8 @@ function nightFx() {
       sy = SY(y),
       r = u * 40,
       g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
-    g.addColorStop(0, 'rgba(120,140,170,.34)');
-    g.addColorStop(1, 'rgba(120,140,170,0)');
+    g.addColorStop(0, 'rgba(174,205,180,.14)');
+    g.addColorStop(1, 'rgba(174,205,180,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }

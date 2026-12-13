@@ -74,7 +74,7 @@ function drawMenu() {
       save();
     },
   );
-  const un = PRO ? PRO.unlocked : ['mahalle', 'stadyum'];
+  const un = [...openVenues,...(PRO?.unlocked||[])];
   if (!un.includes(CFG.th)) CFG.th = 'stadyum';
   chips(
     $('#ths'),

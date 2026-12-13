@@ -229,7 +229,8 @@ function newMatch(mode) {
   cam.x = FW / 2;
   cam.y = FH / 2 - 1.25;
   cam.vx = cam.vy = 0;
-  cam.ppm = cameraScale();
+  S.intro=!demo && S.th.bg==='crowd' && W>640;
+  cam.ppm = S.intro ? openingScale() : cameraScale();
 }
 
 /* ---------- efektler ---------- */
