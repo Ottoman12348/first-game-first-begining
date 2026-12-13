@@ -4,11 +4,12 @@ function startCareer(){SFX.init();if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.r
 function careerEnd(){const A=S.T[0],B=S.T[1],res=A.score>B.score?'w':A.score<B.score?'l':'d',lg=S.lg;
  const gold=80+(res==='w'?120:res==='d'?50:0)+A.score*15+PRO.week*6;
  const sc=p=>p.ms.g*3+p.ms.a*2+p.ms.tk*.6+p.ms.sv*.8+p.ms.pc*.25+p.ms.sh*.3;
- const mvp=A.pl.reduce((m,p)=>sc(p)>sc(m)?p:m,A.pl[0]);const out=[];
+ const participants=A.pl.concat(S.off);
+ const mvp=participants.reduce((m,p)=>sc(p)>sc(m)?p:m,A.pl[0]);const out=[];
  const lvUp=(sp,xp)=>{sp.xp+=xp;let up=0;while(sp.xp>=xpNeed(sp.lvl)){sp.xp-=xpNeed(sp.lvl);sp.lvl++;sp.pts+=4;up++}return up};
- for(const p of A.pl){const sp=PRO.squad.includes(p.src)?p.src:PRO.squad[PRO.xi[p.i]],m=p.ms;let xp=30+(res==='w'?30:res==='d'?15:0)+m.g*40+m.a*25+m.pc*3+m.tk*8+m.sv*10+m.sh*4+(p===mvp?20:0);
+ for(const p of participants){const sp=PRO.squad.includes(p.src)?p.src:PRO.squad[PRO.xi[p.i]],m=p.ms;let xp=30+(res==='w'?30:res==='d'?15:0)+m.g*40+m.a*25+m.pc*3+m.tk*8+m.sv*10+m.sh*4+(p===mvp?20:0);
   const up=lvUp(sp,xp);out.push({p,xp,up,lvl:sp.lvl})}
- PRO.squad.forEach((s,j)=>{if(!PRO.xi.includes(j))lvUp(s,12)});// yedekler antrenmandan az tecrübe alır
+ PRO.squad.forEach((s,j)=>{if(!participants.some(p=>p.src===s))lvUp(s,12)});// yedekler antrenmandan az tecrübe alır
  PRO.coins+=gold;PRO.played++;PRO.goals+=A.score;if(res==='w')PRO.won++;if(res==='d')PRO.drawn++;
  // haftanın bütün maçları: bizimki oynandı, diğerleri hesaplanır
  const lines=[];for(const [h,a] of PRO.fx[PRO.week]){let gh,ga;

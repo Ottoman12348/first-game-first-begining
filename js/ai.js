@@ -4,6 +4,7 @@ function maxSpeed(p,run){let s=p.spd*(S.th.pv||1);if(cpuT(p.t))s*=S.D.spd;if(S.b
 function seekTo(p,x,y,run){const dx=x-p.x,dy=y-p.y,d=HY(dx,dy);p.run=run;if(d<.25){p.dvx=p.dvy=0;return}let s=maxSpeed(p,run);if(d<2.5)s*=Math.max(.25,d/2.5);p.dvx=dx/d*s;p.dvy=dy/d*s}
 function homePos(p,has){const t=p.t,b=S.ball,ba=aOf(t,b.x),bb=bOf(t,b.y),f=p.f;
  let a=has?f.a+.12+(ba-.45)*.6:f.a-.04+(ba-.5)*.55;
+ a+=mentality(t)*(f.wing?.145:f.def?.06:.09);
  if(!has&&f.def)a=Math.min(a,Math.max(ba-.05,.1));
  a=CL(a,.07,has?.88:.75);
  const q=CL(f.b+(bb-.5)*(has?.3:.45),.05,.95);
@@ -31,7 +32,7 @@ function plan(t,dt){const b=S.ball,o=other(t),own=b.owner,live=S.phase==='live';
    seekTo(p,own.x+dx/d*off+own.vx*.25,own.y+dy/d*off+own.vy*.25,dd>6?1.15:1);continue}
   let [tx,ty]=homePos(p,has);
   if(oppHas||(!own&&b.last&&b.last.t===o)){const m=nearestOpp(t,tx,ty,11,own);if(m){const gx=ownGoalX(t),dx=gx-m.x,dy=FH/2-m.y,d=HY(dx,dy)||1;tx=LE(tx,m.x+dx/d*1.8,.6);ty=LE(ty,m.y+dy/d*1.8,.6)}}
-  if(has){if(p.f.fw||p.f.wing){p.runT-=dt;if(p.runT<=0){p.runT=R(1.5,3);p.runOn=Math.random()<.5}if(p.runOn&&aOf(t,own.x)<aOf(t,p.x)+.1)tx+=t.dir*7}
+  if(has){if(p.f.fw||p.f.wing){p.runT-=dt;if(p.runT<=0){p.runT=R(1.5,3);p.runOn=Math.random()<.5+mentality(t)*.19}if(p.runOn&&aOf(t,own.x)<aOf(t,p.x)+.1)tx+=t.dir*7}
    const m=nearestOpp(t,p.x,p.y,3.5,null);if(m)ty+=(p.y>m.y?1:-1)*3}
   if(S.phase==='restart'){const rt=S.rest;
    if(rt.type==='korner'&&t===rt.t&&!p.f.def){const s=CSLOT[p.i%6];tx=oppGoalX(t)-t.dir*s[0];ty=FH/2+s[1]}
@@ -58,11 +59,16 @@ function aiCarrier(p,dt){const t=p.t,b=S.ball;
   if(p.sk==='hayalet'&&pr>.4&&frontOpp(p)&&aOf(t,p.x)>.4&&Math.random()<.22*ex&&doSkill(p))return;
   if(p.sk==='sihir'&&Math.random()<.3*ex){const q=sihirTarget(p);if(q&&aOf(t,q.x)-aOf(t,p.x)>.15&&doSkill(p))return}}
  const A=p.ai||{};
+ const e=evalPass(p);
+ // Savunmacı şut yolunu kapatıyorsa önce uygun koşuyu ara.
+ const blocked=laneOpen(p.x,p.y,gx,gy,other(t))<1.25;
+ if(e&&e.s>1.05&&dg>8&&(blocked||ang>.75||pr>.55)&&aOf(t,e.q.x)>aOf(t,p.x)){
+  doPass(p,e.thr?'through':'short',e.q);return
+ }
  if(dg<14&&ang<1.3){doShoot(p,R(.45,.8),null);return}
  if(dg<(A.lng?33:26)&&ang<(A.lng?1.1:.9)&&Math.random()<(pr>.5?.35:.55)+(A.lng?.15:0)){doShoot(p,R(.6,.95),null);return}
  // ortacı: rakip yarı sahada kanattan ceza sahasındaki arkadaşa orta
  if(A.crs&&aOf(t,p.x)>.68&&Math.abs(p.y-FH/2)>FH*.22&&Math.random()<.55){let best=null,bs=-1e9;const o=other(t);for(const q of t.pl){if(q===p||!inBox(o,q.x,q.y))continue;const s=nearOppD(q);if(s>bs){bs=s;best=q}}if(best){doPass(p,'cross',best);return}}
- const e=evalPass(p);
  if(e){let want=pr>.6?.6:pr>.3?.22:.05;if(A.drb)want*=.45;if(A.pas)want=Math.min(.8,want*1.6+.06);if(e.s>(A.drb?1.9:1.4)||(e.s>.2&&Math.random()<want)){doPass(p,e.thr?'through':'short',e.q);return}}}
 function restartAction(p){const ty=S.rest.type,t=p.t;
  if(ty==='aut')return gkDistribute(p);

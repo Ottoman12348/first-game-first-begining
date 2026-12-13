@@ -147,3 +147,11 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 
 #saveWarning{position:fixed;z-index:999;bottom:12px;left:5%;width:90%;background:#932739;border-radius:14px;padding:14px}
 select.mini,select.mini option{background:#163e30;color:white}
+
+#pause{z-index:20}
+#pause .card{width:min(490px,100%)}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.lineup{border-top:1px solid #ffffff22;padding:7px 0;display:flex;align-items:center;justify-content:space-between;text-align:left;font-weight:800}
+.lineup small{display:block;color:var(--soft);font-weight:600}
+.lineup select{max-width:48%}
+#pause .btns{position:sticky;bottom:0;background:#081e14;padding:6px;border-radius:14px}

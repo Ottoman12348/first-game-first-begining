@@ -28,6 +28,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
   - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
+- Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
   - Kısa pas her zaman alıcıya ulaşır.
   - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
@@ -56,3 +57,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: İki talimat dosyasına da commit mesajlarına [Codex] veya [Claude] ile başlama kuralı eklendi.
 - 2026-12-13, Codex: Oyun 16 JavaScript dosyasına ayrıldı, ayrı Chrome profiliyle sezon testi eklendi.
 - 2026-12-13, Codex: Kayıt yuvaları, yedek ve çakışma kontrolü eklendi. Kapalı yeteneklerin tanıtımı ve enerji çubukları gizlendi.
+- 2026-12-13, Codex: Devre arası yönetimi, taktikler, yedekler ve ileri pas kararları eklendi.
