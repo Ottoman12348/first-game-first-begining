@@ -98,7 +98,7 @@ function separate(){const A=S.T[0].pl.concat(S.T[1].pl);for(let i=0;i<A.length;i
 function halfTime(){S.phase='half';S.stT=3;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('DEVRE ARASI','#ffd23f','İkinci yarı birazdan');if(!S.demo)togglePause()}
 function fullTime(){S.phase='over';S.stT=S.demo?2.5:2;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('MAÇ BİTTİ','#ffd23f',S.T[0].score+' - '+S.T[1].score)}
 function update(rdt){
- S.time+=rdt;
+ S.time+=rdt;trackPlay();
  if(S.slowT>0){S.slowT-=rdt;S.ts=LE(S.ts,S.slowTo,.25)}else S.ts=LE(S.ts,1,.08);
  const dt=rdt*S.ts;
  S.shk*=Math.pow(.015,rdt);S.net[0]*=Math.pow(.15,rdt);S.net[1]*=Math.pow(.15,rdt);

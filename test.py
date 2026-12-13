@@ -48,7 +48,9 @@ s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t
 if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
 out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
 document.querySelector('[data-a=back]').click();document.querySelector('#practice').click();
-G.render(0);__S().clock=90;__sim(150);
+G.render(0);__sim(180);goalScored(__S().T[0]);__sim(240);__S().clock=90;__sim(150);
+document.querySelector('#highlights button').click();
+if(document.querySelector('#highlights canvas').hidden)throw Error('replay');
 if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
 document.querySelector('#quit2').click();
 document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
