@@ -1,227 +1,952 @@
 'use strict';
 /* ---------- top fiziği ---------- */
-const rollD=v=>{const k=RK*FRIC,a=RA*FRIC;return v/k-a/(k*k)*Math.log(1+k*v/a)};
-function passSpeed(d,ve){let lo=ve,hi=45;const t=rollD(ve);for(let i=0;i<28;i++){const m=(lo+hi)/2;if(rollD(m)-t<d)lo=m;else hi=m}return CL(lo,3.5,32)}
+const rollD = (v) => {
+  const k = RK * FRIC,
+    a = RA * FRIC;
+  return v / k - (a / (k * k)) * Math.log(1 + (k * v) / a);
+};
+function passSpeed(d, ve) {
+  let lo = ve,
+    hi = 45;
+  const t = rollD(ve);
+  for (let i = 0; i < 28; i++) {
+    const m = (lo + hi) / 2;
+    if (rollD(m) - t < d) lo = m;
+    else hi = m;
+  }
+  return CL(lo, 3.5, 32);
+}
 /* Fizik tam çözümlü: sonuç kare hızından bağımsız.
    Havada: yatayda üstel hava sürtünmesi, dikeyde sabit yerçekimi. Yerde: v' = -(RA + RK v) * FRIC. Falso hızı döndürür, büyütmez. */
-const KD=-Math.log(.9),BR=.11;
-const flightT=(d,v)=>{const q=KD*d/v;return q<.95?-Math.log(1-q)/KD:d/v*3};
-function stepBall(o,dt){
- if(o.spin){if(HY(o.vx,o.vy)>1){const a=o.spin*dt,c=Math.cos(a),s=Math.sin(a),vx=o.vx;o.vx=vx*c-o.vy*s;o.vy=vx*s+o.vy*c}o.spin*=Math.pow(o.z>0?.5:.05,dt)}
- stepCore(o,dt)}
-function stepCore(o,dt){
- if(o.z>0||o.vz>0){const z0=Math.max(0,o.z),vz0=o.vz,zEnd=z0+vz0*dt-.5*GRAV*dt*dt;
-  // yere değiyorsa tam değme anına kadar ilerle, sektir, kalan süreyi yeniden işle
-  const t=zEnd>0?dt:CL((vz0+Math.sqrt(vz0*vz0+2*GRAV*z0))/GRAV,0,dt);
-  const e=Math.exp(-KD*t),f=(1-e)/KD;o.x+=o.vx*f;o.y+=o.vy*f;o.vx*=e;o.vy*=e;o.z=z0+vz0*t-.5*GRAV*t*t;o.vz=vz0-GRAV*t;
-  if(zEnd<=0){const th=S&&S.th||{},bn=th.bnc||.45,sk=th.skid||.85,imp=-o.vz;o.z=0;o.bx=o.x;
-   if(imp>2.5){o.vz=imp*bn;o.vx*=sk;o.vy*=sk;o.spin=(o.spin||0)*.5;o.bnc=imp}else o.vz=0;
-   if(dt-t>1e-7)stepCore(o,dt-t)}}
- else{const sp=HY(o.vx,o.vy);if(sp>0){const k=RK*FRIC,a=RA*FRIC,tS=Math.log(1+k*sp/a)/k,te=Math.min(dt,tS),ek=Math.exp(-k*te);
-  const dist=(sp+a/k)*(1-ek)/k-a/k*te,ns=te<dt?0:Math.max(0,(sp+a/k)*ek-a/k);o.x+=o.vx/sp*dist;o.y+=o.vy/sp*dist;o.vx*=ns/sp;o.vy*=ns/sp}}
+const KD = -Math.log(0.9),
+  BR = 0.11;
+const flightT = (d, v) => {
+  const q = (KD * d) / v;
+  return q < 0.95 ? -Math.log(1 - q) / KD : (d / v) * 3;
+};
+function stepBall(o, dt) {
+  if (o.spin) {
+    if (HY(o.vx, o.vy) > 1) {
+      const a = o.spin * dt,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        vx = o.vx;
+      o.vx = vx * c - o.vy * s;
+      o.vy = vx * s + o.vy * c;
+    }
+    o.spin *= Math.pow(o.z > 0 ? 0.5 : 0.05, dt);
+  }
+  stepCore(o, dt);
 }
-function predict(){const b=S.ball,P=S.pred;P.length=0;if(b.owner)return;
- if(b.path){const Q=b.path;for(let i=1;i<=30;i++){const u=Math.min(1,Q.u+i*.05/Q.T),iu=1-u;P.push({t:i*.05,x:iu*iu*Q.x0+2*iu*u*Q.cx+u*u*Q.x1,y:iu*iu*Q.y0+2*iu*u*Q.cy+u*u*Q.y1,z:u>=1?0:Q.h*4*u*iu})}return}
- const o={x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,spin:b.spin};
- for(let i=1;i<=60;i++){stepBall(o,.025);stepBall(o,.025);P.push({t:i*.05,x:o.x,y:o.y,z:o.z})}}
-function intercept(p){const P=S.pred,b=S.ball;const sp=maxSpeed(p,1.15),zr=p.gk?2.6:(p===b.intended?2:.95);
- if(!P.length)return{x:b.x,y:b.y,t:HY(b.x-p.x,b.y-p.y)/sp};
- for(const q of P){if(q.z>zr)continue;const d=HY(q.x-p.x,q.y-p.y)-.7;if(d<=sp*q.t)return{x:q.x,y:q.y,t:q.t}}
- const l=P[P.length-1];return{x:l.x,y:l.y,t:l.t+HY(l.x-p.x,l.y-p.y)/sp}}
-function crossPt(t){const gx=ownGoalX(t);for(const q of S.pred){if(t.dir>0?q.x<.8:q.x>FW-.8)return q}return null}
+function stepCore(o, dt) {
+  if (o.z > 0 || o.vz > 0) {
+    const z0 = Math.max(0, o.z),
+      vz0 = o.vz,
+      zEnd = z0 + vz0 * dt - 0.5 * GRAV * dt * dt;
+    // yere değiyorsa tam değme anına kadar ilerle, sektir, kalan süreyi yeniden işle
+    const t = zEnd > 0 ? dt : CL((vz0 + Math.sqrt(vz0 * vz0 + 2 * GRAV * z0)) / GRAV, 0, dt);
+    const e = Math.exp(-KD * t),
+      f = (1 - e) / KD;
+    o.x += o.vx * f;
+    o.y += o.vy * f;
+    o.vx *= e;
+    o.vy *= e;
+    o.z = z0 + vz0 * t - 0.5 * GRAV * t * t;
+    o.vz = vz0 - GRAV * t;
+    if (zEnd <= 0) {
+      const th = (S && S.th) || {},
+        bn = th.bnc || 0.45,
+        sk = th.skid || 0.85,
+        imp = -o.vz;
+      o.z = 0;
+      o.bx = o.x;
+      if (imp > 2.5) {
+        o.vz = imp * bn;
+        o.vx *= sk;
+        o.vy *= sk;
+        o.spin = (o.spin || 0) * 0.5;
+        o.bnc = imp;
+      } else o.vz = 0;
+      if (dt - t > 1e-7) stepCore(o, dt - t);
+    }
+  } else {
+    const sp = HY(o.vx, o.vy);
+    if (sp > 0) {
+      const k = RK * FRIC,
+        a = RA * FRIC,
+        tS = Math.log(1 + (k * sp) / a) / k,
+        te = Math.min(dt, tS),
+        ek = Math.exp(-k * te);
+      const dist = ((sp + a / k) * (1 - ek)) / k - (a / k) * te,
+        ns = te < dt ? 0 : Math.max(0, (sp + a / k) * ek - a / k);
+      o.x += (o.vx / sp) * dist;
+      o.y += (o.vy / sp) * dist;
+      o.vx *= ns / sp;
+      o.vy *= ns / sp;
+    }
+  }
+}
+function predict() {
+  const b = S.ball,
+    P = S.pred;
+  P.length = 0;
+  if (b.owner) return;
+  if (b.path) {
+    const Q = b.path;
+    for (let i = 1; i <= 30; i++) {
+      const u = Math.min(1, Q.u + (i * 0.05) / Q.T),
+        iu = 1 - u;
+      P.push({
+        t: i * 0.05,
+        x: iu * iu * Q.x0 + 2 * iu * u * Q.cx + u * u * Q.x1,
+        y: iu * iu * Q.y0 + 2 * iu * u * Q.cy + u * u * Q.y1,
+        z: u >= 1 ? 0 : Q.h * 4 * u * iu,
+      });
+    }
+    return;
+  }
+  const o = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin };
+  for (let i = 1; i <= 60; i++) {
+    stepBall(o, 0.025);
+    stepBall(o, 0.025);
+    P.push({ t: i * 0.05, x: o.x, y: o.y, z: o.z });
+  }
+}
+function intercept(p) {
+  const P = S.pred,
+    b = S.ball;
+  const sp = maxSpeed(p, 1.15),
+    zr = p.gk ? 2.6 : p === b.intended ? 2 : 0.95;
+  if (!P.length) return { x: b.x, y: b.y, t: HY(b.x - p.x, b.y - p.y) / sp };
+  for (const q of P) {
+    if (q.z > zr) continue;
+    const d = HY(q.x - p.x, q.y - p.y) - 0.7;
+    if (d <= sp * q.t) return { x: q.x, y: q.y, t: q.t };
+  }
+  const l = P[P.length - 1];
+  return { x: l.x, y: l.y, t: l.t + HY(l.x - p.x, l.y - p.y) / sp };
+}
+function crossPt(t) {
+  const gx = ownGoalX(t);
+  for (const q of S.pred) {
+    if (t.dir > 0 ? q.x < 0.8 : q.x > FW - 0.8) return q;
+  }
+  return null;
+}
 
-function ballUpdate(dt){const b=S.ball;
- if(b.owner){b.trail.length=0;return}
- if(b.path){const Q=b.path;Q.u+=dt/Q.T;const u=Math.min(1,Q.u),iu=1-u;const nx=iu*iu*Q.x0+2*iu*u*Q.cx+u*u*Q.x1,ny=iu*iu*Q.y0+2*iu*u*Q.cy+u*u*Q.y1;
-  if(dt>0){b.vx=(nx-b.x)/dt;b.vy=(ny-b.y)/dt}b.x=nx;b.y=ny;b.z=Q.h*4*u*iu+.12;b.rot+=dt*18;
-  if(Math.random()<.8)spark(b.x,b.y,b.z,pick(['#3fe0ff','#bff6ff','#ffffff']));
+function ballUpdate(dt) {
+  const b = S.ball;
+  if (b.owner) {
+    b.trail.length = 0;
+    return;
+  }
+  if (b.path) {
+    const Q = b.path;
+    Q.u += dt / Q.T;
+    const u = Math.min(1, Q.u),
+      iu = 1 - u;
+    const nx = iu * iu * Q.x0 + 2 * iu * u * Q.cx + u * u * Q.x1,
+      ny = iu * iu * Q.y0 + 2 * iu * u * Q.cy + u * u * Q.y1;
+    if (dt > 0) {
+      b.vx = (nx - b.x) / dt;
+      b.vy = (ny - b.y) / dt;
+    }
+    b.x = nx;
+    b.y = ny;
+    b.z = Q.h * 4 * u * iu + 0.12;
+    b.rot += dt * 18;
+    if (Math.random() < 0.8) spark(b.x, b.y, b.z, pick(['#3fe0ff', '#bff6ff', '#ffffff']));
+    trailPush();
+    if (Q.u >= 1) {
+      b.path = null;
+      b.special = null;
+      b.z = 0.15;
+      b.vz = -1;
+      b.vx *= 0.4;
+      b.vy *= 0.4;
+    }
+    return;
+  }
+  b.relT = (b.relT || 0) + dt;
+  b.px = b.x;
+  b.py = b.y;
+  b.sT = (b.sT || 0) - dt;
+  // hızlı topta alt adımlar: her adımda en fazla ~0.25 m ilerle (direk ve file kaçırılmasın)
+  const n = CL(Math.ceil((HY(b.vx, b.vy, b.vz) * dt) / 0.25), 2, 12);
+  for (let i = 0; i < n; i++) {
+    const px = b.x,
+      py = b.y,
+      pz = b.z;
+    b.bnc = 0;
+    stepBall(b, dt / n);
+    if (b.bnc > 3.2 && b.sT <= 0) {
+      SFX.play('bounce', CL(b.bnc / 14, 0.12, 0.9), b.x);
+      b.sT = 0.07;
+    }
+    if (frameHit(px, py, pz)) continue;
+    if (S.phase === 'live') lines(px, py, pz);
+    netPhys(px, py, pz);
+  }
+  b.rot += HY(b.vx, b.vy) * dt * 2.5;
+  if (b.special === 'roket') {
+    for (let i = 0; i < 3; i++) fireP(b.x, b.y, b.z);
+  }
   trailPush();
-  if(Q.u>=1){b.path=null;b.special=null;b.z=.15;b.vz=-1;b.vx*=.4;b.vy*=.4}
-  return}
- b.relT=(b.relT||0)+dt;b.px=b.x;b.py=b.y;b.sT=(b.sT||0)-dt;
- // hızlı topta alt adımlar: her adımda en fazla ~0.25 m ilerle (direk ve file kaçırılmasın)
- const n=CL(Math.ceil(HY(b.vx,b.vy,b.vz)*dt/.25),2,12);
- for(let i=0;i<n;i++){const px=b.x,py=b.y,pz=b.z;b.bnc=0;stepBall(b,dt/n);
-  if(b.bnc>3.2&&b.sT<=0){SFX.play('bounce',CL(b.bnc/14,.12,.9),b.x);b.sT=.07}
-  if(frameHit(px,py,pz))continue;
-  if(S.phase==='live')lines(px,py,pz);
-  netPhys(px,py,pz)}
- b.rot+=HY(b.vx,b.vy)*dt*2.5;
- if(b.special==='roket'){for(let i=0;i<3;i++)fireP(b.x,b.y,b.z)}
- trailPush();
- // reklam panoları
- let bh=0;
- if(b.x<-7){bh=Math.abs(b.vx);b.x=-7;b.vx=-b.vx*.3}if(b.x>FW+7){bh=Math.abs(b.vx);b.x=FW+7;b.vx=-b.vx*.3}
- if(b.y<-4.6&&b.z<1.1){bh=Math.max(bh,Math.abs(b.vy));b.y=-4.6;b.vy=-b.vy*.3}if(b.y>FH+4.4&&b.z<1.1){bh=Math.max(bh,Math.abs(b.vy));b.y=FH+4.4;b.vy=-b.vy*.3}
- if(b.y<-9){b.y=-9;b.vy=0}if(b.y>FH+9){b.y=FH+9;b.vy=0}
- if(bh>3)SFX.play('board',CL(bh/18,.15,1),b.x)
+  // reklam panoları
+  let bh = 0;
+  if (b.x < -7) {
+    bh = Math.abs(b.vx);
+    b.x = -7;
+    b.vx = -b.vx * 0.3;
+  }
+  if (b.x > FW + 7) {
+    bh = Math.abs(b.vx);
+    b.x = FW + 7;
+    b.vx = -b.vx * 0.3;
+  }
+  if (b.y < -4.6 && b.z < 1.1) {
+    bh = Math.max(bh, Math.abs(b.vy));
+    b.y = -4.6;
+    b.vy = -b.vy * 0.3;
+  }
+  if (b.y > FH + 4.4 && b.z < 1.1) {
+    bh = Math.max(bh, Math.abs(b.vy));
+    b.y = FH + 4.4;
+    b.vy = -b.vy * 0.3;
+  }
+  if (b.y < -9) {
+    b.y = -9;
+    b.vy = 0;
+  }
+  if (b.y > FH + 9) {
+    b.y = FH + 9;
+    b.vy = 0;
+  }
+  if (bh > 3) SFX.play('board', CL(bh / 18, 0.15, 1), b.x);
 }
 /* kale çerçevesi: direkler (x-y düzleminde daire) ve üst direk (x-z düzleminde daire) */
-const PRR=.06,RRP=BR+PRR;
-function segCircle(x0,y0,x1,y1,cx,cy,r){const dx=x1-x0,dy=y1-y0,fx=x0-cx,fy=y0-cy,a=dx*dx+dy*dy;if(a<1e-10)return -1;
- const bq=2*(fx*dx+fy*dy),c=fx*fx+fy*fy-r*r;if(c<0)return -1;const disc=bq*bq-4*a*c;if(disc<0)return -1;const s=(-bq-Math.sqrt(disc))/(2*a);return s>=0&&s<=1?s:-1}
-function frameHit(px,py,pz){const b=S.ball,E=.62;
- for(const gx of [0,FW]){if(Math.abs(b.x-gx)>2.5&&Math.abs(px-gx)>2.5)continue;
-  for(const gy of [GY1,GY2]){const s=segCircle(px,py,b.x,b.y,gx,gy,RRP);if(s<0)continue;const cz=pz+(b.z-pz)*s;if(cz>GH+BR)continue;
-   const cx=px+(b.x-px)*s,cy=py+(b.y-py)*s;let nx=cx-gx,ny=cy-gy;const nl=HY(nx,ny)||1;nx/=nl;ny/=nl;const vn=b.vx*nx+b.vy*ny;if(vn>=0)continue;
-   b.vx-=(1+E)*vn*nx;b.vy-=(1+E)*vn*ny;b.x=gx+nx*(RRP+.005);b.y=gy+ny*(RRP+.005);b.z=cz;onFrame(gx,-vn,'Direk!');return true}
-  const s=segCircle(px,pz,b.x,b.z,gx,GH,RRP);if(s<0)continue;const cy=py+(b.y-py)*s;if(cy<GY1||cy>GY2)continue;
-  const cx=px+(b.x-px)*s,cz=pz+(b.z-pz)*s;let nx=cx-gx,nz=cz-GH;const nl=HY(nx,nz)||1;nx/=nl;nz/=nl;const vn=b.vx*nx+b.vz*nz;if(vn>=0)continue;
-  b.vx-=(1+E)*vn*nx;b.vz-=(1+E)*vn*nz;b.x=gx+nx*(RRP+.005);b.z=GH+nz*(RRP+.005);b.y=cy;onFrame(gx,-vn,'Üst direk!');return true}
- return false}
-function onFrame(gx,imp,msg){const b=S.ball;b.special=null;b.spin*=.3;b.gkTried=false;SFX.play('post',CL(imp/22,.2,1),b.x);S.net[gx?1:0]=Math.max(S.net[gx?1:0],CL(imp/40,.1,.35));
- if(imp>7){shake(Math.min(6,imp/4));if(S.phase==='live'){toast(msg);SFX.cheer(.35)}}}
-/* file: içeride kalan top duvarlardan emilerek seker; dışarıdan gelen top yan/arka/üst fileden geçemez */
-function netPhys(px,py,pz){const b=S.ball;
- for(const gx of [0,FW]){const s=gx?1:-1,x1=gx+s*NET,depth=x=>(x-gx)*s,roof=x=>GH-GH*.2*CL(depth(x)/NET,0,1);
-  const inBoxP=(x,y,z)=>depth(x)>0&&depth(x)<NET&&y>GY1&&y<GY2&&z<roof(x);
-  if(b.inNet===gx){
-   if(depth(b.x)<=0){b.inNet=null;continue}
-   let hit=0;const back=x1-s*BR;
-   if(depth(b.x)>NET-BR){hit=Math.abs(b.vx);b.x=back;b.vx=-b.vx*.1;b.vy*=.55;b.vz*=.55}
-   if(b.y<GY1+BR){hit=Math.max(hit,Math.abs(b.vy));b.y=GY1+BR;b.vy=Math.abs(b.vy)*.12;b.vx*=.7}
-   if(b.y>GY2-BR){hit=Math.max(hit,Math.abs(b.vy));b.y=GY2-BR;b.vy=-Math.abs(b.vy)*.12;b.vx*=.7}
-   const rf=roof(b.x)-BR;if(b.z>rf){hit=Math.max(hit,Math.abs(b.vz));b.z=rf;b.vz=-Math.abs(b.vz)*.12}
-   if(hit>2)netHit(gx,hit);
-   continue}
-  if(!inBoxP(b.x,b.y,b.z)||inBoxP(px,py,pz))continue;
-  if(depth(px)<=0&&py>GY1&&py<GY2&&pz<GH){if(S.phase!=='live')b.inNet=gx;continue}
-  // dışarıdan çarptı: hangi yüzden girdiyse o yönde geri it
-  let hit=0;
-  if(depth(px)>=NET){hit=Math.abs(b.vx);b.vx=-b.vx*.15}
-  else if(py<=GY1||py>=GY2){hit=Math.abs(b.vy);b.vy=-b.vy*.15;b.vx*=.6}
-  else{hit=Math.abs(b.vz);b.vz=Math.abs(b.vz)*.2;b.vx*=.6;b.vy*=.6}
-  b.x=px;b.y=py;b.z=pz;if(hit>1.5)netHit(gx,hit*.7)}}
-function netHit(gx,imp){const b=S.ball,i=gx?1:0;S.net[i]=Math.max(S.net[i],CL(imp/16,.2,1));if((b.nT||0)<S.time){SFX.play('net',CL(imp/20,.15,1),b.x);b.nT=S.time+.18}}
-function trailPush(){const b=S.ball,sp=HY(b.vx,b.vy);if(b.special||sp>15){b.trail.push({x:b.x,y:b.y,z:b.z});if(b.trail.length>16)b.trail.shift()}else if(b.trail.length)b.trail.shift()}
-
-function lines(px,py,pz){const b=S.ball;
- for(const gx of [0,FW]){const crossed=gx===0?(px>=0&&b.x<0):(px<=FW&&b.x>FW);if(!crossed)continue;
-  const f=(gx-px)/((b.x-px)||1e-6),yl=py+(b.y-py)*f,zl=pz+(b.z-pz)*f;
-  if(yl>GY1&&yl<GY2&&zl<GH){b.inNet=gx;goalScored(S.T.find(t=>oppGoalX(t)===gx));return}
-  if(b.shotBy&&Math.abs(yl-FH/2)<GW/2+2.5&&zl<GH+1.6)SFX.cheer(.3);
-  outOfPlay('goal',gx);return}
- if(b.y<0||b.y>FH)outOfPlay('side')}
-
-function outOfPlay(kind,gx){const b=S.ball,last=b.last||{t:S.T[0]};
- S.phase='dead';S.deadT=1.1;SFX.play('whistle');b.special=null;b.intended=null;b.passTeam=null;
- if(kind==='side'){const t=other(last.t);S.next={type:'tac',t,x:CL(b.x,1,FW-1),y:b.y<0?0:FH};toast('Taç')}
- else{const def=S.T.find(t=>ownGoalX(t)===gx);
-  if(last.t===def){S.next={type:'korner',t:other(def),x:gx,y:b.y<FH/2?0:FH};toast('Korner')}
-  else{S.next={type:'aut',t:def};toast('Kale vuruşu')}}}
-
-function applyRestart(n){const b=S.ball;Object.assign(b,{vx:0,vy:0,vz:0,z:0,special:null,path:null,spin:0,intended:null,passTeam:null,shotBy:null,inNet:null});b.trail.length=0;
- let p;
- if(n.type==='penalty'||n.type==='free'){
-  const pen=n.type==='penalty',gx=oppGoalX(n.t);
-  p=n.t.pl[6];
-  p.x=pen?gx-n.t.dir*10:CL(n.x,1,FW-1);
-  p.y=pen?FH/2:CL(n.y,1,FH-1);
-  p.ang=Math.atan2(FH/2-p.y,gx-p.x);
-  p.pch=p.charge=0;b.ast=null;
-  if(pen){
-   for(const t of S.T)for(const q of t.pl){
-    if(q===p||q.gk)continue;
-    q.x=gx-n.t.dir*(18+t.id*2);q.y=FH/2+(q.i-3.5)*4;
-   }
-   const keeper=other(n.t).pl[0];
-   keeper.x=gx-n.t.dir*.5;keeper.y=FH/2;
-   keeper.dive=keeper.rec=keeper.stun=0;
+const PRR = 0.06,
+  RRP = BR + PRR;
+function segCircle(x0, y0, x1, y1, cx, cy, r) {
+  const dx = x1 - x0,
+    dy = y1 - y0,
+    fx = x0 - cx,
+    fy = y0 - cy,
+    a = dx * dx + dy * dy;
+  if (a < 1e-10) return -1;
+  const bq = 2 * (fx * dx + fy * dy),
+    c = fx * fx + fy * fy - r * r;
+  if (c < 0) return -1;
+  const disc = bq * bq - 4 * a * c;
+  if (disc < 0) return -1;
+  const s = (-bq - Math.sqrt(disc)) / (2 * a);
+  return s >= 0 && s <= 1 ? s : -1;
+}
+function frameHit(px, py, pz) {
+  const b = S.ball,
+    E = 0.62;
+  for (const gx of [0, FW]) {
+    if (Math.abs(b.x - gx) > 2.5 && Math.abs(px - gx) > 2.5) continue;
+    for (const gy of [GY1, GY2]) {
+      const s = segCircle(px, py, b.x, b.y, gx, gy, RRP);
+      if (s < 0) continue;
+      const cz = pz + (b.z - pz) * s;
+      if (cz > GH + BR) continue;
+      const cx = px + (b.x - px) * s,
+        cy = py + (b.y - py) * s;
+      let nx = cx - gx,
+        ny = cy - gy;
+      const nl = HY(nx, ny) || 1;
+      nx /= nl;
+      ny /= nl;
+      const vn = b.vx * nx + b.vy * ny;
+      if (vn >= 0) continue;
+      b.vx -= (1 + E) * vn * nx;
+      b.vy -= (1 + E) * vn * ny;
+      b.x = gx + nx * (RRP + 0.005);
+      b.y = gy + ny * (RRP + 0.005);
+      b.z = cz;
+      onFrame(gx, -vn, 'Direk!');
+      return true;
+    }
+    const s = segCircle(px, pz, b.x, b.z, gx, GH, RRP);
+    if (s < 0) continue;
+    const cy = py + (b.y - py) * s;
+    if (cy < GY1 || cy > GY2) continue;
+    const cx = px + (b.x - px) * s,
+      cz = pz + (b.z - pz) * s;
+    let nx = cx - gx,
+      nz = cz - GH;
+    const nl = HY(nx, nz) || 1;
+    nx /= nl;
+    nz /= nl;
+    const vn = b.vx * nx + b.vz * nz;
+    if (vn >= 0) continue;
+    b.vx -= (1 + E) * vn * nx;
+    b.vz -= (1 + E) * vn * nz;
+    b.x = gx + nx * (RRP + 0.005);
+    b.z = GH + nz * (RRP + 0.005);
+    b.y = cy;
+    onFrame(gx, -vn, 'Üst direk!');
+    return true;
   }
-  if(n.t.human&&!S.demo)toast(pen?'Yön + S ile vur':'S şut · D pas');
- }
- else if(n.type==='aut'){p=n.t.pl[0];p.x=ownGoalX(n.t)+n.t.dir*4;p.y=FH/2;p.ang=n.t.dir>0?0:PI}
- else{let bd=1e9;for(const q of n.t.pl){if(q.gk)continue;const d=HY(q.x-n.x,q.y-n.y);if(d<bd){bd=d;p=q}}
-  if(n.type==='tac'){p.x=n.x;p.y=n.y===0?-.55:FH+.55;p.ang=n.y===0?PI/2:-PI/2}
-  else{p.x=n.x===0?-.5:FW+.5;p.y=n.y===0?-.5:FH+.5;p.ang=Math.atan2(FH/2-p.y,(n.x===0?9:FW-9)-p.x)}}
- p.vx=p.vy=0;p.fx=Math.cos(p.ang);p.fy=Math.sin(p.ang);p.stun=p.slide=p.rec=p.dash=p.dive=0;
- setRestart(n.t,p,n.type)}
+  return false;
+}
+function onFrame(gx, imp, msg) {
+  const b = S.ball;
+  b.special = null;
+  b.spin *= 0.3;
+  b.gkTried = false;
+  SFX.play('post', CL(imp / 22, 0.2, 1), b.x);
+  S.net[gx ? 1 : 0] = Math.max(S.net[gx ? 1 : 0], CL(imp / 40, 0.1, 0.35));
+  if (imp > 7) {
+    shake(Math.min(6, imp / 4));
+    if (S.phase === 'live') {
+      toast(msg);
+      SFX.cheer(0.35);
+    }
+  }
+}
+/* file: içeride kalan top duvarlardan emilerek seker; dışarıdan gelen top yan/arka/üst fileden geçemez */
+function netPhys(px, py, pz) {
+  const b = S.ball;
+  for (const gx of [0, FW]) {
+    const s = gx ? 1 : -1,
+      x1 = gx + s * NET,
+      depth = (x) => (x - gx) * s,
+      roof = (x) => GH - GH * 0.2 * CL(depth(x) / NET, 0, 1);
+    const inBoxP = (x, y, z) => depth(x) > 0 && depth(x) < NET && y > GY1 && y < GY2 && z < roof(x);
+    if (b.inNet === gx) {
+      if (depth(b.x) <= 0) {
+        b.inNet = null;
+        continue;
+      }
+      let hit = 0;
+      const back = x1 - s * BR;
+      if (depth(b.x) > NET - BR) {
+        hit = Math.abs(b.vx);
+        b.x = back;
+        b.vx = -b.vx * 0.1;
+        b.vy *= 0.55;
+        b.vz *= 0.55;
+      }
+      if (b.y < GY1 + BR) {
+        hit = Math.max(hit, Math.abs(b.vy));
+        b.y = GY1 + BR;
+        b.vy = Math.abs(b.vy) * 0.12;
+        b.vx *= 0.7;
+      }
+      if (b.y > GY2 - BR) {
+        hit = Math.max(hit, Math.abs(b.vy));
+        b.y = GY2 - BR;
+        b.vy = -Math.abs(b.vy) * 0.12;
+        b.vx *= 0.7;
+      }
+      const rf = roof(b.x) - BR;
+      if (b.z > rf) {
+        hit = Math.max(hit, Math.abs(b.vz));
+        b.z = rf;
+        b.vz = -Math.abs(b.vz) * 0.12;
+      }
+      if (hit > 2) netHit(gx, hit);
+      continue;
+    }
+    if (!inBoxP(b.x, b.y, b.z) || inBoxP(px, py, pz)) continue;
+    if (depth(px) <= 0 && py > GY1 && py < GY2 && pz < GH) {
+      if (S.phase !== 'live') b.inNet = gx;
+      continue;
+    }
+    // dışarıdan çarptı: hangi yüzden girdiyse o yönde geri it
+    let hit = 0;
+    if (depth(px) >= NET) {
+      hit = Math.abs(b.vx);
+      b.vx = -b.vx * 0.15;
+    } else if (py <= GY1 || py >= GY2) {
+      hit = Math.abs(b.vy);
+      b.vy = -b.vy * 0.15;
+      b.vx *= 0.6;
+    } else {
+      hit = Math.abs(b.vz);
+      b.vz = Math.abs(b.vz) * 0.2;
+      b.vx *= 0.6;
+      b.vy *= 0.6;
+    }
+    b.x = px;
+    b.y = py;
+    b.z = pz;
+    if (hit > 1.5) netHit(gx, hit * 0.7);
+  }
+}
+function netHit(gx, imp) {
+  const b = S.ball,
+    i = gx ? 1 : 0;
+  S.net[i] = Math.max(S.net[i], CL(imp / 16, 0.2, 1));
+  if ((b.nT || 0) < S.time) {
+    SFX.play('net', CL(imp / 20, 0.15, 1), b.x);
+    b.nT = S.time + 0.18;
+  }
+}
+function trailPush() {
+  const b = S.ball,
+    sp = HY(b.vx, b.vy);
+  if (b.special || sp > 15) {
+    b.trail.push({ x: b.x, y: b.y, z: b.z });
+    if (b.trail.length > 16) b.trail.shift();
+  } else if (b.trail.length) b.trail.shift();
+}
 
-function setRestart(t,p,type){const b=S.ball;S.phase='restart';S.rest={t,p,type,time:0};b.owner=p;b.last=p;b.ast=null;p.hold=p.pch=p.charge=0;S.possT=t;if(t.human&&!S.demo)S.ctrl=p;
- if(!S.ctrl&&!S.demo)S.ctrl=S.T[0].pl[4]}
+function lines(px, py, pz) {
+  const b = S.ball;
+  for (const gx of [0, FW]) {
+    const crossed = gx === 0 ? px >= 0 && b.x < 0 : px <= FW && b.x > FW;
+    if (!crossed) continue;
+    const f = (gx - px) / (b.x - px || 1e-6),
+      yl = py + (b.y - py) * f,
+      zl = pz + (b.z - pz) * f;
+    if (yl > GY1 && yl < GY2 && zl < GH) {
+      b.inNet = gx;
+      goalScored(S.T.find((t) => oppGoalX(t) === gx));
+      return;
+    }
+    if (b.shotBy && Math.abs(yl - FH / 2) < GW / 2 + 2.5 && zl < GH + 1.6) SFX.cheer(0.3);
+    outOfPlay('goal', gx);
+    return;
+  }
+  if (b.y < 0 || b.y > FH) outOfPlay('side');
+}
 
-function kickoff(kt){S.frames=[];const b=S.ball;Object.assign(b,{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,owner:null,special:null,path:null,intended:null,passTeam:null,shotBy:null,spin:0,ast:null,inNet:null});b.trail.length=0;
- for(const t of S.T)for(const p of t.pl){const f=p.f;let a=Math.min(f.a,.42),bb=f.b;if(t===kt&&f.r==='MO'){a=.46;bb=.4}
-  const w=toW(t,a,bb);p.x=w[0];p.y=w[1];p.vx=p.vy=p.dvx=p.dvy=0;p.ang=t.dir>0?0:PI;p.fx=t.dir;p.fy=0;p.stun=p.slide=p.rec=p.dash=p.dive=p.charge=0;p.ghosts.length=0;p.cutUntil=p.pch=0;if(S.phase==="half")p.stam=Math.min(100,p.stam+35)}
- const tk=kt.pl[6];tk.x=FW/2-kt.dir*.7;tk.y=FH/2;
- S.goalBy=null;setRestart(kt,tk,'kickoff');
- if(!S.demo&&!kt.human)S.ctrl=S.T[0].pl[6]}
+function outOfPlay(kind, gx) {
+  const b = S.ball,
+    last = b.last || { t: S.T[0] };
+  S.phase = 'dead';
+  S.deadT = 1.1;
+  SFX.play('whistle');
+  b.special = null;
+  b.intended = null;
+  b.passTeam = null;
+  if (kind === 'side') {
+    const t = other(last.t);
+    S.next = { type: 'tac', t, x: CL(b.x, 1, FW - 1), y: b.y < 0 ? 0 : FH };
+    toast('Taç');
+  } else {
+    const def = S.T.find((t) => ownGoalX(t) === gx);
+    if (last.t === def) {
+      S.next = { type: 'korner', t: other(def), x: gx, y: b.y < FH / 2 ? 0 : FH };
+      toast('Korner');
+    } else {
+      S.next = { type: 'aut', t: def };
+      toast('Kale vuruşu');
+    }
+  }
+}
 
-function goalScored(st){const b=S.ball,last=b.last;st.score++;saveGoal(st,last);S.phase='goal';S.stT=3.6;b.owner=null;
- if(b.shotBy===st)st.st.isa++;b.shotBy=null;
- S.goalBy=last&&last.t===st?last:null;S.kickT=other(st);
- if(S.goalBy){S.goalBy.ms.g++;if(b.ast&&b.ast!==S.goalBy&&b.ast.t===st)b.ast.ms.a++}
- const own=last&&last.t!==st;
- banner('GOL!',st.kit.c1==='#f2f2f2'?'#ffffff':st.kit.c1,own?'Kendi kalesine':(last?last.name+' attı':''));
- slow(.3,1.1);shake(14);SFX.play('goal');confetti(oppGoalX(st)-st.dir*3,FH/2);b.special=null}
+function applyRestart(n) {
+  const b = S.ball;
+  Object.assign(b, {
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    z: 0,
+    special: null,
+    path: null,
+    spin: 0,
+    intended: null,
+    passTeam: null,
+    shotBy: null,
+    inNet: null,
+  });
+  b.trail.length = 0;
+  let p;
+  if (n.type === 'penalty' || n.type === 'free') {
+    const pen = n.type === 'penalty',
+      gx = oppGoalX(n.t);
+    p = n.t.pl[6];
+    p.x = pen ? gx - n.t.dir * 10 : CL(n.x, 1, FW - 1);
+    p.y = pen ? FH / 2 : CL(n.y, 1, FH - 1);
+    p.ang = Math.atan2(FH / 2 - p.y, gx - p.x);
+    p.pch = p.charge = 0;
+    b.ast = null;
+    if (pen) {
+      for (const t of S.T)
+        for (const q of t.pl) {
+          if (q === p || q.gk) continue;
+          q.x = gx - n.t.dir * (18 + t.id * 2);
+          q.y = FH / 2 + (q.i - 3.5) * 4;
+        }
+      const keeper = other(n.t).pl[0];
+      keeper.x = gx - n.t.dir * 0.5;
+      keeper.y = FH / 2;
+      keeper.dive = keeper.rec = keeper.stun = 0;
+    }
+    if (n.t.human && !S.demo) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
+  } else if (n.type === 'aut') {
+    p = n.t.pl[0];
+    p.x = ownGoalX(n.t) + n.t.dir * 4;
+    p.y = FH / 2;
+    p.ang = n.t.dir > 0 ? 0 : PI;
+  } else {
+    let bd = 1e9;
+    for (const q of n.t.pl) {
+      if (q.gk) continue;
+      const d = HY(q.x - n.x, q.y - n.y);
+      if (d < bd) {
+        bd = d;
+        p = q;
+      }
+    }
+    if (n.type === 'tac') {
+      p.x = n.x;
+      p.y = n.y === 0 ? -0.55 : FH + 0.55;
+      p.ang = n.y === 0 ? PI / 2 : -PI / 2;
+    } else {
+      p.x = n.x === 0 ? -0.5 : FW + 0.5;
+      p.y = n.y === 0 ? -0.5 : FH + 0.5;
+      p.ang = Math.atan2(FH / 2 - p.y, (n.x === 0 ? 9 : FW - 9) - p.x);
+    }
+  }
+  p.vx = p.vy = 0;
+  p.fx = Math.cos(p.ang);
+  p.fy = Math.sin(p.ang);
+  p.stun = p.slide = p.rec = p.dash = p.dive = 0;
+  setRestart(n.t, p, n.type);
+}
+
+function setRestart(t, p, type) {
+  const b = S.ball;
+  S.phase = 'restart';
+  S.rest = { t, p, type, time: 0 };
+  b.owner = p;
+  b.last = p;
+  b.ast = null;
+  p.hold = p.pch = p.charge = 0;
+  S.possT = t;
+  if (t.human && !S.demo) S.ctrl = p;
+  if (!S.ctrl && !S.demo) S.ctrl = S.T[0].pl[4];
+}
+
+function kickoff(kt) {
+  S.frames = [];
+  const b = S.ball;
+  Object.assign(b, {
+    x: FW / 2,
+    y: FH / 2,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    owner: null,
+    special: null,
+    path: null,
+    intended: null,
+    passTeam: null,
+    shotBy: null,
+    spin: 0,
+    ast: null,
+    inNet: null,
+  });
+  b.trail.length = 0;
+  for (const t of S.T)
+    for (const p of t.pl) {
+      const f = p.f;
+      let a = Math.min(f.a, 0.42),
+        bb = f.b;
+      if (t === kt && f.r === 'MO') {
+        a = 0.46;
+        bb = 0.4;
+      }
+      const w = toW(t, a, bb);
+      p.x = w[0];
+      p.y = w[1];
+      p.vx = p.vy = p.dvx = p.dvy = 0;
+      p.ang = t.dir > 0 ? 0 : PI;
+      p.fx = t.dir;
+      p.fy = 0;
+      p.stun = p.slide = p.rec = p.dash = p.dive = p.charge = 0;
+      p.ghosts.length = 0;
+      p.cutUntil = p.pch = 0;
+      if (S.phase === 'half') p.stam = Math.min(100, p.stam + 35);
+    }
+  const tk = kt.pl[6];
+  tk.x = FW / 2 - kt.dir * 0.7;
+  tk.y = FH / 2;
+  S.goalBy = null;
+  setRestart(kt, tk, 'kickoff');
+  if (!S.demo && !kt.human) S.ctrl = S.T[0].pl[6];
+}
+
+function goalScored(st) {
+  const b = S.ball,
+    last = b.last;
+  st.score++;
+  saveGoal(st, last);
+  S.phase = 'goal';
+  S.stT = 3.6;
+  b.owner = null;
+  if (b.shotBy === st) st.st.isa++;
+  b.shotBy = null;
+  S.goalBy = last && last.t === st ? last : null;
+  S.kickT = other(st);
+  if (S.goalBy) {
+    S.goalBy.ms.g++;
+    if (b.ast && b.ast !== S.goalBy && b.ast.t === st) b.ast.ms.a++;
+  }
+  const own = last && last.t !== st;
+  banner(
+    'GOL!',
+    st.kit.c1 === '#f2f2f2' ? '#ffffff' : st.kit.c1,
+    own ? 'Kendi kalesine' : last ? last.name + ' attı' : '',
+  );
+  slow(0.3, 1.1);
+  shake(14);
+  SFX.play('goal');
+  confetti(oppGoalX(st) - st.dir * 3, FH / 2);
+  b.special = null;
+}
 
 /* ---------- top sahipliği ---------- */
-function release(p){const b=S.ball;b.owner=null;b.relT=0;b.last=p;p.noPick=.3;
- // vuruş animasyonu için: ne kadar geri çekildi (kw), güç (kp), şut mu (kt)
- p.kw=Math.max(.5,p.pch>0?CL(p.pch/.78,0,1):p.charge>0?CL(p.charge/1.15,0,1):.6);p.kt=0;p.kp=.45;
- p.charge=0;p.pch=0;p.kick=.34;b.special=null;b.path=null;b.gkTried=false;b.spin=0;b.shotBy=null;b.intended=null;b.passTeam=null;if(S.phase==='restart')S.phase='live'}
-function take(p){const b=S.ball;
- if(b.passTeam){if(b.passTeam===p.t&&b.passer!==p){p.t.st.pasOk++;p.t.energy=Math.min(100,p.t.energy+4);b.passer.ms.pc++;b.ast=b.passer}b.passTeam=null}
- else if(b.ast&&b.ast.t!==p.t)b.ast=null;
- b.owner=p;b.last=p;b.special=null;b.path=null;b.intended=null;b.spin=0;b.gkTried=false;b.shotBy=null;b.vz=0;p.hold=0;p.charge=0;p.pch=0;p.think=R(.45,.9);if(p.ign)p.ignT=Math.min(p.ignT,.4);
- const changed=S.possT!==p.t;S.possT=p.t;
- if(S.demo)return;
- if(p.t.human){S.ctrl=p}
- else if(changed&&S.ctrl&&HY(S.ctrl.x-b.x,S.ctrl.y-b.y)>6)switchCtrl()}
-function steal(q,p){const b=S.ball;p.noPick=.55;q.ms.tk++;p.charge=0;q.t.energy=Math.min(100,q.t.energy+6);SFX.play('tackle');dust(b.x,b.y,6);
- if(Math.random()<.55)take(q);else{b.owner=null;b.last=q;const a=q.ang+R(-.6,.6),s=R(4,7);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s;b.vz=0;b.intended=null;q.noPick=.15;S.possT=q.t;if(!S.demo&&q.t.human)S.ctrl=q}}
-function gkSave(p,sp){const b=S.ball,cpu=cpuT(p.t);let ps=.93-Math.max(0,sp-12)*.03+(cpu?S.D.gk:0)+(p.ref-.6)*.6;
- ps-=HY(p.x-b.x,p.y-b.y)*.1;if(b.special==='roket')ps=b.rgk+(p.ref-.6)*.25+(cpu?S.D.gk*.5:0);ps=CL(ps,.04,.95);b.gkTried=true;
- if(Math.random()<ps){if(b.shotBy){b.shotBy.st.isa++;b.shotBy=null}p.ms.sv++;
-  if(sp<22&&b.special!=='roket'&&Math.random()<.6){take(p);p.hold=0;toast('Kurtarış!')}
-  else{const d=p.t.dir;p.parT=.4;b.vx=d*R(4,9);b.vy=(b.y<FH/2?-1:1)*R(3,9);b.vz=R(2.5,5.5);b.special=null;b.last=p;b.intended=null;p.noPick=.6;toast('Çeldi!')}
-  SFX.play(b.owner===p?'catch':'save',1,b.x);SFX.cheer(.45);shake(4)}
- else p.noPick=.5}
-function header(p){const b=S.ball,t=p.t;p.head=.35;p.noPick=.35;b.last=p;b.intended=null;b.passTeam=null;b.special=null;
- const gx=oppGoalX(t);
- if(Math.abs(p.x-gx)<BOXD+2&&Math.abs(p.y-FH/2)<BOXW/2){const ty=FH/2+R(-GW/2+.5,GW/2-.5),d=HY(gx-b.x,ty-b.y),s=11.5+p.sht*3+(p.tall-1)*6+(p.ai.hdr?1.5:0),T=flightT(d,s),h=R(.2,1.9);
-  b.vx=(gx-b.x)/d*s;b.vy=(ty-b.y)/d*s;b.vz=(h-b.z+GRAV*T*T/2)/T;b.shotBy=t;t.st.sut++;p.ms.sh++;toast('Kafa vuruşu!')}
- else if(Math.abs(p.x-ownGoalX(t))<BOXD+5){b.vx=t.dir*R(9,14);b.vy=(p.y<FH/2?-1:1)*R(2,6);b.vz=R(5,8)}
- else{const e=evalPass(p);if(e){const dx=e.q.x-b.x,dy=e.q.y-b.y,d=HY(dx,dy)||1;b.vx=dx/d*Math.min(12,d*.9);b.vy=dy/d*Math.min(12,d*.9);b.vz=4}else{b.vx=t.dir*8;b.vy=0;b.vz=3}}
- SFX.play('head',.8,b.x)}
-function loose(vx,vy,vz){const b=S.ball;b.owner=null;b.vx=vx;b.vy=vy;b.vz=vz||0;b.special=null;b.intended=null;b.gkTried=false}
+function release(p) {
+  const b = S.ball;
+  b.owner = null;
+  b.relT = 0;
+  b.last = p;
+  p.noPick = 0.3;
+  // vuruş animasyonu için: ne kadar geri çekildi (kw), güç (kp), şut mu (kt)
+  p.kw = Math.max(
+    0.5,
+    p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : p.charge > 0 ? CL(p.charge / 1.15, 0, 1) : 0.6,
+  );
+  p.kt = 0;
+  p.kp = 0.45;
+  p.charge = 0;
+  p.pch = 0;
+  p.kick = 0.34;
+  b.special = null;
+  b.path = null;
+  b.gkTried = false;
+  b.spin = 0;
+  b.shotBy = null;
+  b.intended = null;
+  b.passTeam = null;
+  if (S.phase === 'restart') S.phase = 'live';
+}
+function take(p) {
+  const b = S.ball;
+  if (b.passTeam) {
+    if (b.passTeam === p.t && b.passer !== p) {
+      p.t.st.pasOk++;
+      p.t.energy = Math.min(100, p.t.energy + 4);
+      b.passer.ms.pc++;
+      b.ast = b.passer;
+    }
+    b.passTeam = null;
+  } else if (b.ast && b.ast.t !== p.t) b.ast = null;
+  b.owner = p;
+  b.last = p;
+  b.special = null;
+  b.path = null;
+  b.intended = null;
+  b.spin = 0;
+  b.gkTried = false;
+  b.shotBy = null;
+  b.vz = 0;
+  p.hold = 0;
+  p.charge = 0;
+  p.pch = 0;
+  p.think = R(0.45, 0.9);
+  if (p.ign) p.ignT = Math.min(p.ignT, 0.4);
+  const changed = S.possT !== p.t;
+  S.possT = p.t;
+  if (S.demo) return;
+  if (p.t.human) {
+    S.ctrl = p;
+  } else if (changed && S.ctrl && HY(S.ctrl.x - b.x, S.ctrl.y - b.y) > 6) switchCtrl();
+}
+function steal(q, p) {
+  const b = S.ball;
+  p.noPick = 0.55;
+  q.ms.tk++;
+  p.charge = 0;
+  q.t.energy = Math.min(100, q.t.energy + 6);
+  SFX.play('tackle');
+  dust(b.x, b.y, 6);
+  if (Math.random() < 0.55) take(q);
+  else {
+    b.owner = null;
+    b.last = q;
+    const a = q.ang + R(-0.6, 0.6),
+      s = R(4, 7);
+    b.vx = Math.cos(a) * s;
+    b.vy = Math.sin(a) * s;
+    b.vz = 0;
+    b.intended = null;
+    q.noPick = 0.15;
+    S.possT = q.t;
+    if (!S.demo && q.t.human) S.ctrl = q;
+  }
+}
+function gkSave(p, sp) {
+  const b = S.ball,
+    cpu = cpuT(p.t);
+  let ps = 0.93 - Math.max(0, sp - 12) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
+  ps -= HY(p.x - b.x, p.y - b.y) * 0.1;
+  if (b.special === 'roket') ps = b.rgk + (p.ref - 0.6) * 0.25 + (cpu ? S.D.gk * 0.5 : 0);
+  ps = CL(ps, 0.04, 0.95);
+  b.gkTried = true;
+  if (Math.random() < ps) {
+    if (b.shotBy) {
+      b.shotBy.st.isa++;
+      b.shotBy = null;
+    }
+    p.ms.sv++;
+    if (sp < 22 && b.special !== 'roket' && Math.random() < 0.6) {
+      take(p);
+      p.hold = 0;
+      toast('Kurtarış!');
+    } else {
+      const d = p.t.dir;
+      p.parT = 0.4;
+      b.vx = d * R(4, 9);
+      b.vy = (b.y < FH / 2 ? -1 : 1) * R(3, 9);
+      b.vz = R(2.5, 5.5);
+      b.special = null;
+      b.last = p;
+      b.intended = null;
+      p.noPick = 0.6;
+      toast('Çeldi!');
+    }
+    SFX.play(b.owner === p ? 'catch' : 'save', 1, b.x);
+    SFX.cheer(0.45);
+    shake(4);
+  } else p.noPick = 0.5;
+}
+function header(p) {
+  const b = S.ball,
+    t = p.t;
+  p.head = 0.35;
+  p.noPick = 0.35;
+  b.last = p;
+  b.intended = null;
+  b.passTeam = null;
+  b.special = null;
+  const gx = oppGoalX(t);
+  if (Math.abs(p.x - gx) < BOXD + 2 && Math.abs(p.y - FH / 2) < BOXW / 2) {
+    const ty = FH / 2 + R(-GW / 2 + 0.5, GW / 2 - 0.5),
+      d = HY(gx - b.x, ty - b.y),
+      s = 11.5 + p.sht * 3 + (p.tall - 1) * 6 + (p.ai.hdr ? 1.5 : 0),
+      T = flightT(d, s),
+      h = R(0.2, 1.9);
+    b.vx = ((gx - b.x) / d) * s;
+    b.vy = ((ty - b.y) / d) * s;
+    b.vz = (h - b.z + (GRAV * T * T) / 2) / T;
+    b.shotBy = t;
+    t.st.sut++;
+    p.ms.sh++;
+    toast('Kafa vuruşu!');
+  } else if (Math.abs(p.x - ownGoalX(t)) < BOXD + 5) {
+    b.vx = t.dir * R(9, 14);
+    b.vy = (p.y < FH / 2 ? -1 : 1) * R(2, 6);
+    b.vz = R(5, 8);
+  } else {
+    const e = evalPass(p);
+    if (e) {
+      const dx = e.q.x - b.x,
+        dy = e.q.y - b.y,
+        d = HY(dx, dy) || 1;
+      b.vx = (dx / d) * Math.min(12, d * 0.9);
+      b.vy = (dy / d) * Math.min(12, d * 0.9);
+      b.vz = 4;
+    } else {
+      b.vx = t.dir * 8;
+      b.vy = 0;
+      b.vz = 3;
+    }
+  }
+  SFX.play('head', 0.8, b.x);
+}
+function loose(vx, vy, vz) {
+  const b = S.ball;
+  b.owner = null;
+  b.vx = vx;
+  b.vy = vy;
+  b.vz = vz || 0;
+  b.special = null;
+  b.intended = null;
+  b.gkTried = false;
+}
 
-function possess(dt){const b=S.ball;
- if(b.owner){const p=b.owner,sp=HY(p.vx,p.vy),hands=p.gk&&inBox(p.t,p.x,p.y);
-  let off=.38;if(!hands){const k=Math.min(1,sp/6.5);p.dT=(p.dT||0)+dt*(1.3+sp*.22);if(p.dT>=1){p.dT-=1;if(p===S.ctrl&&sp>2.5&&S.phase==='live')SFX.play('touch',.12+sp*.015,b.x)}
-   const c=p.dT<.22?eOut(p.dT/.22):1-(p.dT-.22)/.78;off=.55+k*.85*c}
-  b.x=p.x+p.fx*off;b.y=p.y+p.fy*off;b.z=hands?.95:0;b.vx=p.vx;b.vy=p.vy;b.vz=0;b.rot+=sp*dt*2.5;
-  // topla birlikte çizgiyi geçti: top tamamen dışarıdaysa oyun durur (kaleye sürülürse gol)
-  if(S.phase==='live'&&!hands&&(b.x<-BR||b.x>FW+BR||b.y<-BR||b.y>FH+BR)){ballOutOwned(p);return}
-  if(S.phase!=='live'||p.dash>0||hands)return;
-  for(const q of other(p.t).pl){if(q.stun>0||q.slide>0||q.rec>0||q.dash>0||q.tcd>0||q.gk)continue;
-   if(HY(q.x-b.x,q.y-b.y)<1.05||HY(q.x-p.x,q.y-p.y)<.95){const cpu=!q.t.human||S.demo;q.tcd=cpu?(S.demo?.9:S.D.cd):.55;
-    let ch=.28+(q.def-p.drb)*.45+((q.str||1)-(p.str||1))*.3+(cpuT(q.t)?S.D.tack:0);if(q.t.human&&!S.demo&&q!==S.ctrl)ch-=.08;ch=CL(ch,.06,.7);
-    if(Math.random()<ch){steal(q,p);return}}}
-  return}
- if(S.phase!=='live')return;
- const sp=HY(b.vx,b.vy);
- if(b.path){const q=b.intended;if(q&&b.path.u>.7&&HY(q.x-b.x,q.y-b.y)<1.4&&b.z<2.4){take(q);for(let i=0;i<14;i++)spark(q.x,q.y,1,'#3fe0ff')}return}
- let cand=null,cd=1e9,hd=null,bumped=false;const bx0=b.px!=null?b.px:b.x,by0=b.py!=null?b.py:b.y;
- for(const t of S.T)for(const p of t.pl){if(p.noPick>0||p.stun>0||p.slide>0||p.rec>0){if(!bumped)bumped=bodyHit(p,bx0,by0);continue}
-  const gkb=p.gk&&inBox(t,p.x,p.y);if(b.special==='roket'&&!gkb)continue;
-  if(b.relT<.2&&b.last&&b.last.t!==t)continue;
-  const d=segD(p.x,p.y,bx0,by0,b.x,b.y),tl=p.tall||1,reach=gkb?(p.dive>0?2.1:1.55)*(.55+.45*tl):p===b.intended?1.2:.95,zmax=gkb?2.75*(.7+.3*tl):(p===b.intended?2:.95)*(.8+.2*tl);
-  if(d<reach&&b.z<zmax&&d<cd){cand=p;cd=d}
-  if(!gkb&&!b.special&&b.z>.95*(.8+.2*tl)&&b.z<2.7*tl+(p.ai.hdr?.25:0)&&d<1&&!hd)hd=p}
- if(cand){const p=cand,gkb=p.gk&&inBox(p.t,p.x,p.y);
-  if(gkb&&sp>9&&b.last&&b.last.t!==p.t&&!b.gkTried){gkSave(p,sp);return}
-  if(!gkb&&p!==b.intended&&sp>10&&b.last&&b.last.t!==p.t){const r=Math.random();
-   if(r>.4){p.noPick=.3;if(r<.7){const a=Math.atan2(b.vy,b.vx)+R(-.9,.9),s=sp*.45;b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s;b.vz=R(.5,3);b.last=p;b.special=null;b.shotBy=null;b.intended=null;b.passTeam=null;SFX.play('touch',.55,b.x)}return}}
-  const gkc=gkb&&b.z>.4;take(p);SFX.play(gkc?'catch':'trap',CL(sp/18,.25,.9),b.x);return}
- if(hd)header(hd)}
-function ballOutOwned(p){const b=S.ball;b.owner=null;b.last=p;b.relT=1;b.vx=p.vx*.4;b.vy=p.vy*.4;p.noPick=.6;p.charge=0;p.pch=0;
- const gx=b.x<-BR?0:b.x>FW+BR?FW:null;
- if(gx!==null&&b.y>GY1&&b.y<GY2){b.inNet=gx;goalScored(S.T.find(t=>oppGoalX(t)===gx));return}
- if(gx!==null)outOfPlay('goal',gx);else outOfPlay('side')}
-function segD(x,y,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy;const u=L>1e-9?CL(((x-x0)*dx+(y-y0)*dy)/L,0,1):1;return HY(x0+dx*u-x,y0+dy*u-y)}
+function possess(dt) {
+  const b = S.ball;
+  if (b.owner) {
+    const p = b.owner,
+      sp = HY(p.vx, p.vy),
+      hands = p.gk && inBox(p.t, p.x, p.y);
+    let off = 0.38;
+    if (!hands) {
+      const k = Math.min(1, sp / 6.5);
+      p.dT = (p.dT || 0) + dt * (1.3 + sp * 0.22);
+      if (p.dT >= 1) {
+        p.dT -= 1;
+        if (p === S.ctrl && sp > 2.5 && S.phase === 'live') SFX.play('touch', 0.12 + sp * 0.015, b.x);
+      }
+      const c = p.dT < 0.22 ? eOut(p.dT / 0.22) : 1 - (p.dT - 0.22) / 0.78;
+      off = 0.55 + k * 0.85 * c;
+    }
+    b.x = p.x + p.fx * off;
+    b.y = p.y + p.fy * off;
+    b.z = hands ? 0.95 : 0;
+    b.vx = p.vx;
+    b.vy = p.vy;
+    b.vz = 0;
+    b.rot += sp * dt * 2.5;
+    // topla birlikte çizgiyi geçti: top tamamen dışarıdaysa oyun durur (kaleye sürülürse gol)
+    if (S.phase === 'live' && !hands && (b.x < -BR || b.x > FW + BR || b.y < -BR || b.y > FH + BR)) {
+      ballOutOwned(p);
+      return;
+    }
+    if (S.phase !== 'live' || p.dash > 0 || hands) return;
+    for (const q of other(p.t).pl) {
+      if (q.stun > 0 || q.slide > 0 || q.rec > 0 || q.dash > 0 || q.tcd > 0 || q.gk) continue;
+      if (HY(q.x - b.x, q.y - b.y) < 1.05 || HY(q.x - p.x, q.y - p.y) < 0.95) {
+        const cpu = !q.t.human || S.demo;
+        q.tcd = cpu ? (S.demo ? 0.9 : S.D.cd) : 0.55;
+        let ch =
+          0.28 +
+          (q.def - p.drb) * 0.45 +
+          ((q.str || 1) - (p.str || 1)) * 0.3 +
+          (cpuT(q.t) ? S.D.tack : 0);
+        if (q.t.human && !S.demo && q !== S.ctrl) ch -= 0.08;
+        ch = CL(ch, 0.06, 0.7);
+        if (Math.random() < ch) {
+          steal(q, p);
+          return;
+        }
+      }
+    }
+    return;
+  }
+  if (S.phase !== 'live') return;
+  const sp = HY(b.vx, b.vy);
+  if (b.path) {
+    const q = b.intended;
+    if (q && b.path.u > 0.7 && HY(q.x - b.x, q.y - b.y) < 1.4 && b.z < 2.4) {
+      take(q);
+      for (let i = 0; i < 14; i++) spark(q.x, q.y, 1, '#3fe0ff');
+    }
+    return;
+  }
+  let cand = null,
+    cd = 1e9,
+    hd = null,
+    bumped = false;
+  const bx0 = b.px != null ? b.px : b.x,
+    by0 = b.py != null ? b.py : b.y;
+  for (const t of S.T)
+    for (const p of t.pl) {
+      if (p.noPick > 0 || p.stun > 0 || p.slide > 0 || p.rec > 0) {
+        if (!bumped) bumped = bodyHit(p, bx0, by0);
+        continue;
+      }
+      const gkb = p.gk && inBox(t, p.x, p.y);
+      if (b.special === 'roket' && !gkb) continue;
+      if (b.relT < 0.2 && b.last && b.last.t !== t) continue;
+      const d = segD(p.x, p.y, bx0, by0, b.x, b.y),
+        tl = p.tall || 1,
+        reach = gkb ? (p.dive > 0 ? 2.1 : 1.55) * (0.55 + 0.45 * tl) : p === b.intended ? 1.2 : 0.95,
+        zmax = gkb ? 2.75 * (0.7 + 0.3 * tl) : (p === b.intended ? 2 : 0.95) * (0.8 + 0.2 * tl);
+      if (d < reach && b.z < zmax && d < cd) {
+        cand = p;
+        cd = d;
+      }
+      if (
+        !gkb &&
+        !b.special &&
+        b.z > 0.95 * (0.8 + 0.2 * tl) &&
+        b.z < 2.7 * tl + (p.ai.hdr ? 0.25 : 0) &&
+        d < 1 &&
+        !hd
+      )
+        hd = p;
+    }
+  if (cand) {
+    const p = cand,
+      gkb = p.gk && inBox(p.t, p.x, p.y);
+    if (gkb && sp > 9 && b.last && b.last.t !== p.t && !b.gkTried) {
+      gkSave(p, sp);
+      return;
+    }
+    if (!gkb && p !== b.intended && sp > 10 && b.last && b.last.t !== p.t) {
+      const r = Math.random();
+      if (r > 0.4) {
+        p.noPick = 0.3;
+        if (r < 0.7) {
+          const a = Math.atan2(b.vy, b.vx) + R(-0.9, 0.9),
+            s = sp * 0.45;
+          b.vx = Math.cos(a) * s;
+          b.vy = Math.sin(a) * s;
+          b.vz = R(0.5, 3);
+          b.last = p;
+          b.special = null;
+          b.shotBy = null;
+          b.intended = null;
+          b.passTeam = null;
+          SFX.play('touch', 0.55, b.x);
+        }
+        return;
+      }
+    }
+    const gkc = gkb && b.z > 0.4;
+    take(p);
+    SFX.play(gkc ? 'catch' : 'trap', CL(sp / 18, 0.25, 0.9), b.x);
+    return;
+  }
+  if (hd) header(hd);
+}
+function ballOutOwned(p) {
+  const b = S.ball;
+  b.owner = null;
+  b.last = p;
+  b.relT = 1;
+  b.vx = p.vx * 0.4;
+  b.vy = p.vy * 0.4;
+  p.noPick = 0.6;
+  p.charge = 0;
+  p.pch = 0;
+  const gx = b.x < -BR ? 0 : b.x > FW + BR ? FW : null;
+  if (gx !== null && b.y > GY1 && b.y < GY2) {
+    b.inNet = gx;
+    goalScored(S.T.find((t) => oppGoalX(t) === gx));
+    return;
+  }
+  if (gx !== null) outOfPlay('goal', gx);
+  else outOfPlay('side');
+}
+function segD(x, y, x0, y0, x1, y1) {
+  const dx = x1 - x0,
+    dy = y1 - y0,
+    L = dx * dx + dy * dy;
+  const u = L > 1e-9 ? CL(((x - x0) * dx + (y - y0) * dy) / L, 0, 1) : 1;
+  return HY(x0 + dx * u - x, y0 + dy * u - y);
+}
 /* topu alamayan (sersemlemiş, yeni topu kaçırmış) oyuncunun gövdesine çarpan top seker */
-function bodyHit(p,x0,y0){const b=S.ball;if(b.special||b.path||b.z>1.4||p.gk||p.slide>0||(b.last===p&&b.relT<.3))return false;
- if(segD(p.x,p.y,x0,y0,b.x,b.y)>.42*Math.sqrt(p.str||1))return false;let nx=b.x-p.x,ny=b.y-p.y;const nl=HY(nx,ny)||1;nx/=nl;ny/=nl;
- const vn=b.vx*nx+b.vy*ny;if(vn>=-1)return false;b.vx-=1.35*vn*nx;b.vy-=1.35*vn*ny;b.x=p.x+nx*.44;b.y=p.y+ny*.44;
- b.last=p;b.intended=null;b.passTeam=null;SFX.play('touch',CL(-vn/16,.15,.7),b.x);return true}
+function bodyHit(p, x0, y0) {
+  const b = S.ball;
+  if (b.special || b.path || b.z > 1.4 || p.gk || p.slide > 0 || (b.last === p && b.relT < 0.3))
+    return false;
+  if (segD(p.x, p.y, x0, y0, b.x, b.y) > 0.42 * Math.sqrt(p.str || 1)) return false;
+  let nx = b.x - p.x,
+    ny = b.y - p.y;
+  const nl = HY(nx, ny) || 1;
+  nx /= nl;
+  ny /= nl;
+  const vn = b.vx * nx + b.vy * ny;
+  if (vn >= -1) return false;
+  b.vx -= 1.35 * vn * nx;
+  b.vy -= 1.35 * vn * ny;
+  b.x = p.x + nx * 0.44;
+  b.y = p.y + ny * 0.44;
+  b.last = p;
+  b.intended = null;
+  b.passTeam = null;
+  SFX.play('touch', CL(-vn / 16, 0.15, 0.7), b.x);
+  return true;
+}

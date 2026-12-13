@@ -1,54 +1,87 @@
 'use strict';
-const plans=['Savunma','Dengeli','Hücum'];
-function mentality(t){
- if(t.human&&!S.demo)return S.plan;
- const gap=t.score-other(t).score;
- if(S.clock>S.dur*.72 && gap)return -Math.sign(gap);
- return 0;
+const plans = ['Savunma', 'Dengeli', 'Hücum'];
+function mentality(t) {
+  if (t.human && !S.demo) return S.plan;
+  const gap = t.score - other(t).score;
+  if (S.clock > S.dur * 0.72 && gap) return -Math.sign(gap);
+  return 0;
 }
-function pausePanel(){
- const [a,b]=S.T,half=S.phase==='half';
- $('#pause h2').textContent=(half?'Devre arası':'Mola')+' · '+a.score+' – '+b.score;
- $('#resume').textContent=half?'İkinci yarı':'Devam et';
- const tactics=plans.map((name,i)=>`<button class="chip ${S.plan===i-1?'sel':''}" data-plan="${i-1}">${name}</button>`).join('');
- const list=a.pl.map(p=>{
-  const options=half&&S.mode==='career'&&S.off.length<3&&!p.sub
-   ? PRO.squad.map((sp,j)=>sp.pos===p.src.pos&&!PRO.xi.includes(j)&&!a.pl.some(q=>q.src===sp)
-    ? `<option value="${j}">${esc(sp.name)} · ${ovr(sp)}</option>`:'').join(''):'';
-  return `<div class="lineup"><span>${esc(p.name)} · ${p.ovr}<small>${ROLE[p.f.r]} · Kondisyon %${Math.round(p.stam)}</small></span>
-   ${options?`<select class="mini" aria-label="${esc(p.name)} yerine" data-sub="${p.i}"><option value="">Yedek seç</option>${options}</select>`:p.sub?'Girdi':''}</div>`;
- }).join('');
- $('#management').innerHTML=`<div class="desc">Şut ${a.st.sut} – ${b.st.sut} · Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
+function pausePanel() {
+  const [a, b] = S.T,
+    half = S.phase === 'half';
+  $('#pause h2').textContent = (half ? 'Devre arası' : 'Mola') + ' · ' + a.score + ' – ' + b.score;
+  $('#resume').textContent = half ? 'İkinci yarı' : 'Devam et';
+  const tactics = plans
+    .map(
+      (name, i) =>
+        `<button class="chip ${S.plan === i - 1 ? 'sel' : ''}" data-plan="${i - 1}">${name}</button>`,
+    )
+    .join('');
+  const list = a.pl
+    .map((p) => {
+      const options =
+        half && S.mode === 'career' && S.off.length < 3 && !p.sub
+          ? PRO.squad
+              .map((sp, j) =>
+                sp.pos === p.src.pos && !PRO.xi.includes(j) && !a.pl.some((q) => q.src === sp)
+                  ? `<option value="${j}">${esc(sp.name)} · ${ovr(sp)}</option>`
+                  : '',
+              )
+              .join('')
+          : '';
+      return `<div class="lineup"><span>${esc(p.name)} · ${p.ovr}<small>${ROLE[p.f.r]} · Kondisyon %${Math.round(p.stam)}</small></span>
+   ${options ? `<select class="mini" aria-label="${esc(p.name)} yerine" data-sub="${p.i}"><option value="">Yedek seç</option>${options}</select>` : p.sub ? 'Girdi' : ''}</div>`;
+    })
+    .join('');
+  $('#management').innerHTML =
+    `<div class="desc">Şut ${a.st.sut} – ${b.st.sut} · Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
  <div class="plan">${tactics}</div>
- <p class="desc">${['Kanatlar geriye gelir, savunma derinde kalır.','Kanatlar orta sahaya destek verir.','Kanatlar ileri çıkar, savunma çizgisi yükselir.'][S.plan+1]}</p>
- ${S.mode==='career'?`<div class="lab">Devre arasında en fazla 3 değişiklik · ${S.off.length}/3</div>`:''}${list}`;
+ <p class="desc">${['Kanatlar geriye gelir, savunma derinde kalır.', 'Kanatlar orta sahaya destek verir.', 'Kanatlar ileri çıkar, savunma çizgisi yükselir.'][S.plan + 1]}</p>
+ ${S.mode === 'career' ? `<div class="lab">Devre arasında en fazla 3 değişiklik · ${S.off.length}/3</div>` : ''}${list}`;
 }
-$('#management').onclick=e=>{
- if(e.target.dataset.plan===undefined)return;
- S.plan=Number(e.target.dataset.plan);
- pausePanel();
+$('#management').onclick = (e) => {
+  if (e.target.dataset.plan === undefined) return;
+  S.plan = Number(e.target.dataset.plan);
+  pausePanel();
 };
-$('#management').onchange=e=>{
- const el=e.target;
- if(!el.value||S.phase!=='half'||S.mode!=='career'||S.off.length>=3)return;
- const t=S.T[0],i=Number(el.dataset.sub),old=t.pl[i],j=Number(el.value),sp=PRO.squad[j];
- if(!old||old.sub||!sp||sp.pos!==old.src.pos||PRO.xi.includes(j)||t.pl.some(p=>p.src===sp))return;
- if(!confirm(old.name+' yerine '+sp.name+' girsin mi?')){el.value='';return}
- S.off.push(old);
- t.pl[i]=Object.assign(mkPlayer(t,i,sp),{x:old.x,y:old.y,sub:true});
- if(S.ctrl===old)S.ctrl=t.pl[i];
- pausePanel();
+$('#management').onchange = (e) => {
+  const el = e.target;
+  if (!el.value || S.phase !== 'half' || S.mode !== 'career' || S.off.length >= 3) return;
+  const t = S.T[0],
+    i = Number(el.dataset.sub),
+    old = t.pl[i],
+    j = Number(el.value),
+    sp = PRO.squad[j];
+  if (
+    !old ||
+    old.sub ||
+    !sp ||
+    sp.pos !== old.src.pos ||
+    PRO.xi.includes(j) ||
+    t.pl.some((p) => p.src === sp)
+  )
+    return;
+  if (!confirm(old.name + ' yerine ' + sp.name + ' girsin mi?')) {
+    el.value = '';
+    return;
+  }
+  S.off.push(old);
+  t.pl[i] = Object.assign(mkPlayer(t, i, sp), { x: old.x, y: old.y, sub: true });
+  if (S.ctrl === old) S.ctrl = t.pl[i];
+  pausePanel();
 };
 
 // Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.
-const identities={
- KAR:{name:'Dengeli'},
- YUN:{name:'Kısa pas',pass:1.4},
- ARI:{name:'Yüksek pres',press:.28},
- KUR:{name:'Kontratak',runs:.18,depth:-.025},
- KAP:{name:'Bire bir',pass:.76},
- BAY:{name:'Top kontrolü',pass:1.25,depth:-.02},
- AYI:{name:'Derin savunma',depth:-.055},
- ŞİM:{name:'Hızlı kanatlar',runs:.22,width:1.14}
+const identities = {
+  KAR: { name: 'Dengeli' },
+  YUN: { name: 'Kısa pas', pass: 1.4 },
+  ARI: { name: 'Yüksek pres', press: 0.28 },
+  KUR: { name: 'Kontratak', runs: 0.18, depth: -0.025 },
+  KAP: { name: 'Bire bir', pass: 0.76 },
+  BAY: { name: 'Top kontrolü', pass: 1.25, depth: -0.02 },
+  AYI: { name: 'Derin savunma', depth: -0.055 },
+  ŞİM: { name: 'Hızlı kanatlar', runs: 0.22, width: 1.14 },
 };
-function identity(kit){return identities[kit.k]||identities.KAR}
+function identity(kit) {
+  return identities[kit.k] || identities.KAR;
+}

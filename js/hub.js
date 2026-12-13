@@ -1,132 +1,414 @@
 'use strict';
 /* ---------- menü, giriş ---------- */
-const TOUCH=matchMedia('(pointer:coarse)').matches;
-function save(){try{localStorage.setItem('superayak',JSON.stringify(CFG))}catch(e){}}
-function chips(el,items,sel,on){el.innerHTML=items.map((it,i)=>`<button class="chip${i===sel?' sel':''}" data-i="${i}" ${it.dis?'disabled':''}>${it.html}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;on(+b.dataset.i);drawMenu()}}
-const kitHtml=k=>`<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
-function drawMenu(){if(CFG.opp===CFG.team)CFG.opp=(CFG.team+1)%KITS.length;
- $('#fixture').innerHTML=kitHtml(KITS[CFG.team])+' · '+kitHtml(KITS[CFG.opp])+' · '+CFG.dur/60+' dk';
- chips($('#zoom'),['Geniş','Normal','Yakın'].map(html=>({html})),CFG.zoom??1,i=>{CFG.zoom=i;save()});
- chips($('#teams'),KITS.map(k=>({html:kitHtml(k)})),CFG.team,i=>{CFG.team=i;save()});
- chips($('#opps'),KITS.map((k,i)=>({html:kitHtml(k),dis:i===CFG.team})),CFG.opp,i=>{CFG.opp=i;save()});
- chips($('#diff'),DIFF.map(d=>({html:d.ad})),CFG.diff,i=>{CFG.diff=i;save()});
- chips($('#dur'),DURS.map(d=>({html:d[1]})),Math.max(0,DURS.findIndex(d=>d[0]===CFG.dur)),i=>{CFG.dur=DURS[i][0];save()});
- const un=PRO?PRO.unlocked:['mahalle','stadyum'];if(!un.includes(CFG.th))CFG.th='stadyum';
- chips($('#ths'),THORDER.map(k=>({html:THEMES[k].ad+(un.includes(k)?'':'<span class="lock">kilitli</span>'),dis:!un.includes(k)})),THORDER.indexOf(CFG.th),i=>{CFG.th=THORDER[i];save()});
- $('#hubSub').textContent=PRO?`${myKit().ad} · Sezon ${PRO.season} · Hafta ${PRO.week+1}/${PRO.fx.length}`:'8 takımlı ligde takımını şampiyon yap'}
-try{drawMenu()}catch(e){console.warn('Menü kayıtsız kuruluyor:',e);Object.assign(CFG,{team:0,opp:1,diff:1,dur:300,th:'stadyum'});PRO=null;drawMenu()}
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+function save() {
+  try {
+    localStorage.setItem('superayak', JSON.stringify(CFG));
+  } catch (e) {}
+}
+function chips(el, items, sel, on) {
+  el.innerHTML = items
+    .map(
+      (it, i) =>
+        `<button class="chip${i === sel ? ' sel' : ''}" data-i="${i}" ${it.dis ? 'disabled' : ''}>${it.html}</button>`,
+    )
+    .join('');
+  el.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    on(+b.dataset.i);
+    drawMenu();
+  };
+}
+const kitHtml = (k) =>
+  `<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
+function drawMenu() {
+  if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
+  $('#fixture').innerHTML =
+    kitHtml(KITS[CFG.team]) + ' · ' + kitHtml(KITS[CFG.opp]) + ' · ' + CFG.dur / 60 + ' dk';
+  chips(
+    $('#zoom'),
+    ['Geniş', 'Normal', 'Yakın'].map((html) => ({ html })),
+    CFG.zoom ?? 1,
+    (i) => {
+      CFG.zoom = i;
+      save();
+    },
+  );
+  chips(
+    $('#teams'),
+    KITS.map((k) => ({ html: kitHtml(k) })),
+    CFG.team,
+    (i) => {
+      CFG.team = i;
+      save();
+    },
+  );
+  chips(
+    $('#opps'),
+    KITS.map((k, i) => ({ html: kitHtml(k), dis: i === CFG.team })),
+    CFG.opp,
+    (i) => {
+      CFG.opp = i;
+      save();
+    },
+  );
+  chips(
+    $('#diff'),
+    DIFF.map((d) => ({ html: d.ad })),
+    CFG.diff,
+    (i) => {
+      CFG.diff = i;
+      save();
+    },
+  );
+  chips(
+    $('#dur'),
+    DURS.map((d) => ({ html: d[1] })),
+    Math.max(
+      0,
+      DURS.findIndex((d) => d[0] === CFG.dur),
+    ),
+    (i) => {
+      CFG.dur = DURS[i][0];
+      save();
+    },
+  );
+  const un = PRO ? PRO.unlocked : ['mahalle', 'stadyum'];
+  if (!un.includes(CFG.th)) CFG.th = 'stadyum';
+  chips(
+    $('#ths'),
+    THORDER.map((k) => ({
+      html: THEMES[k].ad + (un.includes(k) ? '' : '<span class="lock">kilitli</span>'),
+      dis: !un.includes(k),
+    })),
+    THORDER.indexOf(CFG.th),
+    (i) => {
+      CFG.th = THORDER[i];
+      save();
+    },
+  );
+  $('#hubSub').textContent = PRO
+    ? `${myKit().ad} · Sezon ${PRO.season} · Hafta ${PRO.week + 1}/${PRO.fx.length}`
+    : '8 takımlı ligde takımını şampiyon yap';
+}
+try {
+  drawMenu();
+} catch (e) {
+  console.warn('Menü kayıtsız kuruluyor:', e);
+  Object.assign(CFG, { team: 0, opp: 1, diff: 1, dur: 300, th: 'stadyum' });
+  PRO = null;
+  drawMenu();
+}
 
 /* ---------- kariyer merkezi ---------- */
-let HSEL=4,HKIT=0,HCONF=false,HNEW=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const stCol=v=>v>=80?'#7bd88f':v>=65?'#ffd23f':v>=50?'#ff8a1f':'#ff6b6b';
-const kitSw=(k,cls='kit')=>`<span class="${cls}" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>`;
-const coinTx=n=>`<span class="coin"></span>${n}`;
-const rarTag=r=>`<span class="rt" style="--rc:${RAR[r].c}">${RAR[r].ad}</span>`;
-const selP=()=>PRO.squad[HSEL]||PRO.squad[PRO.xi[0]];
-const rarDots=r=>{const c=[0,0,0,0,0];r.forEach(s=>c[s.rar]++);return`<span class="rds">${c.map((n,k)=>n?`<span class="rd" style="background:${RAR[k].c}" title="${RAR[k].ad}">${n}</span>`:'').join('')}</span>`};
-const porHTML=(src,w,h,m)=>`<canvas class="por" data-s="${src}" data-w="${w}" data-h="${h}" data-m="${m}" style="width:${w}px;height:${h}px"></canvas>`;
-function myKit(){return PRO.kitC||KITS[PRO.team]}
+let HSEL = 4,
+  HKIT = 0,
+  HCONF = false,
+  HNEW = null;
+const esc = (s) =>
+  String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const stCol = (v) => (v >= 80 ? '#7bd88f' : v >= 65 ? '#ffd23f' : v >= 50 ? '#ff8a1f' : '#ff6b6b');
+const kitSw = (k, cls = 'kit') =>
+  `<span class="${cls}" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>`;
+const coinTx = (n) => `<span class="coin"></span>${n}`;
+const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].c}">${RAR[r].ad}</span>`;
+const selP = () => PRO.squad[HSEL] || PRO.squad[PRO.xi[0]];
+const rarDots = (r) => {
+  const c = [0, 0, 0, 0, 0];
+  r.forEach((s) => c[s.rar]++);
+  return `<span class="rds">${c.map((n, k) => (n ? `<span class="rd" style="background:${RAR[k].c}" title="${RAR[k].ad}">${n}</span>` : '')).join('')}</span>`;
+};
+const porHTML = (src, w, h, m) =>
+  `<canvas class="por" data-s="${src}" data-w="${w}" data-h="${h}" data-m="${m}" style="width:${w}px;height:${h}px"></canvas>`;
+function myKit() {
+  return PRO.kitC || KITS[PRO.team];
+}
 /* kart portresi: tam boy kartta uzun oyuncular sığsın diye küçültülür; kafa kartında kafa hep aynı yerde ve boyda durur */
-function porDraw(c,sp,kit){const w=+c.dataset.w,h=+c.dataset.h,f=c.dataset.m==='f';c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d'),o=ctx;ctx=g;
- try{g.setTransform(DPR,0,0,DPR,0,0);const B=bodyOf(sp),top=(1.56+(B.leg-1)*.45)*B.sc+.5*B.hd*B.sc;
-  if(f){const u=h*.93/Math.max(2.05,top);g.translate(w/2,h*.95);g.scale(u,u)}
-  else{const u=h/1.5/(B.sc*B.hd),hy=(1.56+(B.leg-1)*.45)*B.sc;g.translate(w/2,h*.55+hy*u);g.scale(u,u)}
-  chibi({...sp,gk:sp.pos==='KL'},kit,0,false,0)}finally{ctx=o}}
-function drawPortraits(){if(!PRO)return;const kit=myKit();for(const c of document.querySelectorAll('canvas.por')){const sp=PRO.squad[+c.dataset.s.slice(1)];if(sp)porDraw(c,sp,kit)}}
-const tyName=s=>TYPES[s.ty]?TYPES[s.ty].ad:'';
-function pRow(s,j,sel,lab){const r=RAR[s.rar];return`<button class="pr${sel?' sel':''}" style="--rc:${r.c}" data-a="sel" data-i="${j}"><span class="pf">${porHTML('r'+j,42,42,'h')}<i>${s.no}</i></span>
- <span class="pn">${esc(s.name)} ${rarTag(s.rar)}${s.pts?`<span class="badge">+${s.pts}</span>`:''}<small>${lab} · ${tyName(s)}</small><span class="xpb"><i style="width:${Math.min(100,s.xp/xpNeed(s.lvl)*100)}%"></i></span></span>
- <span class="lv">Seviye ${s.lvl}</span><span class="ov2" style="color:${r.c}">${ovr(s)}</span></button>`}
-function tblHTML(){const rk=rankTbl();return`<table class="ltb"><tr><th>#</th><th class="tl">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${rk.map((ti,n)=>{const r=PRO.tbl[ti],k=ti===PRO.team?myKit():KITS[ti];
- return`<tr class="${ti===PRO.team?'me':''}"><td>${n+1}</td><td class="tl">${kitSw(k)}${esc(k.ad)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.b}</td><td>${r.m}</td><td>${r.a-r.y>0?'+':''}${r.a-r.y}</td><td><b>${ptsOf(r)}</b></td></tr>`}).join('')}</table>`}
-const tName=ti=>ti===PRO.team?myKit().ad:KITS[ti].ad;
-function hubHTML(){
- if(!PRO)return`<div class="hh"><h2>Kariyer</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
+function porDraw(c, sp, kit) {
+  const w = +c.dataset.w,
+    h = +c.dataset.h,
+    f = c.dataset.m === 'f';
+  c.width = Math.round(w * DPR);
+  c.height = Math.round(h * DPR);
+  const g = c.getContext('2d'),
+    o = ctx;
+  ctx = g;
+  try {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const B = bodyOf(sp),
+      top = (1.56 + (B.leg - 1) * 0.45) * B.sc + 0.5 * B.hd * B.sc;
+    if (f) {
+      const u = (h * 0.93) / Math.max(2.05, top);
+      g.translate(w / 2, h * 0.95);
+      g.scale(u, u);
+    } else {
+      const u = h / 1.5 / (B.sc * B.hd),
+        hy = (1.56 + (B.leg - 1) * 0.45) * B.sc;
+      g.translate(w / 2, h * 0.55 + hy * u);
+      g.scale(u, u);
+    }
+    chibi({ ...sp, gk: sp.pos === 'KL' }, kit, 0, false, 0);
+  } finally {
+    ctx = o;
+  }
+}
+function drawPortraits() {
+  if (!PRO) return;
+  const kit = myKit();
+  for (const c of document.querySelectorAll('canvas.por')) {
+    const sp = PRO.squad[+c.dataset.s.slice(1)];
+    if (sp) porDraw(c, sp, kit);
+  }
+}
+const tyName = (s) => (TYPES[s.ty] ? TYPES[s.ty].ad : '');
+function pRow(s, j, sel, lab) {
+  const r = RAR[s.rar];
+  return `<button class="pr${sel ? ' sel' : ''}" style="--rc:${r.c}" data-a="sel" data-i="${j}"><span class="pf">${porHTML('r' + j, 42, 42, 'h')}<i>${s.no}</i></span>
+ <span class="pn">${esc(s.name)} ${rarTag(s.rar)}${s.pts ? `<span class="badge">+${s.pts}</span>` : ''}<small>${lab} · ${tyName(s)}</small><span class="xpb"><i style="width:${Math.min(100, (s.xp / xpNeed(s.lvl)) * 100)}%"></i></span></span>
+ <span class="lv">Seviye ${s.lvl}</span><span class="ov2" style="color:${r.c}">${ovr(s)}</span></button>`;
+}
+function tblHTML() {
+  const rk = rankTbl();
+  return `<table class="ltb"><tr><th>#</th><th class="tl">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${rk
+    .map((ti, n) => {
+      const r = PRO.tbl[ti],
+        k = ti === PRO.team ? myKit() : KITS[ti];
+      return `<tr class="${ti === PRO.team ? 'me' : ''}"><td>${n + 1}</td><td class="tl">${kitSw(k)}${esc(k.ad)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.b}</td><td>${r.m}</td><td>${r.a - r.y > 0 ? '+' : ''}${r.a - r.y}</td><td><b>${ptsOf(r)}</b></td></tr>`;
+    })
+    .join('')}</table>`;
+}
+const tName = (ti) => (ti === PRO.team ? myKit().ad : KITS[ti].ad);
+function hubHTML() {
+  if (!PRO)
+    return `<div class="hh"><h2>Kariyer</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
   <div class="box" style="max-width:620px"><h3>YENİ KARİYER</h3><p class="desc" style="margin:0 0 12px">8 takımlı ligde herkesle iki kez (iç saha ve deplasman) oynarsın, 14 hafta sonunda zirvedeki takım şampiyon olur. Her takımın kadrosu 12 kişidir (7 as, 5 yedek): 10 Sıradan ve 2 Normal oyuncu. Her oyuncunun bir tipi vardır; tip hem vücut yapısını hem oyun tarzını belirler.</p>
-  <div class="lab">Takımını seç</div><div class="teams" style="margin-bottom:14px">${KITS.map((k,i)=>`<button class="chip${i===HKIT?' sel':''}" data-a="kit" data-i="${i}">${kitSw(k)}${k.ad}<small style="display:block;font-size:11px;opacity:.7">${THEMES[k.th].ad}</small></button>`).join('')}</div>
+  <div class="lab">Takımını seç</div><div class="teams" style="margin-bottom:14px">${KITS.map((k, i) => `<button class="chip${i === HKIT ? ' sel' : ''}" data-a="kit" data-i="${i}">${kitSw(k)}${k.ad}<small style="display:block;font-size:11px;opacity:.7">${THEMES[k.th].ad}</small></button>`).join('')}</div>
   <button class="go" data-a="new" style="width:100%">Kariyere başla</button></div>`;
- if(HNEW&&!PRO.squad.includes(HNEW))HNEW=null;if(!PRO.squad[HSEL])HSEL=PRO.xi[4];
- const kit=myKit(),m=nextFx(),home=m[0]===PRO.team,oi=home?m[1]:m[0],o=fixKit(KITS[oi],kit),opp=teamXI(oi),rt=rosterOvr(opp),mine=xiOf(PRO.squad,PRO.xi),my=rosterOvr(mine);
- const sp=selP(),gk=sp.pos==='KL',need=xpNeed(sp.lvl),R0=RAR[sp.rar],cap=R0.cap,slotOf=PRO.xi.indexOf(HSEL),T=TYPES[sp.ty];
- const xiRows=PRO.xi.map((j,k)=>pRow(PRO.squad[j],j,j===HSEL,ROLE[FORM[k].r])).join('');
- const subs=PRO.squad.map((s,j)=>PRO.xi.includes(j)?'':pRow(s,j,j===HSEL,'Yedek · '+POS[s.pos].ad)).join('');
- const stats=statKeys(gk).map(k=>{const v=sp.st[k],c=trainCost(v),full=v>=cap;return`<div class="st"><span>${STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
-  <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts||full?'disabled':''} aria-label="${STATDEF[k]} puan ver">+1</button>
-  <button class="mini" data-a="tr" data-k="${k}" ${PRO.coins<c||full?'disabled':''} title="Antrenman">${full?'Tavan':coinTx(c)}</button></div>`}).join('');
- let promo;
- if(sp.rar<4){const pr=PROMO[sp.rar],nx=RAR[sp.rar+1],ok=sp.lvl>=pr.lvl&&PRO.coins>=pr.cost;
-  promo=`<div class="skb"><div class="skr"><b>Terfi</b> ${rarTag(sp.rar)} → ${rarTag(sp.rar+1)}</div>
-   <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, tüm statlar +2. Gerekli: seviye ${pr.lvl}${sp.lvl<pr.lvl?` (şu an ${sp.lvl})`:''}.</div>
-   <div class="skr"><button class="mini y" data-a="promo" ${ok?'':'disabled'}>Terfi ettir · ${coinTx(pr.cost)}</button></div></div>`}
- else promo=`<div class="skb"><div class="desc">${rarTag(4)} En üst enderlikte.</div></div>`;
- // ilk 7 değişikliği: oyuncu yalnızca kendi mevkisindeki bir yere girer
- const canSell=slotOf<0&&PRO.squad.length>SQMIN;
- const xiAct=slotOf>=0?`<div class="desc" style="margin-bottom:12px">İlk 7'de · <b>${ROLE[FORM[slotOf].r]}</b>. Değiştirmek için yedeklerden aynı mevkide bir oyuncu seç ve "İlk 7'ye al" de.</div>`
-  :`<div class="skr" style="margin-bottom:12px">${POS[sp.pos].sl.map(k=>`<button class="mini y" data-a="xi" data-k="${k}">İlk 7'ye al · ${ROLE[FORM[k].r]} (${esc(PRO.squad[PRO.xi[k]].name)} yerine)</button>`).join('')}
-   <button class="mini" data-a="sell" ${canSell?'':'disabled'} title="${canSell?'':'Kadro en az '+SQMIN+' kişi olmalı'}">Sat · ${coinTx(sellOf(sp))}</button></div>`;
- let rev='';
- if(HNEW){const j=PRO.squad.indexOf(HNEW),s=HNEW,r=RAR[s.rar],cmp=POS[s.pos].sl.map(k=>PRO.squad[PRO.xi[k]]);
-  rev=`<div class="box reveal" style="--rc:${r.c}"><div class="rv"><div class="rcard"><span class="rlab">${r.ad.toLocaleUpperCase('tr')}</span><span class="pf" style="width:70px;height:70px;background:rgba(0,0,0,.18)">${porHTML('r'+j,70,70,'h')}</span><span class="ov2">${ovr(s)}</span><b>${esc(s.name)}</b><small>${POS[s.pos].ad}</small><small>${tyName(s)}</small></div>
-   <div class="rvt"><h3>PAKETTEN ÇIKTI!</h3><div class="desc">${TYPES[s.ty].d}</div><div class="desc">${statKeys(s.pos==='KL').map(k=>STATDEF[k]+' '+s.st[k]).join(' · ')}</div><div class="desc">İlk 7'deki ${POS[s.pos].ad.toLocaleLowerCase('tr')}: ${cmp.map(c=>`${esc(c.name)} (güç ${ovr(c)})`).join(', ')}</div>
-   <div class="skr"><button class="mini y" data-a="keep">Tamam</button></div></div></div></div>`}
- const full=PRO.squad.length>=SQMAX;
- const packs=PACKS.map((p,k)=>`<div class="pk"><b>${p.ad}</b><div class="odds">${p.odds.map((x,r)=>x?`<i style="flex:${x};background:${RAR[r].c}"></i>`:'').join('')}</div><small>${p.odds.map((x,r)=>x?`${RAR[r].ad} %${x}`:'').filter(Boolean).join(' · ')}</small><button class="mini y" data-a="pack" data-p="${k}" ${PRO.coins<p.cost||full?'disabled':''}>Aç · ${coinTx(p.cost)}</button></div>`).join('');
- const legend=`<div class="lg">${RAR.map((r,k)=>`<div>${rarTag(k)}<span>Güç ${r.g[0]}–${r.g[1]}</span><span>Tavan ${r.cap}</span></div>`).join('')}</div>`;
- const weeks=PRO.fx.map((w,i)=>{const mm=w.find(x=>x[0]===PRO.team||x[1]===PRO.team),h=mm[0]===PRO.team;return`<i class="${i<PRO.week?'d':i===PRO.week?'c':''}" title="${h?'İç saha':'Deplasman'}: ${esc(tName(h?mm[1]:mm[0]))}">${i+1}</i>`}).join('');
- const lr=PRO.lastRes?`<div class="desc" style="margin-top:12px"><b>Geçen hafta:</b> ${PRO.lastRes.map(([h,a,gh,ga])=>`${esc(tName(h))} ${gh}-${ga} ${esc(tName(a))}`).join(' · ')}</div>`:'';
- const lastS=PRO.last?`<div class="desc" style="margin-bottom:10px">Geçen sezon (${PRO.last.season}) ${PRO.last.pos}. oldun.</div>`:'';
- return`<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="back" data-a="kit-ed">Forma editörü</button><button class="back" data-a="back">Ana menü</button></div>
+  if (HNEW && !PRO.squad.includes(HNEW)) HNEW = null;
+  if (!PRO.squad[HSEL]) HSEL = PRO.xi[4];
+  const kit = myKit(),
+    m = nextFx(),
+    home = m[0] === PRO.team,
+    oi = home ? m[1] : m[0],
+    o = fixKit(KITS[oi], kit),
+    opp = teamXI(oi),
+    rt = rosterOvr(opp),
+    mine = xiOf(PRO.squad, PRO.xi),
+    my = rosterOvr(mine);
+  const sp = selP(),
+    gk = sp.pos === 'KL',
+    need = xpNeed(sp.lvl),
+    R0 = RAR[sp.rar],
+    cap = R0.cap,
+    slotOf = PRO.xi.indexOf(HSEL),
+    T = TYPES[sp.ty];
+  const xiRows = PRO.xi.map((j, k) => pRow(PRO.squad[j], j, j === HSEL, ROLE[FORM[k].r])).join('');
+  const subs = PRO.squad
+    .map((s, j) => (PRO.xi.includes(j) ? '' : pRow(s, j, j === HSEL, 'Yedek · ' + POS[s.pos].ad)))
+    .join('');
+  const stats = statKeys(gk)
+    .map((k) => {
+      const v = sp.st[k],
+        c = trainCost(v),
+        full = v >= cap;
+      return `<div class="st"><span>${STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
+  <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${STATDEF[k]} puan ver">+1</button>
+  <button class="mini" data-a="tr" data-k="${k}" ${PRO.coins < c || full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
+    })
+    .join('');
+  let promo;
+  if (sp.rar < 4) {
+    const pr = PROMO[sp.rar],
+      nx = RAR[sp.rar + 1],
+      ok = sp.lvl >= pr.lvl && PRO.coins >= pr.cost;
+    promo = `<div class="skb"><div class="skr"><b>Terfi</b> ${rarTag(sp.rar)} → ${rarTag(sp.rar + 1)}</div>
+   <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, tüm statlar +2. Gerekli: seviye ${pr.lvl}${sp.lvl < pr.lvl ? ` (şu an ${sp.lvl})` : ''}.</div>
+   <div class="skr"><button class="mini y" data-a="promo" ${ok ? '' : 'disabled'}>Terfi ettir · ${coinTx(pr.cost)}</button></div></div>`;
+  } else promo = `<div class="skb"><div class="desc">${rarTag(4)} En üst enderlikte.</div></div>`;
+  // ilk 7 değişikliği: oyuncu yalnızca kendi mevkisindeki bir yere girer
+  const canSell = slotOf < 0 && PRO.squad.length > SQMIN;
+  const xiAct =
+    slotOf >= 0
+      ? `<div class="desc" style="margin-bottom:12px">İlk 7'de · <b>${ROLE[FORM[slotOf].r]}</b>. Değiştirmek için yedeklerden aynı mevkide bir oyuncu seç ve "İlk 7'ye al" de.</div>`
+      : `<div class="skr" style="margin-bottom:12px">${POS[sp.pos].sl.map((k) => `<button class="mini y" data-a="xi" data-k="${k}">İlk 7'ye al · ${ROLE[FORM[k].r]} (${esc(PRO.squad[PRO.xi[k]].name)} yerine)</button>`).join('')}
+   <button class="mini" data-a="sell" ${canSell ? '' : 'disabled'} title="${canSell ? '' : 'Kadro en az ' + SQMIN + ' kişi olmalı'}">Sat · ${coinTx(sellOf(sp))}</button></div>`;
+  let rev = '';
+  if (HNEW) {
+    const j = PRO.squad.indexOf(HNEW),
+      s = HNEW,
+      r = RAR[s.rar],
+      cmp = POS[s.pos].sl.map((k) => PRO.squad[PRO.xi[k]]);
+    rev = `<div class="box reveal" style="--rc:${r.c}"><div class="rv"><div class="rcard"><span class="rlab">${r.ad.toLocaleUpperCase('tr')}</span><span class="pf" style="width:70px;height:70px;background:rgba(0,0,0,.18)">${porHTML('r' + j, 70, 70, 'h')}</span><span class="ov2">${ovr(s)}</span><b>${esc(s.name)}</b><small>${POS[s.pos].ad}</small><small>${tyName(s)}</small></div>
+   <div class="rvt"><h3>PAKETTEN ÇIKTI!</h3><div class="desc">${TYPES[s.ty].d}</div><div class="desc">${statKeys(
+     s.pos === 'KL',
+   )
+     .map((k) => STATDEF[k] + ' ' + s.st[k])
+     .join(
+       ' · ',
+     )}</div><div class="desc">İlk 7'deki ${POS[s.pos].ad.toLocaleLowerCase('tr')}: ${cmp.map((c) => `${esc(c.name)} (güç ${ovr(c)})`).join(', ')}</div>
+   <div class="skr"><button class="mini y" data-a="keep">Tamam</button></div></div></div></div>`;
+  }
+  const full = PRO.squad.length >= SQMAX;
+  const packs = PACKS.map(
+    (p, k) =>
+      `<div class="pk"><b>${p.ad}</b><div class="odds">${p.odds.map((x, r) => (x ? `<i style="flex:${x};background:${RAR[r].c}"></i>` : '')).join('')}</div><small>${p.odds
+        .map((x, r) => (x ? `${RAR[r].ad} %${x}` : ''))
+        .filter(Boolean)
+        .join(
+          ' · ',
+        )}</small><button class="mini y" data-a="pack" data-p="${k}" ${PRO.coins < p.cost || full ? 'disabled' : ''}>Aç · ${coinTx(p.cost)}</button></div>`,
+  ).join('');
+  const legend = `<div class="lg">${RAR.map((r, k) => `<div>${rarTag(k)}<span>Güç ${r.g[0]}–${r.g[1]}</span><span>Tavan ${r.cap}</span></div>`).join('')}</div>`;
+  const weeks = PRO.fx
+    .map((w, i) => {
+      const mm = w.find((x) => x[0] === PRO.team || x[1] === PRO.team),
+        h = mm[0] === PRO.team;
+      return `<i class="${i < PRO.week ? 'd' : i === PRO.week ? 'c' : ''}" title="${h ? 'İç saha' : 'Deplasman'}: ${esc(tName(h ? mm[1] : mm[0]))}">${i + 1}</i>`;
+    })
+    .join('');
+  const lr = PRO.lastRes
+    ? `<div class="desc" style="margin-top:12px"><b>Geçen hafta:</b> ${PRO.lastRes.map(([h, a, gh, ga]) => `${esc(tName(h))} ${gh}-${ga} ${esc(tName(a))}`).join(' · ')}</div>`
+    : '';
+  const lastS = PRO.last
+    ? `<div class="desc" style="margin-bottom:10px">Geçen sezon (${PRO.last.season}) ${PRO.last.pos}. oldun.</div>`
+    : '';
+  return `<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="back" data-a="kit-ed">Forma editörü</button><button class="back" data-a="back">Ana menü</button></div>
  <div class="grid2"><div style="display:flex;flex-direction:column;gap:14px">
   ${rev}
-  <div class="box"><h3>HAFTA ${PRO.week+1} / ${PRO.fx.length} · ${home?'İÇ SAHA':'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
+  <div class="box"><h3>HAFTA ${PRO.week + 1} / ${PRO.fx.length} · ${home ? 'İÇ SAHA' : 'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
    <div class="next"><div class="vs"><div class="tm">${kitSw(kit)}${esc(kit.ad)}<small>Güç ${my}</small>${rarDots(mine)}</div><b>VS</b><div class="tm">${kitSw(o)}${esc(o.ad)}<small>Güç ${rt} · ${identity(o).name}</small>${rarDots(opp)}</div></div>
-   <label class="desc">Zorluk <select id="careerDifficulty" class="mini">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select></label>
+   <label class="desc">Zorluk <select id="careerDifficulty" class="mini">${DIFF.map((d, i) => `<option value="${i}" ${(PRO.difficulty ?? 1) === i ? 'selected' : ''}>${d.ad}</option>`).join('')}</select></label>
    <button class="play" data-a="play">Oyna</button></div><div class="path">${weeks}</div><p class="desc"><b class="gold">Haftanın hedefi · +60 altın</b><br>${mission()[0]}</p>${lr}</div>
   <div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}
-  ${PRO.history?.length?`<details><summary>Son sezonlar</summary>${PRO.history.map(h=>`<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>`:''}</div>
+  ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
   <div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
-  <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs||'<div class="desc">Yedek yok.</div>'}</div></div></div>
+  <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs || '<div class="desc">Yedek yok.</div>'}</div></div></div>
  <div style="display:flex;flex-direction:column;gap:14px">
-  <div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r'+HSEL,84,96,'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr"><button class="mini" data-a="face-ed">Yüzü düzenle</button></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+  <div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 84, 96, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr"><button class="mini" data-a="face-ed">Yüzü düzenle</button></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
    ${recordHTML(sp.record)}${xiAct}
-   <div class="desc" style="margin-bottom:10px">${sp.pts?`<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.`:'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
+   <div class="desc" style="margin-bottom:10px">${sp.pts ? `<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.` : 'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
    ${stats}${promo}</div>
   <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Her hafta üç yeni aday. Almak için fiyatı seç.</p>${marketHTML()}</div>
-  <div class="box"><h3>OYUNCU PAKETLERİ</h3><div class="pks">${packs}</div>${full?`<div class="desc" style="margin-top:8px">Kadro dolu (${SQMAX}). Yeni paket için ilk 7 dışındaki bir oyuncuyu sat.</div>`:''}</div>
+  <div class="box"><h3>OYUNCU PAKETLERİ</h3><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu (${SQMAX}). Yeni paket için ilk 7 dışındaki bir oyuncuyu sat.</div>` : ''}</div>
   <div class="box"><h3>ENDERLİK VE GÜÇ BAREMİ</h3>${legend}</div>
-  <div class="box"><h3>SAHALAR</h3><div class="thl">${THORDER.map(k=>`<div class="${PRO.unlocked.includes(k)?'':'x'}">${THEMES[k].ad}<small>${PRO.unlocked.includes(k)?'Hızlı maçta açık':'Bu sahada deplasmanda kazan, açılsın'}</small></div>`).join('')}</div></div>
-  <div class="box"><h3>İSTATİSTİK</h3><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played-PRO.won-PRO.drawn} yenilgi · ${PRO.goals} gol</div>
-   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF?' on':''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></div>
- </div></div>`}
-function renderHub(){const el=$('#hubIn'),y=$('#hub').scrollTop;el.innerHTML=hubHTML();$('#hub').scrollTop=y;drawPortraits()}
-function openHub(){show('#menu',false);show('#end',false);show('#pause',false);show('#touch',false);if(S.mode!=='demo')newMatch('demo');HCONF=false;show('#hub',true);renderHub()}
-$('#hubIn').onchange=e=>{
- if(e.target.id==='careerDifficulty'&&PRO){PRO.difficulty=Number(e.target.value);savePro()}
+  <div class="box"><h3>SAHALAR</h3><div class="thl">${THORDER.map((k) => `<div class="${PRO.unlocked.includes(k) ? '' : 'x'}">${THEMES[k].ad}<small>${PRO.unlocked.includes(k) ? 'Hızlı maçta açık' : 'Bu sahada deplasmanda kazan, açılsın'}</small></div>`).join('')}</div></div>
+  <div class="box"><h3>İSTATİSTİK</h3><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
+   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></div>
+ </div></div>`;
+}
+function renderHub() {
+  const el = $('#hubIn'),
+    y = $('#hub').scrollTop;
+  el.innerHTML = hubHTML();
+  $('#hub').scrollTop = y;
+  drawPortraits();
+}
+function openHub() {
+  show('#menu', false);
+  show('#end', false);
+  show('#pause', false);
+  show('#touch', false);
+  if (S.mode !== 'demo') newMatch('demo');
+  HCONF = false;
+  show('#hub', true);
+  renderHub();
+}
+$('#hubIn').onchange = (e) => {
+  if (e.target.id === 'careerDifficulty' && PRO) {
+    PRO.difficulty = Number(e.target.value);
+    savePro();
+  }
 };
-$('#hubIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,sp=PRO&&selP();SFX.init();SFX.play('kick',.3);
- if(a==='back'){show('#hub',false);show('#menu',true);drawMenu();return}
- if(a==='kit')HKIT=+b.dataset.i;
- else if(a==='new'){newPro(HKIT);HSEL=PRO.xi[4];HNEW=null}
- else if(a==='play'){startCareer();return}
- else if(a==='face-ed'||a==='kit-ed'){openEd(a==='face-ed'?'face':'kit');return}
- else if(a==='sel')HSEL=+b.dataset.i;
- else if(a==='pt'){const k=b.dataset.k;if(sp.pts>0&&sp.st[k]<RAR[sp.rar].cap){sp.pts--;sp.st[k]++}}
- else if(a==='tr'){const k=b.dataset.k,c=trainCost(sp.st[k]);if(PRO.coins>=c&&sp.st[k]<RAR[sp.rar].cap){PRO.coins-=c;sp.st[k]++}}
- else if(a==='promo'){const pr=PROMO[sp.rar];if(sp.rar<4&&sp.lvl>=pr.lvl&&PRO.coins>=pr.cost){PRO.coins-=pr.cost;sp.rar++;const c=RAR[sp.rar].cap;for(const k in sp.st)sp.st[k]=Math.min(c,sp.st[k]+2);SFX.play('sihir')}}
- else if(a==='buy')buy(+b.dataset.i);
- else if(a==='pack'){const k=+b.dataset.p,p=PACKS[k];if(PRO.coins>=p.cost&&PRO.squad.length<SQMAX){PRO.coins-=p.cost;const np=rollPack(k);PRO.squad.push(np);HNEW=np;HSEL=PRO.squad.length-1;SFX.play(np.rar>=3?'roket':'sihir');$('#hub').scrollTop=0}}
- else if(a==='xi'){const k=+b.dataset.k;if(PRO.xi.indexOf(HSEL)<0&&SLOTPOS[k]===sp.pos){PRO.xi[k]=HSEL;HNEW=null}}
- else if(a==='sell'){if(PRO.xi.indexOf(HSEL)<0&&PRO.squad.length>SQMIN&&confirm(sp.name+' satılsın mı?')){PRO.coins+=sellOf(sp);PRO.squad.splice(HSEL,1);PRO.xi=PRO.xi.map(j=>j>HSEL?j-1:j);HSEL=PRO.xi[4];HNEW=null}}
- else if(a==='keep')HNEW=null;
- else if(a==='reset')HCONF=true;else if(a==='reset0')HCONF=false;
- else if(a==='reset2'){
-  try{
-   if(lastSave!==localStorage.getItem(PKEY))throw Error();
-   if(lastSave)localStorage.setItem(backupKey,lastSave);
-   localStorage.removeItem(PKEY);
-   PRO=lastSave=HNEW=null;HCONF=false;
-  }catch{warnSave('Yedek alınamadı veya kayıt değişti. Sıfırlama iptal edildi.')}
- }
- if(PRO)savePro();renderHub()};
+$('#hubIn').onclick = (e) => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.a,
+    sp = PRO && selP();
+  SFX.init();
+  SFX.play('kick', 0.3);
+  if (a === 'back') {
+    show('#hub', false);
+    show('#menu', true);
+    drawMenu();
+    return;
+  }
+  if (a === 'kit') HKIT = +b.dataset.i;
+  else if (a === 'new') {
+    newPro(HKIT);
+    HSEL = PRO.xi[4];
+    HNEW = null;
+  } else if (a === 'play') {
+    startCareer();
+    return;
+  } else if (a === 'face-ed' || a === 'kit-ed') {
+    openEd(a === 'face-ed' ? 'face' : 'kit');
+    return;
+  } else if (a === 'sel') HSEL = +b.dataset.i;
+  else if (a === 'pt') {
+    const k = b.dataset.k;
+    if (sp.pts > 0 && sp.st[k] < RAR[sp.rar].cap) {
+      sp.pts--;
+      sp.st[k]++;
+    }
+  } else if (a === 'tr') {
+    const k = b.dataset.k,
+      c = trainCost(sp.st[k]);
+    if (PRO.coins >= c && sp.st[k] < RAR[sp.rar].cap) {
+      PRO.coins -= c;
+      sp.st[k]++;
+    }
+  } else if (a === 'promo') {
+    const pr = PROMO[sp.rar];
+    if (sp.rar < 4 && sp.lvl >= pr.lvl && PRO.coins >= pr.cost) {
+      PRO.coins -= pr.cost;
+      sp.rar++;
+      const c = RAR[sp.rar].cap;
+      for (const k in sp.st) sp.st[k] = Math.min(c, sp.st[k] + 2);
+      SFX.play('sihir');
+    }
+  } else if (a === 'buy') buy(+b.dataset.i);
+  else if (a === 'pack') {
+    const k = +b.dataset.p,
+      p = PACKS[k];
+    if (PRO.coins >= p.cost && PRO.squad.length < SQMAX) {
+      PRO.coins -= p.cost;
+      const np = rollPack(k);
+      PRO.squad.push(np);
+      HNEW = np;
+      HSEL = PRO.squad.length - 1;
+      SFX.play(np.rar >= 3 ? 'roket' : 'sihir');
+      $('#hub').scrollTop = 0;
+    }
+  } else if (a === 'xi') {
+    const k = +b.dataset.k;
+    if (PRO.xi.indexOf(HSEL) < 0 && SLOTPOS[k] === sp.pos) {
+      PRO.xi[k] = HSEL;
+      HNEW = null;
+    }
+  } else if (a === 'sell') {
+    if (PRO.xi.indexOf(HSEL) < 0 && PRO.squad.length > SQMIN && confirm(sp.name + ' satılsın mı?')) {
+      PRO.coins += sellOf(sp);
+      PRO.squad.splice(HSEL, 1);
+      PRO.xi = PRO.xi.map((j) => (j > HSEL ? j - 1 : j));
+      HSEL = PRO.xi[4];
+      HNEW = null;
+    }
+  } else if (a === 'keep') HNEW = null;
+  else if (a === 'reset') HCONF = true;
+  else if (a === 'reset0') HCONF = false;
+  else if (a === 'reset2') {
+    try {
+      if (lastSave !== localStorage.getItem(PKEY)) throw Error();
+      if (lastSave) localStorage.setItem(backupKey, lastSave);
+      localStorage.removeItem(PKEY);
+      PRO = lastSave = HNEW = null;
+      HCONF = false;
+    } catch {
+      warnSave('Yedek alınamadı veya kayıt değişti. Sıfırlama iptal edildi.');
+    }
+  }
+  if (PRO) savePro();
+  renderHub();
+};
