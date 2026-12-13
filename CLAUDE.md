@@ -7,6 +7,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 ## Dosyalar
 - `index.html`: giriş sayfası. style.css ve js/ altındaki dosyalar sırayla yüklenir. HTML5 Canvas ve düz JavaScript. Kurulum gerekmez.
 - `KARAKTER_GORSEL_REHBERI.md`: kullanıcı için yapay zekâ ile oyuncu yüzü üretme rehberi.
+- `MESHY_OYUNCU_KOMUTLARI.md`: 19 oyuncu tipi için Meshy'de tam boy chibi futbolcu görseli komutları. Meshy API'si ücretsiz planda görev oluşturmuyor (402).
 - Kayıtlar tarayıcının localStorage'ında: `superayak` (ayarlar), `superayak_kariyer` (kariyer, sürüm 3), `superayak_kariyer_yedek` (bozuk kayıt yedeği).
 
 ## Çalıştırma ve test
@@ -76,3 +77,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: JavaScript ve CSS dosyaları okunabilirlik için Prettier ile biçimlendirildi.
 - 2026-12-13, Codex: Kamera açısı yükseltildi, kadraj genişletildi, sarsıntı ve çim dokusunun kontrastı azaltıldı.
 - 2026-12-13, Codex: Sağ, sol ve çapraz dönüşler yumuşatıldı. Chrome testine 30, 60 ve 120 FPS için yön ve gövde kontrolleri eklendi.
+- 2026-12-13, Claude: 19 oyuncu tipi için Meshy görsel komutları rehberi (`MESHY_OYUNCU_KOMUTLARI.md`) eklendi.
