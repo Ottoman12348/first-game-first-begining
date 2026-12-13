@@ -650,6 +650,7 @@ function hud() {
       ['␣', 'çalım'],
       ['Q', 'değiştir'],
       ['Shift', 'koş'],
+      ['V','kamera'],
       ['P', 'mola'],
     ];
     const x = w - 150,
@@ -674,6 +675,10 @@ function render(rdt) {
   OY = H / 2 - cam.y * cam.ppm * TILT + shy;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
+  if(world3D){
+    world3D.frame(rdt);
+    return;
+  }
   drawPitch();
   setScreen();
   drawWall(-4.9);
