@@ -12,7 +12,7 @@ const inBox = (t, x, y) => Math.abs(x - ownGoalX(t)) < BOXD && Math.abs(y - FH /
 const cpuT = (t) => !t.human && !S.demo;
 
 function mkPlayer(t, i, sp) {
-  const shape = S?.mode === 'career' && t.id === 0 ? shapes[PRO.shape] : null;
+  const shape = S?.mode === 'career' && t.id === 0 ? shapes[PRO.shape] : S?.mode==='quick'?shapes[S.quickShapes[t.id]]:null;
   const f = shape ? { ...FORM[i], a: shape[i][0], b: shape[i][1] } : FORM[i],
     s = sp.st;
   const p = {
@@ -143,7 +143,7 @@ function newMatch(mode) {
     th,
     dur = CFG.dur,
     D = DIFF[CFG.diff];
-  let lg = null;
+  let lg = null,quickShapes;
   if (mode === 'career') {
     const m = nextFx(),
       home = m[0] === PRO.team,
@@ -167,12 +167,14 @@ function newMatch(mode) {
   } else {
     ka = KITS[CFG.team];
     kb = KITS[CFG.opp];
-    ra = genXI(Math.random, nm.slice(0, 12), 8);
-    rb = genXI(Math.random, nm.slice(12, 24), [0, 8, 16][CFG.diff]);
+    const home=quickRoster(CFG.team),away=quickRoster(CFG.opp,[0,8,16][CFG.diff]);
+    ra=xiOf(home.squad,home.xi);
+    rb=xiOf(away.squad,away.xi);
+    quickShapes=[home.shape,away.shape];
     th = THEMES[CFG.th] ? CFG.th : 'stadyum';
   }
   S = {
-    mode,
+    mode,quickShapes,
     goals: [],
     frames: [],
     captureAt: 0,

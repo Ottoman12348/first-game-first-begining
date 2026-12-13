@@ -25,7 +25,7 @@ const kitHtml = (k) =>
 function drawMenu() {
   if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
   $('#fixture').innerHTML =
-    kitHtml(KITS[CFG.team]) + ' · ' + kitHtml(KITS[CFG.opp]) + ' · ' + CFG.dur / 60 + ' dk';
+    `<span>${kitHtml(KITS[CFG.team])}</span><b>VS</b><span>${kitHtml(KITS[CFG.opp])}</span><small>${(THEMES[CFG.th]||THEMES.stadyum).ad}　·　${CFG.dur/60} dk　·　${DIFF[CFG.diff].ad}</small>`;
   chips(
     $('#zoom'),
     ['Geniş', 'Normal', 'Yakın'].map((html) => ({ html })),

@@ -1664,3 +1664,33 @@ summary {
   color: #0b1d12;
   font-weight: 900;
 }
+
+#boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 120%,#14675d,#061d32 65%,#031121);pointer-events:none}
+#boot.ready{opacity:0;transition:opacity .35s .5s}
+#boot b{display:inline-grid;place-items:center;width:76px;height:84px;background:#ffdb43;color:#07182d;clip-path:polygon(0 0,100% 0,95% 72%,50% 100%,5% 72%);font:italic 1000 34px system-ui;margin-bottom:15px}
+#boot p{font:800 11px system-ui;letter-spacing:3px;color:#92dcd9}
+#boot i{display:block;background:#ffffff25;height:4px;overflow:hidden;border-radius:4px}
+#boot i:before{content:'';display:block;height:100%;background:#56f1c0;transform-origin:left;animation:booting 1.6s infinite}
+#boot.ready i:before{animation:none}
+@keyframes booting{from{transform:scaleX(0)}to{transform:scaleX(.95)}}
+#menu{background:linear-gradient(90deg,#041324 0%,#061b30ed min(390px,51%),transparent 68%)}
+#menu .pan{gap:10px;padding:clamp(14px,4vh,50px) 24px 28px;width:min(460px,100%)}
+#menu h1{margin-bottom:5px}
+#menu .go2{background:linear-gradient(115deg,#047763,#12a487);position:relative;overflow:hidden}
+#menu .go2:after{content:'★';position:absolute;right:12px;top:-23px;color:#ffffff26;font:90px system-ui;transform:rotate(12deg)}
+#clubs,#menu #practice,#fixture{background:#132d47e8;border:1px solid #b4e7ff29;color:white;border-radius:14px}
+#clubs{display:flex;align-items:center;text-align:left;justify-content:space-between;padding:10px 17px;font:850 17px system-ui}
+#clubs small{display:block;color:#99bdd6;font:650 12px system-ui}
+#clubs b{color:#71f6cb;font-size:24px}
+#menu button:hover,.clubTabs button:hover{filter:brightness(1.18)}
+#fixture{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:12px 2px;gap:7px;font:800 14px system-ui}
+#fixture b{font:italic 1000 15px system-ui;color:#ffda42}
+#fixture small{grid-column:1/-1;color:#9bc5df;font:650 12px system-ui}
+#fixture span{display:flex;align-items:center;gap:6px}
+#menu summary{color:#e1edf9;font:750 14px system-ui}
+.clubTabs{display:flex;gap:6px;overflow:auto;padding:6px 0 14px}
+.clubTabs button{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.clubTabs [aria-pressed=true]{background:#fcdc4b;color:#102037}
+#squadBoard,.card,.hw{background:linear-gradient(135deg,#0d2841,#071728);border:1px solid #9edbff33}
+#squadBoard .turf{box-shadow:inset 0 0 70px #001c2c80}
+@media(max-width:680px){#menu{background:#041425df}#menu .pan{padding:14px}}
