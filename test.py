@@ -6,6 +6,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  shutil.copy('style.css',p.parent)
  p.write_text(h.replace('</body>',"""<script>
 let out=[];try{
+if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
@@ -26,7 +27,7 @@ for(const fps of [30,60,120]){
     throw Error('motion '+fps);
   }
   if(Math.cos(runner.bodyAngle-rad)<.995)throw Error('direction '+angle);
-  G.render(0);
+  if(!WANT3D||angle===135)G.render(0);
  }
  G.openHub();
 }
@@ -110,7 +111,7 @@ if(BALANCE){
  out.push(totals);
 }
 for(let i=0;i<14;i++){
-G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.render(0);
+G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;if(!WANT3D||i===0||i===13)G.render(0);
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
 if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
@@ -120,6 +121,27 @@ document.querySelector('[data-a=back]').click();document.querySelector('#practic
 G.render(0);__sim(180);goalScored(__S().T[0]);__sim(240);__S().clock=90;__sim(150);
 document.querySelector('#highlights button').click();
 if(document.querySelector('#highlights canvas').hidden)throw Error('replay');
+if(WANT3D){
+ const live=__S(),score=live.T.map(t=>t.score).join(),time=live.time,saved=localStorage.superayak_kariyer;
+ const seek=document.querySelector('#filmSeek');
+ document.querySelector('#watch3d').click();
+ const views=new Set();
+ for(const part of [.9,.3,1]){
+  seek.value=Number(seek.max)*part;
+  seek.dispatchEvent(new Event('input'));
+  renderFilm(.016);
+  const pos=world3D.camera.position.toArray();
+  if(!pos.every(Number.isFinite)||!world3D.renderer.info.render.calls||cinema.playing)throw Error('film draw');
+  views.add(pos.join());
+  document.querySelector('#filmAngle').click();
+ }
+ document.querySelector('#filmToggle').click();
+ renderFilm(.02);
+ if(!cinema.playing||views.size!==3||cinema.time<=cinema.start)throw Error(['film seek',cinema.playing,views.size,cinema.start,cinema.time,cinema.end]);
+ window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));
+ if(cinema||!document.querySelector('#end').classList.contains('on')||__S()!==live||live.time!==time||
+   live.T.map(t=>t.score).join()!==score||saved!==localStorage.superayak_kariyer)throw Error('film state');
+}
 if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
 document.querySelector('#quit2').click();
 document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
@@ -146,8 +168,8 @@ PRO=saved;
 if(!validPro()||PRO.played!==14||PRO.season!==2)throw Error('reload');
 G.openHub();G.startCareer();G.render(0);
 if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
-}catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
- r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=120)
+}catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("WANT3D",str("--webgl" in sys.argv).lower()).replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=180)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])

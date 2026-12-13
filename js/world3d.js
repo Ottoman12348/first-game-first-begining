@@ -84,7 +84,7 @@ function makeWorld3D(canvas) {
    pin.set(x,z,y).project(camera);
    return [(pin.x+1)*W/2,(1-pin.y)*H/2,pin.z];
  }
- function frame(dt){
+ function frame(dt,S,film=null){
    const scale=Math.min(DPR,1.5,Math.sqrt(2200000/(W*H)));
    const w=Math.round(scale*W),h=Math.round(scale*H);
    if(!w||!h)return;
@@ -92,17 +92,31 @@ function makeWorld3D(canvas) {
    const reset=previous!==S;
    if(reset){
     previous=S;
-    stadium.prepare();
+    stadium.prepare(S);
     sun.color.set(S.th.night?0xe2edff:0xffecd2);
    }
    const b=S.ball,aspect=W/H;
    camera.aspect=aspect;
    camera.fov=39;
    const demo=S.mode==='demo',show=demo&&$('#menu').classList.contains('on');
-   const hero=squad.update(show);
-   stadium.update();
+   const hero=squad.update(show,S);
+   stadium.update(S);
    const goal=S.phase==='goal'&&S.goalBy&&S.stT<2.65;
-   if(show){
+   if(film){
+    const d=film.goal.dir;
+    const gx=d>0?FW:0;
+    const h=b.z+.45;
+    if(film.angle===0){
+      pos.set(b.x-d*12,4.7+b.z*.45,b.y+5);
+      focus.set(b.x+1.1*d,h+.5,b.y);
+    }else if(film.angle===1){
+      pos.set(b.x-d*3,3.1+b.z*.55,b.y+11);
+      focus.set(b.x,h+.48,b.y);
+    }else{
+      pos.set(gx+d*5.4,3.8,FH/2+3.6);
+      focus.set(b.x,h,b.y);
+    }
+   }else if(show){
     // Menüde seçilen kulübün oyuncusunu saha kenarından göster.
     const dx=Math.min(1.25,Math.max(.96,(420/W)*2.4));
     const a=.31*Math.sin(S.time*.32);
@@ -132,7 +146,7 @@ function makeWorld3D(canvas) {
    camera.lookAt(focus);
    camera.updateProjectionMatrix();camera.updateMatrixWorld();
    renderer.render(scene,camera);
-   if(demo)return;
+   if(demo||film)return;
    setScreen();
    weather(S.paused?0:dt);
    const v=ctx.createRadialGradient(W/2,H*.46,0,W/2,H*.46,Math.hypot(W,H)*.56);

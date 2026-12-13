@@ -48,7 +48,7 @@ function makeStadium3D({T,V,scene,node,mesh,batch,paint,plane,dispose}){
   });
   plane(root,114,76,texture,48,0,30,-half);
  }
- function crowdTexture(){
+ function crowdTexture(S){
   return paint(2048,320,(c,w,h)=>{
    const rnd=rngOf(776);
    for(let j=0;j<13;j++){
@@ -68,7 +68,7 @@ function makeStadium3D({T,V,scene,node,mesh,batch,paint,plane,dispose}){
    }
   });
  }
- function signs(){
+ function signs(S){
   return paint(2048,96,(c,w,h)=>{
    const words=['SÜPER AYAK','★   7 × 7   ★',S.T[0].kit.ad.toLocaleUpperCase('tr'),'OYUN SENİN'];
    for(let i=0;i<4;i++){
@@ -80,11 +80,11 @@ function makeStadium3D({T,V,scene,node,mesh,batch,paint,plane,dispose}){
    c.fillStyle='#0003';for(let i=0;i<h;i+=4)c.fillRect(0,i,w,1);
   });
  }
- function buildStands(th){
+ function buildStands(th,S){
   const stands=batch(root,false), {tree,part}=stands;
   const lit=th.rim||'#b3edff';
-  const fans=crowdTexture();fans.wrapS=T.RepeatWrapping;fans.repeat.x=2;
-  ribbon=signs();ribbon.wrapS=T.RepeatWrapping;ribbon.repeat.x=4;
+  const fans=crowdTexture(S);fans.wrapS=T.RepeatWrapping;fans.repeat.x=2;
+  ribbon=signs(S);ribbon.wrapS=T.RepeatWrapping;ribbon.repeat.x=4;
   const trim=paint(2048,96,(c,w,h)=>{
    c.fillStyle=th.rim==='#ff8759'?'#9e293b':'#08436f';c.fillRect(0,0,w,h);
    c.fillStyle=lit;c.fillRect(0,0,w,7);c.fillRect(0,h-7,w,7);c.font='900 italic 48px system-ui';c.textAlign='center';
@@ -176,7 +176,7 @@ function makeStadium3D({T,V,scene,node,mesh,batch,paint,plane,dispose}){
   root.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:0xe7f7ff,transparent:true,opacity:.49,depthWrite:false})));
   nets.push({attr,points,bx,dir,i,active:false});
  }
- function prepare(){
+ function prepare(S){
   const th=S.th,key=S.T.map(t=>t.kit.k).join('/');
   if(th===theme&&key===teamKey)return;
   theme=th;teamKey=key;dispose(root);
@@ -190,9 +190,9 @@ function makeStadium3D({T,V,scene,node,mesh,batch,paint,plane,dispose}){
    c.fillStyle=grad;c.fillRect(0,0,16,512);
   });
   mesh(root,new T.SphereGeometry(205,24,22),new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false}),48,0,30);
-  field(th);buildStands(th);
+  field(th);buildStands(th,S);
  }
- function update(){
+ function update(S){
   ribbon.offset.x=S.time*.008;
   flags.forEach((m,i)=>m.rotation.y=Math.sin(S.time*4+i)*.38+.35);
   const score=S.T[0].kit.k+'   '+S.T[0].score+'  :  '+S.T[1].score+'   '+S.T[1].kit.k;

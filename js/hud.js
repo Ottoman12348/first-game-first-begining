@@ -676,7 +676,7 @@ function render(rdt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
   if(world3D){
-    world3D.frame(rdt);
+    world3D.frame(rdt,S);
     return;
   }
   drawPitch();
