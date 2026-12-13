@@ -229,11 +229,14 @@ function doPass(p, kind, q, pw) {
   p.kp = hp ? pw : CL(d / 40, 0.2, 0.8);
   if (kind === 'long' || kind === 'cross') p.kp = Math.max(p.kp, 0.6);
   if (lof) {
+    // Havadan pas alttan falsolu gider: süzülür ve indiği yerde fazla kaçmaz.
     const vh = CL(8 + d * 0.33, 10, 19) * (hp ? 0.95 + pw * 0.1 : 1),
-      T = flightT(d, vh);
+      T = flightT(d, vh),
+      ts = -R(1.5, 3) * (0.8 + p.pas * 0.4);
     b.vx = Math.cos(ang) * vh;
     b.vy = Math.sin(ang) * vh;
-    b.vz = (GRAV * T) / 2;
+    b.vz = ((GRAV + ts) * T) / 2;
+    b.ts = ts;
   } else {
     const ve = kind === 'through' ? thrV || 3.5 : hp ? 6 + pw * 5 : 7,
       v = passSpeed(d * (1 + gs() * err * (hum ? 0.5 : 1.5)), ve);
@@ -282,7 +285,10 @@ function doShoot(p, pw, aim, key = 'KeyS') {
   p.kp = pw;
   b.vx = Math.cos(ang) * sp;
   b.vy = Math.sin(ang) * sp;
-  b.vz = low ? 0.55 : Math.min(11, (h + (GRAV * T * T) / 2) / T);
+  // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer; plase hafif, yerden şut falsosuz.
+  const ts = low ? 0 : placed ? R(0.5, 1.5) : pw * R(1, 4.5) * (0.7 + p.sht * 0.5);
+  b.vz = low ? 0.55 : Math.min(11.5, (h + ((GRAV + ts) * T * T) / 2) / T);
+  b.ts = ts;
   b.spin = spin;
   b.shotBy = t;
   t.st.sut++;

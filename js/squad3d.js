@@ -37,6 +37,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     new T.SphereGeometry(0.255, 28, 20),
     new T.MeshStandardMaterial({ roughness: 0.53 }),
   );
+  // Top yuvarlanırken gittiği yöne dik eksen etrafında döner (kaymadan yuvarlanma).
+  const roll = { x: null, y: 0, axis: new T.Vector3(), turn: new T.Quaternion() };
   const patchGeo = new T.CircleGeometry(0.101, 5);
   const dark = new T.MeshStandardMaterial({ color: 0x101928 });
   const phi = (1 + Math.sqrt(5)) / 2;
@@ -469,7 +471,20 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const b = S.ball;
     football.position.set(b.x, 0.254 + b.z, b.y);
     if (show) football.position.set(47.99, 0.57 + 0.315 * (1 - Math.cos(S.time * 4.6)), 30.56);
-    football.rotation.set(b.rot * 0.55, b.rot * 0.21, -b.rot);
+    {
+      const x = football.position.x,
+        y = football.position.z,
+        mx = roll.x === null ? 0 : x - roll.x,
+        my = y - roll.y,
+        md = Math.hypot(mx, my);
+      if (md > 1e-5 && md < 3) {
+        roll.axis.set(my / md, 0, -mx / md);
+        roll.turn.setFromAxisAngle(roll.axis, md / 0.255);
+        football.quaternion.premultiply(roll.turn);
+      }
+      roll.x = x;
+      roll.y = y;
+    }
     football.material.color.set(S.th.ball || '#ffffff');
     spot.position.set(football.position.x, 0.014, football.position.z);
     spot.scale.setScalar(1 + football.position.y * 0.09);
