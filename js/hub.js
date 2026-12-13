@@ -79,16 +79,18 @@ function hubHTML(){
   ${rev}
   <div class="box"><h3>HAFTA ${PRO.week+1} / ${PRO.fx.length} · ${home?'İÇ SAHA':'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
    <div class="next"><div class="vs"><div class="tm">${kitSw(kit)}${esc(kit.ad)}<small>Güç ${my}</small>${rarDots(mine)}</div><b>VS</b><div class="tm">${kitSw(o)}${esc(o.ad)}<small>Güç ${rt}</small>${rarDots(opp)}</div></div>
-   <button class="play" data-a="play">Oyna</button></div><div class="path">${weeks}</div>${lr}</div>
-  <div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}</div>
+   <button class="play" data-a="play">Oyna</button></div><div class="path">${weeks}</div><p class="desc"><b class="gold">Haftanın hedefi · +60 altın</b><br>${mission()[0]}</p>${lr}</div>
+  <div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}
+  ${PRO.history?.length?`<details><summary>Son sezonlar</summary>${PRO.history.map(h=>`<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>`:''}</div>
   <div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
   <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs||'<div class="desc">Yedek yok.</div>'}</div></div></div>
  <div style="display:flex;flex-direction:column;gap:14px">
   <div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r'+HSEL,84,96,'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr"><button class="mini" data-a="face-ed">Yüzü düzenle</button></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
-   ${xiAct}
+   ${recordHTML(sp.record)}${xiAct}
    <div class="desc" style="margin-bottom:10px">${sp.pts?`<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.`:'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
    ${stats}${promo}</div>
+  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Her hafta üç yeni aday. Almak için fiyatı seç.</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><div class="pks">${packs}</div>${full?`<div class="desc" style="margin-top:8px">Kadro dolu (${SQMAX}). Yeni paket için ilk 7 dışındaki bir oyuncuyu sat.</div>`:''}</div>
   <div class="box"><h3>ENDERLİK VE GÜÇ BAREMİ</h3>${legend}</div>
   <div class="box"><h3>SAHALAR</h3><div class="thl">${THORDER.map(k=>`<div class="${PRO.unlocked.includes(k)?'':'x'}">${THEMES[k].ad}<small>${PRO.unlocked.includes(k)?'Hızlı maçta açık':'Bu sahada deplasmanda kazan, açılsın'}</small></div>`).join('')}</div></div>
@@ -107,9 +109,10 @@ $('#hubIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)r
  else if(a==='pt'){const k=b.dataset.k;if(sp.pts>0&&sp.st[k]<RAR[sp.rar].cap){sp.pts--;sp.st[k]++}}
  else if(a==='tr'){const k=b.dataset.k,c=trainCost(sp.st[k]);if(PRO.coins>=c&&sp.st[k]<RAR[sp.rar].cap){PRO.coins-=c;sp.st[k]++}}
  else if(a==='promo'){const pr=PROMO[sp.rar];if(sp.rar<4&&sp.lvl>=pr.lvl&&PRO.coins>=pr.cost){PRO.coins-=pr.cost;sp.rar++;const c=RAR[sp.rar].cap;for(const k in sp.st)sp.st[k]=Math.min(c,sp.st[k]+2);SFX.play('sihir')}}
+ else if(a==='buy')buy(+b.dataset.i);
  else if(a==='pack'){const k=+b.dataset.p,p=PACKS[k];if(PRO.coins>=p.cost&&PRO.squad.length<SQMAX){PRO.coins-=p.cost;const np=rollPack(k);PRO.squad.push(np);HNEW=np;HSEL=PRO.squad.length-1;SFX.play(np.rar>=3?'roket':'sihir');$('#hub').scrollTop=0}}
  else if(a==='xi'){const k=+b.dataset.k;if(PRO.xi.indexOf(HSEL)<0&&SLOTPOS[k]===sp.pos){PRO.xi[k]=HSEL;HNEW=null}}
- else if(a==='sell'){if(PRO.xi.indexOf(HSEL)<0&&PRO.squad.length>SQMIN){PRO.coins+=sellOf(sp);PRO.squad.splice(HSEL,1);PRO.xi=PRO.xi.map(j=>j>HSEL?j-1:j);HSEL=PRO.xi[4];HNEW=null}}
+ else if(a==='sell'){if(PRO.xi.indexOf(HSEL)<0&&PRO.squad.length>SQMIN&&confirm(sp.name+' satılsın mı?')){PRO.coins+=sellOf(sp);PRO.squad.splice(HSEL,1);PRO.xi=PRO.xi.map(j=>j>HSEL?j-1:j);HSEL=PRO.xi[4];HNEW=null}}
  else if(a==='keep')HNEW=null;
  else if(a==='reset')HCONF=true;else if(a==='reset0')HCONF=false;
  else if(a==='reset2'){
