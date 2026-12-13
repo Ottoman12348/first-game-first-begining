@@ -34,6 +34,16 @@ for(const th of ['ayisigi','kizil']){
  CFG.th=th;newMatch('quick');G.render(0);__sim(125);G.render(0);
  if(__S().th!==THEMES[th]||__S().intro)throw Error('arena');
 }
+for(const fps of [30,60,120]){
+ newMatch('quick');
+ const s=__S(),b=s.ball;
+ s.phase='live';s.time=1;
+ Object.assign(b,{owner:null,x:FW-1,y:FH/2,z:1,vx:24,vy:0,vz:0,last:s.T[0].pl[6]});
+ SFX.log=[];
+ for(let i=0;i<fps/5;i++){s.time+=1/fps;ballUpdate(1/fps)}
+ if(!s.netHits?.[1]||b.vx>=0||s.T[0].score!==1)throw Error('net '+fps);
+ G.render(0);
+}
 CFG.th='stadyum';G.openHub();
 let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');

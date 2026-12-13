@@ -589,10 +589,28 @@ function netGrid(fn, n) {
   ctx.lineWidth = 1;
   ctx.stroke();
 }
+function netSurface(side,bx,th) {
+ const hit=S.netHits?.[side];
+ const age=hit?S.time-hit.at:99;
+ const stretch=age<1.4?(side?1:-1)*CL(hit.imp/23,0,1)*Math.exp(-3.8*age)*Math.sin(age*19):0;
+ function node(u,v){
+  const y=GY1+u*GW,z=v*th;
+  const bend=stretch?stretch*Math.exp(-.42*(y-hit.y)**2-.65*(z-hit.z)**2)*Math.sin(PI*u)*Math.sin(PI*v):0;
+  return [bx+bend,y,z];
+ }
+ netGrid(u=>{
+  if(!stretch)return seg3(node(u,0),node(u,1));
+  for(let j=0;j<6;j++)seg3(node(u,j/6),node(u,(j+1)/6));
+ },18);
+ netGrid(v=>{
+  if(!stretch)return seg3(node(0,v),node(1,v));
+  for(let j=0;j<18;j++)seg3(node(j/18,v),node((j+1)/18,v));
+ },6);
+}
 function goalBack(side) {
   const gx = side ? FW : 0,
     s = side ? 1 : -1,
-    wob = S.net[side] * Math.sin(S.time * 38) * 0.35,
+    wob = S.net[side] * Math.sin(S.time * 28) * 0.055,
     bx = gx + s * (NET + wob),
     th = GH * 0.8;
   poly(
@@ -613,12 +631,7 @@ function goalBack(side) {
     ],
     'rgba(255,255,255,.08)',
   );
-  netGrid((u) => {
-    seg3([bx, GY1 + u * GW, 0], [bx, GY1 + u * GW, th]);
-  }, 18);
-  netGrid((u) => {
-    seg3([bx, GY1, u * th], [bx, GY2, u * th]);
-  }, 6);
+  netSurface(side,bx,th);
   poly(
     [
       [gx, GY1, 0],
@@ -648,7 +661,7 @@ function goalBack(side) {
 function goalFront(side) {
   const gx = side ? FW : 0,
     s = side ? 1 : -1,
-    wob = S.net[side] * Math.sin(S.time * 38) * 0.35,
+    wob = S.net[side] * Math.sin(S.time * 28) * 0.055,
     bx = gx + s * (NET + wob),
     th = GH * 0.8;
   poly(
