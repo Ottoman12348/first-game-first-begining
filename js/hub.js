@@ -273,7 +273,7 @@ function hubHTML() {
   const lastS = PRO.last
     ? `<div class="desc" style="margin-bottom:10px">Geçen sezon (${PRO.last.season}) ${PRO.last.pos}. oldun.</div>`
     : '';
-  return `<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="back" data-a="back">Ana menü</button></div>
+  return `<div class="hh">${kitSw(kit)}<h2>${esc(kit.ad)}</h2><span class="pill">Sezon ${PRO.season}</span><span class="pill">${coinTx(PRO.coins)}</span><span class="pill">Şampiyonluk ${PRO.cups}</span><span class="sp"></span><button class="mini y" data-a="board">Kadroyu düzenle</button><button class="back" data-a="back">Ana menü</button></div>
  <div class="grid2"><div style="display:flex;flex-direction:column;gap:14px">
   ${rev}
   <div class="box"><h3>HAFTA ${PRO.week + 1} / ${PRO.fx.length} · ${home ? 'İÇ SAHA' : 'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
@@ -328,6 +328,7 @@ $('#hubIn').onclick = (e) => {
     sp = PRO && selP();
   SFX.init();
   SFX.play('kick', 0.3);
+  if(a==='board'){openBoard();return}
   if (a === 'back') {
     show('#hub', false);
     show('#menu', true);

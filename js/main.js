@@ -117,6 +117,7 @@ $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
   const c = e.code;
+  if(board.open)return;
   if (ED && c === 'Escape') {
     edClose();
     return;

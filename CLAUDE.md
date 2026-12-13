@@ -27,6 +27,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Normal kamera 16:9 ekranda yaklaşık 48 metre genişlik gösterir. Takip yumuşatıldı ve çim renkleri dengelendi.
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
+- Kariyer → Kadroyu düzenle ekranında kartlarla değişim, otomatik 7 ve üç diziliş var.
 - **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
   - Her takımda 12 kişi (7 as + 5 yedek): 10 Sıradan + 2 Normal. Aynı takımda en az 10 farklı oyuncu tipi olur.
   - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
@@ -80,3 +81,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Sağ, sol ve çapraz dönüşler yumuşatıldı. Chrome testine 30, 60 ve 120 FPS için yön ve gövde kontrolleri eklendi.
 - 2026-12-13, Claude: 19 oyuncu tipi için Meshy görsel komutları rehberi (`MESHY_OYUNCU_KOMUTLARI.md`) eklendi.
 - 2026-12-13, Codex: Kulüpler yenilendi, sabit formalar ve 16 seçilebilir yüz eklendi. Eski özel forma bilgileri saklanır ancak kullanılmaz.
+- 2026-12-13, Codex: Kartlı saha ve yedek listesi ile maça yansıyan 2–3–1, 2–1–3 ve 3–2–1 dizilişleri eklendi.
