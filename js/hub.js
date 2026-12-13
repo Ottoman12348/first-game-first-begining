@@ -112,5 +112,12 @@ $('#hubIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)r
  else if(a==='sell'){if(PRO.xi.indexOf(HSEL)<0&&PRO.squad.length>SQMIN){PRO.coins+=sellOf(sp);PRO.squad.splice(HSEL,1);PRO.xi=PRO.xi.map(j=>j>HSEL?j-1:j);HSEL=PRO.xi[4];HNEW=null}}
  else if(a==='keep')HNEW=null;
  else if(a==='reset')HCONF=true;else if(a==='reset0')HCONF=false;
- else if(a==='reset2'){PRO=null;HCONF=false;HNEW=null;try{localStorage.removeItem(PKEY)}catch(e){}}
+ else if(a==='reset2'){
+  try{
+   if(lastSave!==localStorage.getItem(PKEY))throw Error();
+   if(lastSave)localStorage.setItem(backupKey,lastSave);
+   localStorage.removeItem(PKEY);
+   PRO=lastSave=HNEW=null;HCONF=false;
+  }catch{warnSave('Yedek alınamadı veya kayıt değişti. Sıfırlama iptal edildi.')}
+ }
  if(PRO)savePro();renderHub()};

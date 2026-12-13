@@ -22,6 +22,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-13)
+- 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
   - Her takımda 12 kişi (7 as + 5 yedek): 10 Sıradan + 2 Normal. Aynı takımda en az 10 farklı oyuncu tipi olur.
   - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
@@ -54,3 +55,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Claude için her değişiklikten sonra commit atma kuralı eklendi.
 - 2026-12-13, Codex: İki talimat dosyasına da commit mesajlarına [Codex] veya [Claude] ile başlama kuralı eklendi.
 - 2026-12-13, Codex: Oyun 16 JavaScript dosyasına ayrıldı, ayrı Chrome profiliyle sezon testi eklendi.
+- 2026-12-13, Codex: Kayıt yuvaları, yedek ve çakışma kontrolü eklendi. Kapalı yeteneklerin tanıtımı ve enerji çubukları gizlendi.

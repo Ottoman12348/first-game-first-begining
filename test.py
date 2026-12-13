@@ -7,7 +7,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  p.write_text(h.replace('</body>',"""<script>
 let out=[];try{
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
-let pr=G.pro();out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
+let pr=G.pro();
+pr.coins++;G.savePro();
+if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
+out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
 for(let i=0;i<14;i++){
 G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.render(0);
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);

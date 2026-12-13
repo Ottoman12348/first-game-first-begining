@@ -1,4 +1,7 @@
 'use strict';
+$('#slots').value=slot;
+$('#slots').onchange=e=>{location.hash=e.target.value;location.reload()};
+$('#restore').onclick=restorePrevious;
 function show(id,on){$(id).classList.toggle('on',on)}
 function startMatch(){SFX.init();if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.resume();newMatch('quick');show('#menu',false);show('#end',false);show('#pause',false);show('#touch',TOUCH);banner('BAŞLA!','#ffd23f',S.T[0].kit.ad+' - '+S.T[1].kit.ad);SFX.play('whistle')}
 function toMenu(){newMatch('demo');show('#end',false);show('#pause',false);show('#touch',false);show('#menu',true);drawMenu()}

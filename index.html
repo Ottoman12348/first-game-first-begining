@@ -17,8 +17,9 @@
 <div id="menu" class="ov on">
  <div class="pan">
   <h1>Süper Ayak</h1>
-  <p class="sub">Yetenekli 2D futbol. Roket şut çek, sihirli pas at, hayalet gibi çalım geç.</p>
+  <p class="sub">7’ye 7 futbol · Takımını kur, ligde zirveye çık.</p>
   <button class="go2" id="toHub">Kariyer<small id="hubSub">Takımını kur, oyuncularını geliştir, kupayı kazan</small></button>
+  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
   <div class="sep">Hızlı maç</div>
   <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
   <div><div class="lab">Rakip</div><div class="teams" id="opps"></div></div>
@@ -75,13 +76,14 @@
  if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999;background:#3a0d12;color:#fff;border:2px solid #ff6b6b;border-radius:12px;padding:12px 14px;font:600 14px/1.4 sans-serif;white-space:pre-wrap;max-height:45vh;overflow:auto';
   d.innerHTML='<b style="color:#ff9b9b">Oyunda bir hata oluştu.</b> Bu kutunun ekran görüntüsünü Claude\'a gönder.<div id="errTx" style="margin:6px 0;font:12px monospace"></div><button id="errReset" style="font:700 14px sans-serif;padding:6px 12px;border-radius:8px;border:0;cursor:pointer">Ayarları sıfırla ve yeniden yükle</button> <button id="errClose" style="font:700 14px sans-serif;padding:6px 12px;border-radius:8px;border:0;cursor:pointer">Kapat</button>';
   (document.body||document.documentElement).appendChild(d);
-  document.getElementById('errReset').onclick=function(){try{var k=localStorage.getItem('superayak_kariyer');if(k)localStorage.setItem('superayak_kariyer_yedek',k);localStorage.removeItem('superayak');localStorage.removeItem('superayak_kariyer')}catch(e){}location.reload()};
+  document.getElementById('errReset').onclick=function(){try{localStorage.removeItem('superayak')}catch(e){}location.reload()};
   document.getElementById('errClose').onclick=function(){d.remove()}}
  document.getElementById('errTx').textContent+=msg+'\n'}
  window.__showErr=showErr;
  window.addEventListener('error',function(e){showErr((e.message||'hata')+(e.lineno?'  (satır '+e.lineno+')':'')+(e.error&&e.error.stack?'\n'+String(e.error.stack).split('\n').slice(0,3).join('\n'):''))});
  window.addEventListener('unhandledrejection',function(e){showErr('Promise: '+(e.reason&&e.reason.message||e.reason))})})();
 </script>
+<button hidden id="saveWarning" role="alert" onclick="this.hidden=true"></button>
 <script src="js/core.js"></script>
 <script src="js/career.js"></script>
 <script src="js/audio.js"></script>
