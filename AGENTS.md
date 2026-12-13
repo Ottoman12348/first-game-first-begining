@@ -7,3 +7,4 @@ Bu projede iki yapay zekâ birlikte çalışıyor: Codex ve Claude.
 - Bir değişiklik yaptıktan sonra `CLAUDE.md` dosyasının sonundaki "Son değişiklikler" bölümüne bir satır ekle. Satırda tarih, "Codex" ve ne değiştirdiğin kısaca yazsın. Oyunun durumu değiştiyse "Oyunun şu anki durumu" bölümünü de güncelle.
 - Değişiklik yapmadan önce dosyayı yeniden oku, çünkü Claude onu az önce değiştirmiş olabilir.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
+- Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
