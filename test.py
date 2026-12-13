@@ -30,7 +30,11 @@ if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
 if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
 out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
-document.querySelector('[data-a=back]').click();document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
+document.querySelector('[data-a=back]').click();document.querySelector('#practice').click();
+G.render(0);__S().clock=90;__sim(150);
+if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
+document.querySelector('#quit2').click();
+document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
 for(const key of ['KeyA','KeyC','Space']){
  const s=__S();
  s.demo=true;s.T[0].human=false;

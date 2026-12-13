@@ -9,17 +9,36 @@ function togglePause(){if(!S||S.demo||S.phase==='over')return;S.paused=!S.paused
 function showEnd(){const A=S.T[0],B=S.T[1];$('#eScore').textContent=A.score+' - '+B.score;
  $('#eRes').textContent=A.score>B.score?'Kazandın!':A.score<B.score?'Kaybettin, rövanş zamanı':'Berabere';$('#eRew').innerHTML='';
  const car=S.mode==='career';$('#again').textContent=car?'Kariyere dön':'Rövanş';$('#again').onclick=car?openHub:startMatch;if(car)careerEnd();
+ if(S.mode==='practice'){
+  $('#again').textContent='Tekrar çalış';
+  $('#again').onclick=()=>$('#practice').click();
+  $('#eRes').textContent=(Number(A.st.pasOk>=5)+Number(A.st.isa>=2)+Number(A.score>=1))+' / 3 hedef · '+A.st.pasOk+' pas · '+A.st.isa+' isabet · '+A.score+' gol';
+ }
  const tp=A.st.pos+B.st.pos||1,pa=s=>s.pas?Math.round(s.pasOk/s.pas*100):0;
- const rows=[['Şut',A.st.sut,B.st.sut,''],['İsabetli şut',A.st.isa,B.st.isa,''],['Pas isabeti',pa(A.st),pa(B.st),'%'],['Topa sahip olma',Math.round(A.st.pos/tp*100),Math.round(B.st.pos/tp*100),'%']];
+ const rows=[['Başarılı pas',A.st.pasOk,B.st.pasOk,''],['Şut',A.st.sut,B.st.sut,''],['İsabetli şut',A.st.isa,B.st.isa,''],['Pas isabeti',pa(A.st),pa(B.st),'%'],['Topa sahip olma',Math.round(A.st.pos/tp*100),Math.round(B.st.pos/tp*100),'%']];
  $('#eRows').innerHTML=rows.map(r=>{const s=(r[1]+r[2])||1;return`<div class="row"><div class="t"><span>${r[1]}${r[3]}</span><span>${r[0]}</span><span>${r[2]}${r[3]}</span></div><div class="bar"><i style="width:${r[1]/s*100}%;background:${A.kit.c1}"></i><i style="width:${r[2]/s*100}%;background:${B.kit.c1}"></i></div></div>`}).join('');
  show('#touch',false);show('#end',true)}
-$('#start').onclick=startMatch;$('#again').onclick=startMatch;$('#toHub').onclick=()=>{SFX.init();openHub()};$('#quit1').onclick=toMenu;$('#quit2').onclick=toMenu;$('#resume').onclick=togglePause;$('#tp').onclick=togglePause;
+$('#launch').onclick=startMatch;
+$('#start').onclick=startMatch;
+$('#sound').checked=!CFG.mute;
+SFX.setMute(!!CFG.mute);
+$('#sound').onchange=()=>{CFG.mute=!$('#sound').checked;SFX.setMute(CFG.mute);save()};
+$('#tips').checked=CFG.tips!==false;
+$('#tips').onchange=()=>{CFG.tips=$('#tips').checked;save()};
+$('#practice').onclick=()=>{
+ startMatch();
+ S.mode='practice';S.dur=90;S.D=DIFF[0];
+ S.banners.length=0;
+ kickoff(S.T[0]);
+ banner('ANTRENMAN','#ffd23f','5 pas · 2 isabetli şut · 1 gol');
+};
+$('#again').onclick=startMatch;$('#toHub').onclick=()=>{SFX.init();openHub()};$('#quit1').onclick=toMenu;$('#quit2').onclick=toMenu;$('#resume').onclick=togglePause;$('#tp').onclick=togglePause;
 addEventListener('keydown',e=>{const c=e.code;
  if(ED&&c==='Escape'){edClose();return}
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c)&&!$('#menu').classList.contains('on'))e.preventDefault();
  if(!K[c])PR[c]=true;K[c]=true;
- if(!e.repeat&&(c==='KeyP'||c==='Escape'))togglePause();if(c==='KeyM'){SFX.setMute(!SFX.mute);if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
+ if(!e.repeat&&(c==='KeyP'||c==='Escape'))togglePause();if(c==='KeyM'){$('#sound').checked=SFX.mute;$('#sound').onchange();if(S&&!S.demo)toast(SFX.mute?'Ses kapalı':'Ses açık')}});
 addEventListener('keyup',e=>{K[e.code]=false;UP[e.code]=true});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.demo&&!S.paused&&S.phase!=='over')togglePause()});
