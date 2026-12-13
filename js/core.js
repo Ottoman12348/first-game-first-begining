@@ -20,7 +20,7 @@ const FW = 96,
   FH = 60,
   GW = 7.4,
   GH = 2.44,
-  TILT = 0.74,
+  TILT = 0.79,
   GRAV = 14.5,
   NET = 1.8,
   RK = 0.42,
@@ -618,7 +618,7 @@ function genXI(rng, names, off) {
 const THEMES = {
   mahalle: {
     ad: 'Mahalle Sahası',
-    g: ['#57b346', '#64c252'],
+    g: ['#60a65e', '#69b067'],
     mows: ['wide', 'stripe'],
     apron: '#8d7d60',
     line: 'rgba(255,255,255,.82)',
@@ -656,7 +656,7 @@ const THEMES = {
   },
   yagmur: {
     ad: 'Yağmurlu Akşam',
-    g: ['#2c8a3e', '#37994a'],
+    g: ['#338358', '#3c8d60'],
     mows: ['diag', 'stripe'],
     apron: '#24602e',
     line: 'rgba(255,255,255,.85)',
@@ -671,7 +671,7 @@ const THEMES = {
   },
   gece: {
     ad: 'Gece Maçı',
-    g: ['#2f9f48', '#3cb257'],
+    g: ['#40965e', '#4aa369'],
     mows: ['stripe', 'ring', 'check'],
     apron: '#2b6e37',
     line: 'rgba(255,255,255,.95)',
@@ -682,7 +682,7 @@ const THEMES = {
   },
   stadyum: {
     ad: 'Büyük Stadyum',
-    g: ['#30a74a', '#3fbb59'],
+    g: ['#439e65', '#50aa70'],
     mows: ['check', 'stripe', 'diag', 'ring'],
     apron: '#2b6e37',
     line: 'rgba(255,255,255,.92)',

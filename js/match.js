@@ -222,7 +222,9 @@ function newMatch(mode) {
   S.firstKick = S.T[Math.random() < 0.5 ? 0 : 1];
   kickoff(S.firstKick);
   cam.x = FW / 2;
-  cam.y = FH / 2;
+  cam.y = FH / 2 - 1.25;
+  cam.vx = cam.vy = 0;
+  cam.ppm = cameraScale();
 }
 
 /* ---------- efektler ---------- */

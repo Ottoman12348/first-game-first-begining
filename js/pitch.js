@@ -17,29 +17,38 @@ function circ(x, y, r) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, PI * 2);
 }
+// Kamera yayının konum ve hızını birlikte çöz. Pas kesilince hız bir karede ters dönmez.
+function followAxis(axis, velocity, target, dt) {
+  const rate = 9;
+  const delta = cam[axis] - target;
+  const slope = cam[velocity] + rate * delta;
+  const decay = Math.exp(-rate * dt);
+  cam[axis] = target + (delta + slope * dt) * decay;
+  cam[velocity] = (cam[velocity] - rate * slope * dt) * decay;
+}
+
+function cameraScale() {
+  const base = CL(Math.min(W / 48, H / (34 * TILT)), 12, 52);
+  return base * ([0.82, 1, 1.2][CFG.zoom] || 1);
+}
+
 function updCam(rdt) {
-  const b = S.ball,
-    o = b.owner;
-  let tx = b.x + (o ? o.vx : b.vx) * 0.3,
-    ty = b.y + (o ? o.vy : b.vy) * 0.3;
-  if (S.phase === 'goal') {
-    tx = b.x;
-    ty = b.y;
-  }
-  const k = Math.min(1, rdt * 3.2);
-  cam.x += (tx - cam.x) * k;
-  cam.y += (ty - cam.y) * k;
-  const base = CL(Math.min(W / 40, H / (28 * TILT)), 14, 46),
-    target = base * ([0.78, 1, 1.18][CFG.zoom] || 1) * (S.phase === 'goal' ? 1.18 : 1);
-  cam.ppm += (target - cam.ppm) * Math.min(1, rdt * 2);
-  const vw = W / cam.ppm,
-    vh = H / (cam.ppm * TILT);
-  const x0 = -10 + vw / 2,
-    x1 = FW + 10 - vw / 2;
-  cam.x = x0 > x1 ? FW / 2 : CL(cam.x, x0, x1);
-  const y0 = -13 + vh / 2,
-    y1 = FH + 5.5 - vh / 2;
-  cam.y = y0 > y1 ? (-13 + FH + 5.5) / 2 : CL(cam.y, y0, y1);
+  if (S.paused || !rdt) return;
+  const b = S.ball, carrier = b.owner || b;
+  const goal = S.phase === 'goal';
+  const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(carrier.vx, carrier.vy)));
+  const target = cameraScale() * (goal ? 1.1 : 1);
+  cam.ppm += (target - cam.ppm) * -Math.expm1(-2.8 * rdt);
+  const vw = W / cam.ppm, vh = H / (cam.ppm * TILT);
+  const x0 = -10 + vw / 2, x1 = FW + 10 - vw / 2;
+  const y0 = -13 + vh / 2, y1 = FH + 5.5 - vh / 2;
+  const tx = b.x + carrier.vx * lead;
+  const ty = b.y + carrier.vy * lead - 1.25 - Math.min(2, b.z * 0.4);
+  followAxis('x', 'vx', x0 > x1 ? FW / 2 : CL(tx,x0,x1), rdt);
+  followAxis('y', 'vy', y0 > y1 ? (y0+y1)/2 : CL(ty,y0,y1), rdt);
+  // Dar ekranlarda uzun vuruşlarda bile topu kadrajda tut.
+  cam.x = CL(cam.x, b.x - vw * .38, b.x + vw * .38);
+  cam.y = CL(cam.y, b.y - vh * .38, b.y + vh * .38);
 }
 function setWorld() {
   ctx.setTransform(DPR * cam.ppm, 0, 0, DPR * cam.ppm * TILT, DPR * OX, DPR * OY);
@@ -163,8 +172,11 @@ function drawPitch() {
       ctx.fillRect((i * FW) / 16, 0, FW / 16, FH);
     }
   }
+  ctx.save();
+  ctx.globalAlpha = th.sand ? 0.8 : 0.38;
   ctx.fillStyle = th.sand ? sandP : grassP;
   ctx.fillRect(-10, -5.2, FW + 20, FH + 10.6);
+  ctx.restore();
   if (!th.sand) {
     // ışık: sahanın ortası biraz parlak, kenarlar hafif gölgeli
     const lg = ctx.createRadialGradient(FW / 2, FH / 2, 4, FW / 2, FH / 2, 62);
