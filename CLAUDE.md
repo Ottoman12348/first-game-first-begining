@@ -22,6 +22,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-13)
+- Normal kamera 16:9 ekranda yaklaşık 48 metre genişlik gösterir. Takip yumuşatıldı ve çim renkleri dengelendi.
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
@@ -72,3 +73,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Takım tarzları, kariyer zorluğu, mobil vuruşlar ve maçtan çıkış onayı eklendi.
 - 2026-12-13, Codex: Mobil bilgi ekranı, kayıt okuma testi ve README kullanım rehberi güncellendi.
 - 2026-12-13, Codex: JavaScript ve CSS dosyaları okunabilirlik için Prettier ile biçimlendirildi.
+- 2026-12-13, Codex: Kamera açısı yükseltildi, kadraj genişletildi, sarsıntı ve çim dokusunun kontrastı azaltıldı.

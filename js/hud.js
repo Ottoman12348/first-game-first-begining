@@ -663,8 +663,8 @@ function hud() {
 function render(rdt) {
   if (!S) return;
   updCam(rdt);
-  const shx = (Math.random() - 0.5) * S.shk,
-    shy = (Math.random() - 0.5) * S.shk;
+  const shx = Math.sin(S.time * 42) * S.shk * 0.18,
+    shy = Math.sin(S.time * 57) * S.shk * 0.12;
   OX = W / 2 - cam.x * cam.ppm + shx;
   OY = H / 2 - cam.y * cam.ppm * TILT + shy;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
