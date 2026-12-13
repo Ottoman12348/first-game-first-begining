@@ -114,14 +114,16 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
           c.fillStyle = '#0d1822';
           c.fillRect(x - 1, y + 7, 14, 18);
           c.fillStyle = shirt;
-          c.fillRect(x, y + 9, 12, 13);
+          c.beginPath(); c.roundRect(x,y+8,12,15,4); c.fill();
+          c.fillStyle='#ffffff44';c.fillRect(x+2,y+10,8,2);
+          c.fillStyle=shirt;
           if (rnd() > 0.84) {
             c.fillRect(x - 2, y + 1, 3, 12);
             c.fillRect(x + 11, y, 3, 13);
             c.fillRect(x - 4, y, 20, 3);
           }
           c.fillStyle = skin;
-          c.fillRect(x + 2, y + 3, 8, 8);
+          c.beginPath();c.arc(x+6,y+7,4.6,0,PI*2);c.fill();
           c.fillStyle = '#281e22';
           c.fillRect(x + 2, y + 2, 8, 3);
         }
@@ -270,6 +272,18 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
         glow.position.set(u, high + 4, depth + 9);
         glow.scale.set(22, 16, 1);
         basis.add(glow);
+      }
+    }
+    // İki kulübün saha kenarı kulübeleri ve oyuncu koltukları.
+    for(const [i,x] of [35,61].entries()){
+      const kit=S.T[i].kit;
+      part(tree,'box','#14283c',x,.96,-5.3,10,2,.22);
+      part(tree,'box',kit.c1,x,2.08,-4.39,10.4,.19,2.25);
+      part(tree,'box',kit.c2,x,1.96,-3.3,10.4,.12,.09);
+      for(let n=-4;n<=4;n++){
+        part(tree,'box','#13273d',x+n,.34,-4.3,.75,.62,.75);
+        part(tree,'soft',kit.c1,x+n,.97,-4.65,.4,.64,.18);
+        part(tree,'box',kit.c2,x+n,.68,-4.23,.75,.12,.74);
       }
     }
     nearBatch.sync();

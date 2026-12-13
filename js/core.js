@@ -18,11 +18,11 @@ addEventListener('resize', resize);
 /* ---------- sabitler ---------- */
 const FW = 96,
   FH = 60,
-  GW = 7.4,
-  GH = 2.44,
+  GW = 8.4,
+  GH = 2.95,
   TILT = 0.79,
   GRAV = 14.5,
-  NET = 1.8,
+  NET = 2.25,
   RK = 0.42,
   RA = 1.25;
 const GY1 = FH / 2 - GW / 2,

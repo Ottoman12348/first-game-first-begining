@@ -22,11 +22,11 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - İki takımı da bilgisayara oynatmak için `S.demo=true` yap. Demo kapalıyken kontrol edilen oyuncu klavye bekler.
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
-## Oyunun şu anki durumu (2026-12-13)
+## Oyunun şu anki durumu (2026-12-14)
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
-- Normal kamera 16:9 ekranda yaklaşık 48 metre genişlik gösterir. Takip yumuşatıldı ve çim renkleri dengelendi.
+- 3D yan açılar uzaklaştırıldı. Mini harita kaldırıldı. Kale 8,4 × 2,95 m. Takip yumuşatıldı ve çim renkleri dengelendi.
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - Kariyer → Kadroyu düzenle ekranında kartlarla değişim, otomatik 7 ve üç diziliş var.
@@ -104,3 +104,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Claude: Yapay zekâ düzeltildi: üst üste kafa vuruşu sınırlandı, yavaş top göğüsle alınıyor, oyuncu sırtı dönükken pas atmadan önce dönüyor, kaleci çizgiden çıkıp bire birde forvete çıkıyor, savunma kale ağzına yığılmıyor.
 - 2026-12-14, Claude: Fizik geliştirildi: sert şut üstten falsoyla düşüyor, havadan pas alttan falsoyla süzülüp yerde frenleniyor, hızlı topta ilk dokunuş kaçabiliyor, 3D top gittiği yöne doğru yuvarlanıyor, yavaş bilgisayarda güncelleme küçük adımlara bölünüyor.
 - 2026-12-14, Claude: Taç sonsuz döngüsü (maç başına 9,5 taç), topu taç çizgisinden dışarı sürme, kalecinin fileye girmesi ve hiç kaçmayan şutlar düzeltildi. Baraj, köşeye çelme, top kapma sonrası toparlanma, oyuncu notları ve maçın oyuncusu eklendi.
+- 2026-12-14, Codex: Kamera, kale ölçüleri, tribün ve kulübeler, koşu, virajda eğilme, şut takibi ve kramponlar geliştirildi. Mini harita kaldırıldı.

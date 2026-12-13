@@ -6,7 +6,7 @@ const poseKeys = [
   'bodyAngle',
   'ang',
   'ph',
-  'gait',
+  'gait', 'lean', 'sprintBlend', 'hop', 'thr',
   'dive',
   'head',
   'slide',
