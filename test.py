@@ -1,0 +1,24 @@
+import shutil,sys,json,tempfile,pathlib,subprocess,re
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+ p=pathlib.Path(d)/'test.html'
+ h=re.sub('<link [^>]+>','',pathlib.Path('index.html').read_text(encoding='utf8'))
+ shutil.copytree('js',p.parent/'js')
+ shutil.copy('style.css',p.parent)
+ p.write_text(h.replace('</body>',"""<script>
+let out=[];try{
+let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
+let pr=G.pro();out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
+for(let i=0;i<14;i++){
+G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.render(0);
+for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
+if(s.phase!=='over')throw Error(s.phase);
+s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
+out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
+document.querySelector('[data-a=back]').click();document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode)
+}catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=50)
+ results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
+ assert results,r.stderr[-500:]
+ data=json.loads(results[-1])
+ print(data)
+ assert data[0]==[14,56,12] and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14

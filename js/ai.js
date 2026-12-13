@@ -1,0 +1,88 @@
+'use strict';
+/* ---------- yapay zeka ---------- */
+function maxSpeed(p,run){let s=p.spd*(S.th.pv||1);if(cpuT(p.t))s*=S.D.spd;if(S.ball.owner===p)s*=.9;if(p.boost>0)s*=1.25;if(run>1&&p.stam>5)s*=run;return s}
+function seekTo(p,x,y,run){const dx=x-p.x,dy=y-p.y,d=HY(dx,dy);p.run=run;if(d<.25){p.dvx=p.dvy=0;return}let s=maxSpeed(p,run);if(d<2.5)s*=Math.max(.25,d/2.5);p.dvx=dx/d*s;p.dvy=dy/d*s}
+function homePos(p,has){const t=p.t,b=S.ball,ba=aOf(t,b.x),bb=bOf(t,b.y),f=p.f;
+ let a=has?f.a+.12+(ba-.45)*.6:f.a-.04+(ba-.5)*.55;
+ if(!has&&f.def)a=Math.min(a,Math.max(ba-.05,.1));
+ a=CL(a,.07,has?.88:.75);
+ const q=CL(f.b+(bb-.5)*(has?.3:.45),.05,.95);
+ return toW(t,a,q)}
+function nearestOpp(t,x,y,r,ex){let m=null,md=r;for(const q of other(t).pl){if(q===ex||q.gk)continue;const d=HY(q.x-x,q.y-y);if(d<md){md=d;m=q}}return m}
+const CSLOT=[[9,-5],[7,0],[11,4],[6,6],[12,-1],[8,3]];
+
+function plan(t,dt){const b=S.ball,o=other(t),own=b.owner,live=S.phase==='live';
+ const has=!!own&&own.t===t,oppHas=!!own&&own.t===o,hum=t.human&&!S.demo;
+ let chaser=null;
+ // rakip pası: savunmacılar pasın gideceği yeri hemen bilemez, kısa bir tepki süresinden sonra topa koşar
+ const lateRead=b.passTeam&&b.passTeam!==t&&b.relT<(cpuT(t)?S.D.react*.7:.15);
+ if(!own&&live&&!lateRead){let best=1e9;for(const p of t.pl){if(p.stun>0||p.slide>0||(hum&&p===S.ctrl))continue;if(p.gk&&!inBox(t,b.x,b.y))continue;if(b.special==='roket')continue;if(b.special==='sihir'&&p!==b.intended)continue;
+  const ic=intercept(p);let tt=ic.t;if(p===b.intended)tt*=.4;if(tt<best){best=tt;chaser=p;p.ic=ic}}}
+ let presser=null,cover=null,humNear=false;
+ if(oppHas&&live){const c=t.pl.filter(p=>!p.gk&&!(hum&&p===S.ctrl)&&p.stun<=0).sort((a,q)=>HY(a.x-own.x,a.y-own.y)-HY(q.x-own.x,q.y-own.y));presser=c[0];cover=c[1];
+  if(hum&&S.ctrl&&presser&&HY(S.ctrl.x-own.x,S.ctrl.y-own.y)<HY(presser.x-own.x,presser.y-own.y)+1)humNear=true}
+ for(const p of t.pl){
+  if(hum&&p===S.ctrl)continue;
+  if(p===own){aiCarrier(p,dt);continue}
+  if(p===chaser&&!(hum&&p===S.ctrl)){seekTo(p,p.ic.x,p.ic.y,1.2);continue}
+  if(p.gk){aiGK(p,dt);continue}
+  if(p===presser||p===cover){const gx=ownGoalX(t),dx=gx-own.x,dy=FH/2-own.y,d=HY(dx,dy)||1,dd=HY(p.x-own.x,p.y-own.y);
+   const off=p===cover||humNear?(p===cover?6:3.2):(dd>3?1.6:.9);
+   seekTo(p,own.x+dx/d*off+own.vx*.25,own.y+dy/d*off+own.vy*.25,dd>6?1.15:1);continue}
+  let [tx,ty]=homePos(p,has);
+  if(oppHas||(!own&&b.last&&b.last.t===o)){const m=nearestOpp(t,tx,ty,11,own);if(m){const gx=ownGoalX(t),dx=gx-m.x,dy=FH/2-m.y,d=HY(dx,dy)||1;tx=LE(tx,m.x+dx/d*1.8,.6);ty=LE(ty,m.y+dy/d*1.8,.6)}}
+  if(has){if(p.f.fw||p.f.wing){p.runT-=dt;if(p.runT<=0){p.runT=R(1.5,3);p.runOn=Math.random()<.5}if(p.runOn&&aOf(t,own.x)<aOf(t,p.x)+.1)tx+=t.dir*7}
+   const m=nearestOpp(t,p.x,p.y,3.5,null);if(m)ty+=(p.y>m.y?1:-1)*3}
+  if(S.phase==='restart'){const rt=S.rest;
+   if(rt.type==='korner'&&t===rt.t&&!p.f.def){const s=CSLOT[p.i%6];tx=oppGoalX(t)-t.dir*s[0];ty=FH/2+s[1]}
+   if(rt.type==='korner'&&t!==rt.t){const m=nearestOpp(t,tx,ty,14,rt.p);if(m){tx=m.x+(ownGoalX(t)?1.2:-1.2);ty=m.y}}
+   if(rt.type==='kickoff')tx=t.dir>0?Math.min(tx,FW/2-1.2):Math.max(tx,FW/2+1.2);
+   if(t!==rt.t){const kr=rt.type==='kickoff'?9.3:6.5,dx=tx-b.x,dy=ty-b.y,d=HY(dx,dy);if(d<kr){const ux=d>.01?dx/d:-t.dir,uy=d>.01?dy/d:0;tx=b.x+ux*kr;ty=b.y+uy*kr}}}
+  for(const q of t.pl){if(q===p)continue;const dx=tx-q.x,dy=ty-q.y,d=HY(dx,dy);if(d<5&&d>.01){tx+=dx/d*(5-d)*.5;ty+=dy/d*(5-d)*.5}}
+  seekTo(p,CL(tx,1,FW-1),CL(ty,1,FH-1),HY(tx-p.x,ty-p.y)>10?1.1:.85)}}
+
+function aiCarrier(p,dt){const t=p.t,b=S.ball;
+ if(p.gk&&inBox(t,p.x,p.y)){aiGK(p,dt);return}
+ if(S.phase==='restart'){p.dvx=p.dvy=0;if(S.rest.time>1+S.D.react)restartAction(p);return}
+ const gx=oppGoalX(t),gy=FH/2;let dx=gx-p.x,dy=gy-p.y;const dg=HY(dx,dy)||1;dx/=dg;dy/=dg;
+ if(dg>25){dx=t.dir;dy=(gy-p.y)/FH*.6}
+ let clear=true;
+ for(const q of other(t).pl){const rx=p.x-q.x,ry=p.y-q.y,d=HY(rx,ry);if(d<7){const ah=(q.x-p.x)*dx+(q.y-p.y)*dy;if(ah>-1){clear=false;const w=(7-d)/7*1.4,side=(rx*(-dy)+ry*dx)>=0?1:-1;dx+=-dy*side*w;dy+=dx*side*w}}}
+ if(p.y<4)dy+=(4-p.y)*.3;if(p.y>FH-4)dy-=(p.y-(FH-4))*.3;
+ {const ex=t.dir>0?FW-p.x:p.x;if(ex<6&&Math.abs(p.y-FH/2)>GW/2){dx-=t.dir*(6-ex)*.45;dy+=Math.sign(FH/2-p.y)*(6-ex)*.25}}
+ const L=HY(dx,dy)||1,run=clear?1.2:1,s=maxSpeed(p,run);p.run=run;p.dvx=dx/L*s;p.dvy=dy/L*s;
+ p.think-=dt;if(p.think>0)return;p.think=(S.demo?.32:S.D.react)*R(.8,1.3);
+ const ang=Math.abs(gy-p.y)/Math.max(1,Math.abs(gx-p.x)),pr=pressure(p),sk=SKILLS_ON?SKILLS[p.sk]:null;
+ if(sk&&t.energy>=skv(p).cost){const ex=t.energy>=skv(p).cost+35?1.6:1;
+  if(p.sk==='roket'&&dg<36&&dg>13&&ang<1&&Math.random()<.45*ex&&doSkill(p))return;
+  if(p.sk==='hayalet'&&pr>.4&&frontOpp(p)&&aOf(t,p.x)>.4&&Math.random()<.22*ex&&doSkill(p))return;
+  if(p.sk==='sihir'&&Math.random()<.3*ex){const q=sihirTarget(p);if(q&&aOf(t,q.x)-aOf(t,p.x)>.15&&doSkill(p))return}}
+ const A=p.ai||{};
+ if(dg<14&&ang<1.3){doShoot(p,R(.45,.8),null);return}
+ if(dg<(A.lng?33:26)&&ang<(A.lng?1.1:.9)&&Math.random()<(pr>.5?.35:.55)+(A.lng?.15:0)){doShoot(p,R(.6,.95),null);return}
+ // ortacı: rakip yarı sahada kanattan ceza sahasındaki arkadaşa orta
+ if(A.crs&&aOf(t,p.x)>.68&&Math.abs(p.y-FH/2)>FH*.22&&Math.random()<.55){let best=null,bs=-1e9;const o=other(t);for(const q of t.pl){if(q===p||!inBox(o,q.x,q.y))continue;const s=nearOppD(q);if(s>bs){bs=s;best=q}}if(best){doPass(p,'cross',best);return}}
+ const e=evalPass(p);
+ if(e){let want=pr>.6?.6:pr>.3?.22:.05;if(A.drb)want*=.45;if(A.pas)want=Math.min(.8,want*1.6+.06);if(e.s>(A.drb?1.9:1.4)||(e.s>.2&&Math.random()<want)){doPass(p,e.thr?'through':'short',e.q);return}}}
+function restartAction(p){const ty=S.rest.type,t=p.t;
+ if(ty==='aut')return gkDistribute(p);
+ if(ty==='korner'){const o=other(t);let best=null,bs=-1e9;for(const q of t.pl){if(q===p||!inBox(o,q.x,q.y))continue;const s=nearOppD(q);if(s>bs){bs=s;best=q}}if(best)return doPass(p,'cross',best)}
+ if(ty==='kickoff')return doPass(p,'short',t.pl[4]);
+ const e=evalPass(p);if(e)return doPass(p,'short',e.q);
+ let n=null,nd=1e9;for(const q of t.pl){if(q===p)continue;const d=HY(q.x-p.x,q.y-p.y);if(d<nd){nd=d;n=q}}doPass(p,'short',n)}
+function aiGK(p,dt){const t=p.t,b=S.ball,gx=ownGoalX(t),dir=t.dir;
+ if(b.owner===p){p.dvx=p.dvy=0;p.hold+=dt;
+  if(S.phase==='restart'&&S.rest.time<1+S.D.react)return;
+  if(t.human&&!S.demo&&S.ctrl===p&&p.hold<5)return;
+  if(p.hold>(S.phase==='restart'?0:1.1))gkDistribute(p);return}
+ p.hold=0;
+ if(!b.owner&&S.phase==='live'&&b.last&&b.last.t!==t&&!b.path){const c=crossPt(t);
+  if(c&&Math.abs(c.y-FH/2)<GW/2+1.2&&c.z<GH+.4){const ty=CL(c.y,GY1-.6,GY2+.6),tx=gx+dir*.7,d=HY(tx-p.x,ty-p.y);
+   if(c.t<.62&&d>1.1&&p.dive<=0&&!(p.rec>0)){p.dive=p.diveT=.72;p.divZ=c.z;const s=Math.min(10.5,d/Math.max(.2,c.t-.05));p.vx=(tx-p.x)/d*s;p.vy=(ty-p.y)/d*s;p.divDir=Math.sign(ty-p.y)||1;p.divX=p.divDir*p.t.dir;SFX.play('dive',.8,p.x);return}
+   seekTo(p,tx,ty,1.3);return}}
+ const dx=b.x-gx,dy=b.y-FH/2,d=HY(dx,dy)||1,r=CL(d*.1,.8,4.2);
+ seekTo(p,gx+dx/d*r,CL(FH/2+dy/d*r,GY1-.4,GY2+.4),1.1)}
+
+function celebratePlan(t){const g=S.goalBy;for(const p of t.pl){
+ if(S.phase==='goal'&&g&&g.t===t){if(p===g)seekTo(p,oppGoalX(t)-t.dir*6,p.y<FH/2?4:FH-4,1);else seekTo(p,g.x-t.dir*1.6+((p.i%3)-1)*1.4,g.y+(p.i%2?1.3:-1.3),1.15)}
+ else{const w=toW(t,Math.min(p.f.a,.45),p.f.b);seekTo(p,w[0],w[1],.55)}}}

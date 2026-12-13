@@ -1,0 +1,112 @@
+'use strict';
+/* ---------- insan kontrolü ---------- */
+const K={},PR={},UP={},JOY={x:0,y:0};
+const inVec=()=>{const x=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+JOY.x,y=(K.ArrowDown?1:0)-(K.ArrowUp?1:0)+JOY.y,n=HY(x,y);return n>.15?[x/n,y/n]:null};
+function human(p,dt){const b=S.ball,has=b.owner===p;
+ let ix=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+JOY.x,iy=(K.ArrowDown?1:0)-(K.ArrowUp?1:0)+JOY.y,n=HY(ix,iy);
+ if(n>1){ix/=n;iy/=n;n=1}
+ // pası alan oyuncu: pası atarken basılı tutulan yön tuşu alıcıyı yana kaçırmasın; tuş bırakılınca ya da değişince kontrol geri gelir
+ if(p.ign){p.ignT-=dt;if(n<.15||ix*p.ign[0]+iy*p.ign[1]<.85*n||p.ignT<=0)p.ign=null;else{ix=0;iy=0;n=0}}
+ const spr=!!(K.ShiftLeft||K.ShiftRight||K.Sprint),rest=S.phase==='restart'&&S.rest.p===p,hands=has&&p.gk;
+ if(n>.15)p.lin=[ix/n,iy/n];
+ if(rest||hands){p.dvx=p.dvy=0;if(n>.15)p.ang=Math.atan2(iy,ix)}
+ else if(n>.15){const s=maxSpeed(p,spr?1.25:1)*Math.min(1,n*1.25)*(has&&(p.pch>0||p.charge>0)?.88:1);p.run=spr?1.25:1;p.dvx=ix/n*s;p.dvy=iy/n*s}
+ else if(!has&&!b.owner&&b.intended===p){const ic=intercept(p);seekTo(p,ic.x,ic.y,1.1)}
+ else if(!has&&K.KeyD){if(b.owner&&b.owner.t!==p.t)seekTo(p,b.owner.x,b.owner.y,1.2);else if(!b.owner){const ic=intercept(p);seekTo(p,ic.x,ic.y,1.2)}else{p.dvx=p.dvy=0}}
+ else{p.dvx=p.dvy=0;p.run=1}
+ if(p.stun>0||p.slide>0||p.rec>0)return;
+ const dx=n>.15?ix/n:p.fx,dy=n>.15?iy/n:p.fy;
+ if(has){
+  if(rest&&S.rest.time<.35)return;
+  const corner=rest&&S.rest.type==='korner';
+  if(hands)p.hold+=dt;
+  // pas: tuş basılı tutuldukça güç dolar, bırakınca atılır (kısa basış = yakına yumuşak, uzun = uzağa sert)
+  if(!(p.pch>0)&&!(p.charge>0)){
+   if(PR.KeyD){p.pch=.001;p.pk='KeyD'}
+   else if(PR.KeyE||(PR.KeyS&&(rest||hands))){p.pch=.001;p.pk=PR.KeyE?'KeyE':'KeyS'}
+   else if(PR.KeyW&&!rest&&!hands)doSkill(p);
+   else if(PR.KeyS&&!rest&&!hands)p.charge=.001}
+  if(p.pch>0&&b.owner===p){if(K[p.pk])p.pch+=dt;
+   if(UP[p.pk]||!K[p.pk]||p.pch>=.85){const pw=CL((p.pch-.06)/.72,0,1),kd=p.pk;p.pch=0;
+    const kind=corner?'cross':kd==='KeyD'?'short':hands&&kd==='KeyS'?'long':'through';
+    const q=pickReceiver(p,dx,dy,kind==='short'?'short':kind==='cross'?'cross':'through',pw);if(q)doPass(p,kind,q,pw)}}
+  if(p.charge>0&&b.owner===p){if(K.KeyS)p.charge+=dt;if(UP.KeyS||!K.KeyS||p.charge>=1.15){const pw=CL(.25+p.charge*.7,.25,1);p.charge=0;doShoot(p,pw,Math.abs(iy)>.3?iy:null)}}
+  if(b.owner===p&&((rest&&S.rest.time>7)||(hands&&p.hold>5))){if(p.gk)gkDistribute(p);else restartAction(p)}
+ }else{p.charge=0;p.pch=0;
+  if(PR.KeyS){p.slide=.45;p.sdx=dx;p.sdy=dy;p.ang=Math.atan2(dy,dx);p.fx=dx;p.fy=dy;SFX.play('slide',.8,p.x)}
+  if(PR.KeyQ)switchCtrl()}}
+function autoSwitch(dt){if(S.demo||!S.ctrl)return;S.swT-=dt;const b=S.ball,h=S.T[0];
+ if(b.owner&&b.owner.t===h)return;if(b.intended&&b.intended.t===h)return;if(S.swT>0)return;
+ const cur=HY(S.ctrl.x-b.x,S.ctrl.y-b.y);let best=null,bd=1e9;for(const q of h.pl){if(q.gk)continue;const d=HY(q.x-b.x,q.y-b.y);if(d<bd){bd=d;best=q}}
+ if(best&&best!==S.ctrl&&(S.ctrl.gk||(cur>9&&bd<cur-5))){S.ctrl=best;S.swT=.8}}
+
+/* ---------- hareket ---------- */
+function slideHit(p){const b=S.ball;if(b.owner===p)return;const dx=b.x-p.x-p.sdx*.5,dy=b.y-p.y-p.sdy*.5;
+ if(b.owner&&b.owner.t!==p.t){const q=b.owner;if(q.dash>0||(q.gk&&inBox(q.t,q.x,q.y))||S.phase!=='live')return;
+  if(HY(q.x-p.x,q.y-p.y)<1.25||HY(dx,dy)<1.1){loose(p.sdx*6+R(-1,1),p.sdy*6+R(-1,1),1);b.last=p;q.stun=.8;q.noPick=.6;S.possT=p.t;p.ms.tk++;p.t.energy=Math.min(100,p.t.energy+6);SFX.play('tackle');dust(b.x,b.y,10)}}
+ else if(!b.owner&&b.z<.6&&HY(dx,dy)<1.1&&!b.special&&S.phase==='live'){b.vx=p.sdx*8;b.vy=p.sdy*8;b.last=p;b.intended=null;p.noPick=.15;SFX.play('pass',.5,b.x)}}
+function dashHit(p){for(const q of other(p.t).pl){if(q.gk||p.hitSet.has(q))continue;const dx=q.x-p.x,dy=q.y-p.y,d=HY(dx,dy);
+ if(d<p.drad){p.hitSet.add(q);q.stun=1.3;q.vx=dx/(d||1)*5;q.vy=dy/(d||1)*5;q.slide=0;for(let i=0;i<10;i++)spark(q.x,q.y,1.5,'#c792ff')}}}
+function movePlayer(p,dt){
+ p.tcd-=dt;p.noPick-=dt;p.boost-=dt;if(p.head>0)p.head-=dt;if(p.getUp>0)p.getUp-=dt;if(p.parT>0)p.parT-=dt;
+ let fixed=false;
+ if(p.stun>0){p.stun-=dt;p.vx*=Math.pow(.05,dt);p.vy*=Math.pow(.05,dt);fixed=true}
+ else if(p.slide>0){p.slide-=dt;const k=.35+.65*Math.max(0,p.slide)/.45;p.vx=p.sdx*11.5*k;p.vy=p.sdy*11.5*k;slideHit(p);if(p.slide<=0)p.rec=.45;fixed=true}
+ else if(p.rec>0){p.rec-=dt;p.vx*=Math.pow(.02,dt);p.vy*=Math.pow(.02,dt);fixed=true}
+ else if(p.dash>0){p.dash-=dt;p.vx=p.ddx*14;p.vy=p.ddy*14;dashHit(p);p.gT-=dt;if(p.gT<=0){p.gT=.035;p.ghosts.push({x:p.x,y:p.y,a:.6})}fixed=true}
+ else if(p.dive>0){const pd=p.dive;p.dive-=dt;
+  // uçuş: hız korunur; yere iniş: toz, tok ses, hafif sarsıntı, kısa toparlanma
+  if(p.dive>.18){p.vx*=Math.pow(.55,dt);p.vy*=Math.pow(.55,dt)}else{p.vx*=Math.pow(.0005,dt);p.vy*=Math.pow(.0005,dt)}
+  if(pd>.18&&p.dive<=.18){dust(p.x,p.y,10);SFX.play('land',1,p.x);shake(2.5)}
+  if(p.dive<=0){p.rec=.25;p.getUp=.32}fixed=true}
+ else if(S.phase==='restart'&&S.rest.p===p){p.vx=p.vy=0;fixed=true}
+ if(p.kick>0)p.kick-=dt;
+ if(!fixed&&p.kick>0){// vuruş anı: oyuncu durmaz, adımını yavaşlatarak vurur (hızı yaklaşık yarıya iner)
+  const k=Math.pow(.06,dt);p.vx*=k;p.vy*=k;fixed=true}
+ if(!fixed){const a=Math.min(1,(S.ball.owner===p?6.5:9)*(S.th.slip||1)*dt);p.vx+=(p.dvx-p.vx)*a;p.vy+=(p.dvy-p.vy)*a}
+ const sp=HY(p.vx,p.vy);
+ // kondisyon: yalnızca gerçek depar (normal hızın üstü) tüketir; yürürken ve dururken hızlı dolar
+ if(p.run>1.1&&sp>p.spd*1.04)p.stam=Math.max(0,p.stam-8*(1.45-p.kon)*dt);else p.stam=Math.min(100,p.stam+(sp<p.spd*.6?16:10)*dt);
+ p.x=CL(p.x+p.vx*dt,-3,FW+3);p.y=CL(p.y+p.vy*dt,-2.5,FH+2.5);
+ if(p.gk&&S.ball.owner===p)p.x=CL(p.x,.8,FW-.8);
+ if(sp>5.2&&!S.demo&&Math.random()<dt*5)dust(p.x-p.vx*.05,p.y-p.vy*.05,1);
+ let ta=null;
+ if(p.slide>0||p.dash>0||p.dive>0||p.stun>0||(S.phase==='restart'&&S.rest.p===p)){}
+ else if(sp>.6)ta=Math.atan2(p.vy,p.vx);else if(S.ball.owner!==p)ta=Math.atan2(S.ball.y-p.y,S.ball.x-p.x);
+ if(ta!==null){let d=ta-p.ang;d=Math.atan2(Math.sin(d),Math.cos(d));const rate=(S.ball.owner===p?10:14)*dt;p.ang+=CL(d,-rate,rate)}
+ p.fx=Math.cos(p.ang);p.fy=Math.sin(p.ang);
+ p.ph+=sp*dt*2.4/(p.bd?p.bd.leg*p.bd.sc:1);
+ for(const g of p.ghosts)g.a-=dt*2.2;if(p.ghosts.length&&p.ghosts[0].a<=0)p.ghosts=p.ghosts.filter(g=>g.a>0)}
+function separate(){const A=S.T[0].pl.concat(S.T[1].pl);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j],dx=c.x-a.x,dy=c.y-a.y,d=HY(dx,dy);if(d<.85&&d>1e-4){const k=(.85-d)/d,ma=a.str||1,mc=c.str||1,wa=mc/(ma+mc),wc=ma/(ma+mc);a.x-=dx*k*wa;a.y-=dy*k*wa;c.x+=dx*k*wc;c.y+=dy*k*wc}}}
+
+/* ---------- ana güncelleme ---------- */
+function halfTime(){S.phase='half';S.stT=3;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('DEVRE ARASI','#ffd23f','İkinci yarı birazdan')}
+function fullTime(){S.phase='over';S.stT=S.demo?2.5:2;S.ball.owner=null;loose(0,0,0);SFX.play('long');banner('MAÇ BİTTİ','#ffd23f',S.T[0].score+' - '+S.T[1].score)}
+function update(rdt){
+ S.time+=rdt;
+ if(S.slowT>0){S.slowT-=rdt;S.ts=LE(S.ts,S.slowTo,.25)}else S.ts=LE(S.ts,1,.08);
+ const dt=rdt*S.ts;
+ S.shk*=Math.pow(.015,rdt);S.net[0]*=Math.pow(.15,rdt);S.net[1]*=Math.pow(.15,rdt);
+ updFx(dt,rdt);
+ const ph=S.phase;
+ if(ph==='live'||ph==='restart'){S.clock+=dt;if(ph==='restart')S.rest.time+=dt;
+  for(const t of S.T)t.energy=Math.min(100,t.energy+3.2*dt);
+  const ow=S.ball.owner||S.ball.last;if(ow&&ph==='live')ow.t.st.pos+=dt;
+  if(S.half===1&&S.clock>=S.dur/2){halfTime();return}
+  if(S.clock>=S.dur){fullTime();return}}
+ else if(ph==='dead'){S.deadT-=rdt;if(S.deadT<=0){applyRestart(S.next);return}}
+ else if(ph==='goal'){S.stT-=rdt;if(S.stT<=0){kickoff(S.kickT);SFX.play('whistle');return}}
+ else if(ph==='half'){S.stT-=rdt;if(S.stT<=0){S.half=2;kickoff(other(S.firstKick));SFX.play('whistle');return}}
+ else if(ph==='over'){S.stT-=rdt;if(S.stT<=0){if(S.demo){newMatch('demo');return}if(!S.endShown){S.endShown=true;showEnd()}}}
+ predict();
+ for(const t of S.T){if(ph==='goal'||ph==='half'||ph==='over')celebratePlan(t);else plan(t,dt)}
+ if(!S.demo&&S.ctrl&&(ph==='live'||ph==='restart'||ph==='dead'))human(S.ctrl,dt);
+ for(const t of S.T)for(const p of t.pl)movePlayer(p,dt);
+ separate();
+ if(S.ball.owner)possess(dt);
+ ballUpdate(dt);
+ if(!S.ball.owner)possess(dt);
+ if(ph==='live')autoSwitch(dt);
+ S.passHi=null;
+ if(!S.demo&&S.ctrl&&S.ball.owner===S.ctrl){const p=S.ctrl,l=p.lin&&(K.ArrowUp||K.ArrowDown||K.ArrowLeft||K.ArrowRight||JOY.x||JOY.y)?p.lin:[p.fx,p.fy];S.passHi=pickReceiver(p,l[0],l[1],'short')}
+}
