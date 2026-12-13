@@ -30,6 +30,8 @@ function homePos(p, has) {
     f = p.f;
   let a = has ? f.a + 0.12 + (ba - 0.45) * 0.6 : f.a - 0.04 + (ba - 0.5) * 0.55;
   a += (t.style.depth || 0) + mentality(t) * (f.wing ? 0.145 : f.def ? 0.06 : 0.09);
+  // Savunma hattı top ceza alanına girmeden kale ağzına çekilmez; topun 13 m kadar gerisinde durur.
+  if (!has) a = Math.max(a, Math.min(ba - 0.14, 0.16));
   if (!has && f.def) a = Math.min(a, Math.max(ba - 0.05, 0.1));
   a = CL(a, 0.07, has ? 0.88 : 0.75);
   const q = CL(0.5 + (f.b - 0.5) * (t.style.width || 1) + (bb - 0.5) * (has ? 0.3 : 0.45), 0.05, 0.95);
@@ -72,10 +74,11 @@ function plan(t, dt) {
     let best = 1e9;
     for (const p of t.pl) {
       if (p.stun > 0 || p.slide > 0 || (hum && p === S.ctrl)) continue;
-      if (p.gk && !inBox(t, b.x, b.y)) continue;
       if (b.special === 'roket') continue;
       if (b.special === 'sihir' && p !== b.intended) continue;
       const ic = intercept(p);
+      // Kaleci yalnızca topa ceza alanında ya da hemen önünde yetişecekse çıkar.
+      if (p.gk && !inBox(t, ic.x, ic.y) && HY(ic.x - ownGoalX(t), ic.y - FH / 2) > BOXD + 3) continue;
       let tt = ic.t;
       if (p === b.intended) tt *= 0.4;
       if (tt < best) {
@@ -219,13 +222,28 @@ function plan(t, dt) {
 function aiCarrier(p, dt) {
   const t = p.t,
     b = S.ball;
-  if (p.gk && inBox(t, p.x, p.y)) {
+  if (p.gk) {
     aiGK(p, dt);
     return;
   }
   if (S.phase === 'restart') {
     p.dvx = p.dvy = 0;
     if (S.rest.time > 1 + S.D.react) restartAction(p);
+    return;
+  }
+  // Önce dönüp sonra vur: hedef oyuncunun arkasında kalıyorsa topla birlikte döner.
+  if (p.pend) {
+    const P = p.pend;
+    P.t -= dt;
+    const a = Math.atan2(P.y() - p.y, P.x() - p.x),
+      s = maxSpeed(p, 1) * 0.4;
+    p.run = 1;
+    p.dvx = Math.cos(a) * s;
+    p.dvy = Math.sin(a) * s;
+    if (Math.cos(a - p.ang) > 0.75 || P.t <= 0) {
+      p.pend = null;
+      P.go();
+    }
     return;
   }
   const gx = oppGoalX(t),
@@ -299,11 +317,11 @@ function aiCarrier(p, dt) {
   // Savunmacı şut yolunu kapatıyorsa önce uygun koşuyu ara.
   const blocked = laneOpen(p.x, p.y, gx, gy, other(t)) < 1.25;
   if (e && e.s > 1.05 && dg > 8 && (blocked || ang > 0.75 || pr > 0.55) && aOf(t, e.q.x) > aOf(t, p.x)) {
-    doPass(p, e.thr ? 'through' : 'short', e.q);
+    aiKick(p, e.q.x, e.q.y, () => doPass(p, e.thr ? 'through' : 'short', e.q), e.q);
     return;
   }
   if (dg < 14 && ang < 1.3) {
-    doShoot(p, R(0.45, 0.8), null);
+    aiKick(p, gx, gy, () => doShoot(p, R(0.45, 0.8), null));
     return;
   }
   if (
@@ -311,7 +329,7 @@ function aiCarrier(p, dt) {
     ang < (A.lng ? 1.1 : 0.9) &&
     Math.random() < (pr > 0.5 ? 0.35 : 0.55) + (A.lng ? 0.15 : 0)
   ) {
-    doShoot(p, R(0.6, 0.95), null);
+    aiKick(p, gx, gy, () => doShoot(p, R(0.6, 0.95), null));
     return;
   }
   // ortacı: rakip yarı sahada kanattan ceza sahasındaki arkadaşa orta
@@ -328,7 +346,7 @@ function aiCarrier(p, dt) {
       }
     }
     if (best) {
-      doPass(p, 'cross', best);
+      aiKick(p, best.x, best.y, () => doPass(p, 'cross', best), best);
       return;
     }
   }
@@ -338,10 +356,20 @@ function aiCarrier(p, dt) {
     if (A.drb) want *= 0.45;
     if (A.pas) want = Math.min(0.8, want * 1.6 + 0.06);
     if (e.s > (A.drb ? 1.9 : 1.4) || (e.s > 0.2 && Math.random() < want)) {
-      doPass(p, e.thr ? 'through' : 'short', e.q);
+      aiKick(p, e.q.x, e.q.y, () => doPass(p, e.thr ? 'through' : 'short', e.q), e.q);
       return;
     }
   }
+}
+/* Hedef gövdenin önündeyse hemen vurur. Arkadaysa oyuncu yavaşlayıp döner, en geç 0.55 sn sonra vurur. */
+function aiKick(p, x, y, go, q) {
+  if (Math.cos(Math.atan2(y - p.y, x - p.x) - p.ang) > 0.3) return go();
+  p.pend = {
+    go,
+    t: 0.55,
+    x: q ? () => q.x : () => x,
+    y: q ? () => q.y : () => y,
+  };
 }
 function restartAction(p) {
   const ty = S.rest.type,
@@ -388,7 +416,9 @@ function aiGK(p, dt) {
     p.hold += dt;
     if (S.phase === 'restart' && S.rest.time < 1 + S.D.react) return;
     if (t.human && !S.demo && S.ctrl === p && p.hold < 5) return;
-    if (p.hold > (S.phase === 'restart' ? 0 : 1.1)) gkDistribute(p);
+    // Ceza alanı dışında topu ayakla aldıysa beklemeden oyuna verir.
+    const lim = S.phase === 'restart' ? 0 : inBox(t, p.x, p.y) ? 1.1 : 0.3;
+    if (p.hold > lim) gkDistribute(p);
     return;
   }
   p.hold = 0;
@@ -416,9 +446,36 @@ function aiGK(p, dt) {
   const dx = b.x - gx,
     dy = b.y - FH / 2,
     d = HY(dx, dy) || 1,
-    duel = b.owner && b.owner.t !== t && d < 15 && Math.abs(dy) < 7;
-  const r = duel ? CL(d * 0.42, 1.1, 5.2) : CL(d * 0.1, 0.8, 4.2);
-  seekTo(p, gx + (dx / d) * r, CL(FH / 2 + (dy / d) * r, GY1 - 0.4, GY2 + 0.4), 1.1);
+    own = b.owner,
+    duel = own && own.t !== t && d < 15 && Math.abs(dy) < 7;
+  // Rakip savunmanın arkasına geçti mi? Kale ile top arasında kendi oyuncumuz yoksa kaleci çıkar.
+  let alone = false;
+  if (own && own.t !== t && d < 24) {
+    alone = true;
+    for (const q of t.pl) {
+      if (q.gk) continue;
+      if (HY(q.x - gx, q.y - FH / 2) < d - 1 && segD(q.x, q.y, own.x, own.y, gx, FH / 2) < 3) {
+        alone = false;
+        break;
+      }
+    }
+  }
+  let r = duel ? CL(d * 0.42, 1.1, 5.2) : CL(d * 0.1, 0.8, 4.2);
+  // Bire bir: açıyı daraltmak için forvete doğru çıkar, ama topa çok yaklaşmadan durur.
+  // Uzaktayken yalnızca biraz öne gelir; forvet ceza alanına girince üstüne çıkar.
+  if (alone) r = Math.max(r, d < 15 ? CL(d - 3, 1.1, 10) : CL(d * 0.22, 1.1, 5));
+  // Top uzaktayken kaleci çizgiden ayrılıp ceza alanının içinde süpürücü gibi bekler.
+  const far = CL((d - 34) / 26, 0, 1);
+  if (!duel && !alone) r = LE(r, 8.5, far);
+  const yl = alone ? 6 : r > 5 ? 3.5 + r * 0.25 : 0.4;
+  // Geri dönerken daha hızlı koşar; uzun şut gelirken kale ağzında olmalı.
+  const back = HY(p.x - gx, p.y - FH / 2) > r + 1;
+  seekTo(
+    p,
+    gx + (dx / d) * r,
+    CL(FH / 2 + (dy / d) * r, GY1 - yl, GY2 + yl),
+    alone || back ? 1.3 : 1.1,
+  );
 }
 
 function celebratePlan(t) {
