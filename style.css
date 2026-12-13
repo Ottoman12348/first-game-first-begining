@@ -180,3 +180,9 @@ summary{cursor:pointer;font-weight:800}
 #highlights:empty{display:none}
 #highlights select{max-width:65%;margin-right:8px}
 #highlights canvas{width:100%;margin-top:10px;border-radius:10px}
+
+#tb{gap:5px;grid-template-columns:repeat(3,clamp(44px,13vmin,62px))}
+#tb button{width:clamp(44px,13vmin,62px);height:clamp(44px,13vmin,62px);font-size:12px;padding:0}
+#joy{touch-action:none}
+.card>*{flex-shrink:0}
+.next{flex-wrap:wrap}

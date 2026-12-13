@@ -39,3 +39,16 @@ $('#management').onchange=e=>{
  if(S.ctrl===old)S.ctrl=t.pl[i];
  pausePanel();
 };
+
+// Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.
+const identities={
+ KAR:{name:'Dengeli'},
+ YUN:{name:'Kısa pas',pass:1.4},
+ ARI:{name:'Yüksek pres',press:.28},
+ KUR:{name:'Kontratak',runs:.18,depth:-.025},
+ KAP:{name:'Bire bir',pass:.76},
+ BAY:{name:'Top kontrolü',pass:1.25,depth:-.02},
+ AYI:{name:'Derin savunma',depth:-.055},
+ ŞİM:{name:'Hızlı kanatlar',runs:.22,width:1.14}
+};
+function identity(kit){return identities[kit.k]||identities.KAR}

@@ -80,7 +80,8 @@ function hubHTML(){
  <div class="grid2"><div style="display:flex;flex-direction:column;gap:14px">
   ${rev}
   <div class="box"><h3>HAFTA ${PRO.week+1} / ${PRO.fx.length} · ${home?'İÇ SAHA':'DEPLASMAN'} · ${THEMES[KITS[m[0]].th].ad.toLocaleUpperCase('tr')}</h3>
-   <div class="next"><div class="vs"><div class="tm">${kitSw(kit)}${esc(kit.ad)}<small>Güç ${my}</small>${rarDots(mine)}</div><b>VS</b><div class="tm">${kitSw(o)}${esc(o.ad)}<small>Güç ${rt}</small>${rarDots(opp)}</div></div>
+   <div class="next"><div class="vs"><div class="tm">${kitSw(kit)}${esc(kit.ad)}<small>Güç ${my}</small>${rarDots(mine)}</div><b>VS</b><div class="tm">${kitSw(o)}${esc(o.ad)}<small>Güç ${rt} · ${identity(o).name}</small>${rarDots(opp)}</div></div>
+   <label class="desc">Zorluk <select id="careerDifficulty" class="mini">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select></label>
    <button class="play" data-a="play">Oyna</button></div><div class="path">${weeks}</div><p class="desc"><b class="gold">Haftanın hedefi · +60 altın</b><br>${mission()[0]}</p>${lr}</div>
   <div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}
   ${PRO.history?.length?`<details><summary>Son sezonlar</summary>${PRO.history.map(h=>`<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>`:''}</div>
@@ -101,6 +102,9 @@ function hubHTML(){
  </div></div>`}
 function renderHub(){const el=$('#hubIn'),y=$('#hub').scrollTop;el.innerHTML=hubHTML();$('#hub').scrollTop=y;drawPortraits()}
 function openHub(){show('#menu',false);show('#end',false);show('#pause',false);show('#touch',false);if(S.mode!=='demo')newMatch('demo');HCONF=false;show('#hub',true);renderHub()}
+$('#hubIn').onchange=e=>{
+ if(e.target.id==='careerDifficulty'&&PRO){PRO.difficulty=Number(e.target.value);savePro()}
+};
 $('#hubIn').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,sp=PRO&&selP();SFX.init();SFX.play('kick',.3);
  if(a==='back'){show('#hub',false);show('#menu',true);drawMenu();return}
  if(a==='kit')HKIT=+b.dataset.i;

@@ -15,7 +15,10 @@ window.confirm=()=>true;
 pr.coins=3000;G.openHub();
 document.querySelector('[data-a=buy]').click();
 if(pr.squad.length!==13||pr.coins>=3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
-G.startCareer();__S().clock=__S().dur/2;__sim(1);
+const level=document.querySelector('#careerDifficulty');
+level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
+G.startCareer();if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
+__S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
 document.querySelector('[data-plan="1"]').click();
 const sub=document.querySelector('[data-sub]');
@@ -85,6 +88,7 @@ for(const key of ['KeyA','KeyC','Space']){
  }
  if(s.demo)throw Error(key);
 }
+if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
  r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=120)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
