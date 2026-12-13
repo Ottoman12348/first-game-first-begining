@@ -177,7 +177,7 @@ function newPro(ti) {
     drawn: 0,
     goals: 0,
     cups: 0,
-    unlocked: [...new Set(['mahalle', 'stadyum', KITS[ti].th])],
+    unlocked: [...new Set([...openVenues, KITS[ti].th])],
     squad,
     xi: autoXI(squad),
   };
@@ -282,7 +282,7 @@ function validPro() {
     !xi.every((j, k) => PRO.squad[j] && PRO.squad[j].pos === SLOTPOS[k])
   )
     PRO.xi = autoXI(PRO.squad);
-  if (!Array.isArray(PRO.unlocked)) PRO.unlocked = ['mahalle', 'stadyum'];
+  PRO.unlocked = [...new Set([...openVenues,...(Array.isArray(PRO.unlocked)?PRO.unlocked:[])])];
   if (!(PRO.team >= 0 && PRO.team < KITS.length)) PRO.team = 0;
   if (PRO.kitC && (typeof PRO.kitC !== 'object' || !PRO.kitC.c1)) PRO.kitC = null;
   for (const k of ['coins', 'season', 'week', 'played', 'won', 'drawn', 'goals', 'cups', 'seed'])

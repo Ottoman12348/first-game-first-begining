@@ -726,6 +726,10 @@ function render(rdt) {
   vg.addColorStop(1, 'rgba(0,12,4,.42)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, W, H);
-  drawBanners();
-  hud();
+  if(S.intro&&S.time<1.05){
+    txt(S.th.ad,W/2,H*.86,'900 24px Nunito, sans-serif','#fff','center');
+  }else{
+    drawBanners();
+    hud();
+  }
 }

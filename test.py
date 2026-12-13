@@ -30,6 +30,11 @@ for(const fps of [30,60,120]){
  }
  G.openHub();
 }
+for(const th of ['ayisigi','kizil']){
+ CFG.th=th;newMatch('quick');G.render(0);__sim(125);G.render(0);
+ if(__S().th!==THEMES[th]||__S().intro)throw Error('arena');
+}
+CFG.th='stadyum';G.openHub();
 let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
 document.querySelector('[data-a=board]').click();
