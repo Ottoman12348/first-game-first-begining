@@ -115,7 +115,8 @@ function legTarget(s, P, mv, ph) {
 }
 function chibi0(p, kit, side, back, sw, P, B) {
   const ol = 'rgba(18,22,26,.6)',
-    sideV = Math.abs(side) > 0.45,
+    profile = Math.abs(side),
+    sideV = profile > 0.45,
     jc = p.gk ? kit.gk : kit.c1,
     sec = p.gk ? '#18221c' : kit.c2,
     hs = p.hs || 0,
@@ -137,15 +138,9 @@ function chibi0(p, kit, side, back, sw, P, B) {
     L2 = L1;
   const legs = [-1, 1].map((s) => {
     const T = legTarget(s, P, mv, ph),
-      hX = sideV ? s * 0.06 * W : s * 0.11 * Math.sqrt(W);
-    let fX, fY;
-    if (sideV) {
-      fX = hX + T.fwd * sg;
-      fY = -0.05 - T.lift;
-    } else {
-      fX = hX + s * 0.015;
-      fY = -0.05 - T.lift - Math.max(0, T.fwd) * 0.35;
-    }
+      hX = s * LE(0.11 * Math.sqrt(W), 0.06 * W, profile);
+    let fX = hX + T.fwd * side + s * 0.015 * (1 - profile);
+    let fY = -0.05 - T.lift - Math.max(0, T.fwd) * 0.35 * (1 - profile);
     let dx = fX - hX,
       dy = fY - hipY,
       d = HY(dx, dy);
@@ -160,15 +155,8 @@ function chibi0(p, kit, side, back, sw, P, B) {
     const h = Math.sqrt(Math.max(0, L1 * L1 - (d * d) / 4)),
       nx = -dy / (d || 1),
       ny = dx / (d || 1);
-    let kX, kY;
-    if (sideV) {
-      const k = nx * sg >= 0 ? 1 : -1;
-      kX = (hX + fX) / 2 + nx * h * k;
-      kY = (hipY + fY) / 2 + ny * h * k;
-    } else {
-      kX = (hX + fX) / 2 + s * h * 0.25;
-      kY = (hipY + fY) / 2 - h * 0.75;
-    }
+    const kX = (hX + fX) / 2 + h * (s * 0.25 * (1 - profile) - nx * side);
+    const kY = (hipY + fY) / 2 - h * (0.75 * (1 - profile) + ny * side);
     return { s, hX, fX, fY, kX, kY, lift: T.lift, fwd: T.fwd };
   });
   if (sideV) legs.sort((a, c) => a.s * sg - c.s * sg);
@@ -186,17 +174,17 @@ function chibi0(p, kit, side, back, sw, P, B) {
     ctx.strokeStyle = kit.so;
     ctx.lineWidth = 0.135;
     LN(L.kX + (L.fX - L.kX) * 0.1, L.kY + (L.fY - L.kY) * 0.1, L.fX, L.fY);
-    const ba = sideV ? sg * (L.fwd < 0 ? 1 : -0.8) * Math.min(0.9, L.lift * 2.6) : 0;
+    const ba = -side * Math.tanh(8 * L.fwd) * Math.min(0.75, L.lift * 2.4);
     ctx.save();
     ctx.translate(L.fX, L.fY + 0.02);
     ctx.rotate(ba);
     ctx.fillStyle = '#16161b';
     ctx.beginPath();
-    ctx.ellipse(sideV ? sg * 0.05 : 0, 0, sideV ? 0.14 : 0.105, 0.07, 0, 0, PI * 2);
+    ctx.ellipse(side * 0.05, 0, 0.105 + profile * 0.035, 0.07, 0, 0, PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.3)';
     ctx.beginPath();
-    ctx.ellipse(sideV ? sg * 0.07 : 0, -0.03, 0.05, 0.018, 0, 0, PI * 2);
+    ctx.ellipse(side * 0.07, -0.03, 0.05, 0.018, 0, 0, PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -237,38 +225,17 @@ function chibi0(p, kit, side, back, sw, P, B) {
     P.kick != null ? (P.kick < 0.6 ? 1 : 1 - (P.kick - 0.6) / 0.4) : P.wind != null ? P.wind : 0;
   const arm = (s) => {
     const up = P.armUp || 0,
-      shX = s * 0.29 * W,
-      shY = -1.04;
-    let eX, eY, aX, aY;
-    if (sideV) {
-      const a = ph + (s > 0 ? 0 : PI),
-        swg = -Math.sin(a) * mv * (1 + 0.3 * (P.spr || 0));
-      let tu = swg * 1.15,
-        tf = tu + 0.25 + 0.85 * mv;
-      if (ki) {
-        const fwdArm = s === -1;
-        tu = LE(tu, fwdArm ? 1.5 : -0.9, ki);
-        tf = LE(tf, fwdArm ? 1.75 : -0.55, ki);
-      }
-      const lu = 0.22,
-        lf = 0.21,
-        bx = shX * 0.2;
-      eX = bx + Math.sin(tu) * lu * sg;
-      eY = shY + Math.cos(tu) * lu;
-      aX = eX + Math.sin(tf) * lf * sg;
-      aY = eY + Math.cos(tf) * lf;
-    } else {
-      const a = ph + (s > 0 ? 0 : PI),
-        swg = Math.sin(a) * mv;
-      aX = s * (0.4 + 0.05 * mv) * W;
-      aY = -0.78 - swg * 0.07;
-      if (ki) {
-        aX = LE(aX, s * 0.64 * W, ki);
-        aY = LE(aY, -1.0, ki);
-      }
-      eX = LE(shX, aX, 0.5) + s * 0.05;
-      eY = LE(shY, aY, 0.5);
-    }
+      phase = ph + (s > 0 ? 0 : PI),
+      swing = -Math.sin(phase - 0.12) * mv,
+      shX = s * 0.29 * W * (1 - 0.44 * profile),
+      shY = -1.04 - swing * 0.024;
+    // El, dirseği küçük bir gecikmeyle izler. Ön ve yan pozlar açıyla birlikte karışır.
+    const upper = LE(swing * (0.79 + 0.22 * (P.spr || 0)), s < 0 ? 1.35 : -0.92, ki);
+    const lower = LE(-Math.sin(phase - 0.38) * mv * 0.88 + 0.18 + 0.93 * mv, s < 0 ? 1.75 : -0.55, ki);
+    let eX = shX + Math.sin(upper) * 0.23 * side + s * (0.1 + 0.075 * ki) * (1 - profile),
+      eY = shY + 0.22 * Math.cos(upper),
+      aX = eX + Math.sin(lower) * 0.22 * side + s * (0.025 - 0.09 * mv + 0.16 * ki) * (1 - profile),
+      aY = eY + 0.21 * Math.cos(lower) - (1 - profile) * (0.08 * mv + 0.36 * ki);
     if (up) {
       aX = LE(aX, s * 0.52 * W, up);
       aY = LE(aY, -1.78, up);
