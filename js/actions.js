@@ -265,14 +265,16 @@ function doShoot(p, pw, aim, key = 'KeyS') {
   const sp = (12.5 + pw * 11 + p.sht * 3) * (placed ? 0.82 : 1),
     T = flightT(dist, sp),
     h = CL(R(0.15, 1.2) + pw * R(0, 1.1) + Math.abs(gs()) * e * 0.5, 0.1, 3.6);
-  const ang = Math.atan2(ty - b.y, gx - b.x);
+  // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
+  const spin=placed?Math.sign(ty-FH/2)*t.dir*(.14+.13*p.sht):gs()*.10;
+  const ang = Math.atan2(ty - b.y, gx - b.x) - spin*Math.min(T,1.8)*.39;
   release(p);
   p.kt = 1;
   p.kp = pw;
   b.vx = Math.cos(ang) * sp;
   b.vy = Math.sin(ang) * sp;
   b.vz = low ? 0.55 : Math.min(11, (h + (GRAV * T * T) / 2) / T);
-  b.spin = gs() * 0.12;
+  b.spin = spin;
   b.shotBy = t;
   t.st.sut++;
   p.ms.sh++;
