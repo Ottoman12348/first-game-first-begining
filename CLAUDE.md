@@ -44,9 +44,11 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Değişiklik yapmadan önce dosyayı yeniden oku, Codex onu az önce değiştirmiş olabilir.
 - Her değişiklikten sonra aşağıdaki "Son değişiklikler" bölümüne tarih, "Claude" ve kısa açıklama içeren bir satır ekle.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
+- Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
 
 ## Son değişiklikler
 - 2026-12-13, Claude: Codex ile ortak çalışma için `AGENTS.md` eklendi, bu bölüm oluşturuldu.
 - 2026-12-13, Codex: Git başlatıldı ve proje dosyaları ilk commit için hazırlandı.
 - 2026-12-13, Codex: AGENTS.md dosyasına her değişiklikten sonra commit atma kuralı eklendi.
 - 2026-12-13, Codex: Claude için her değişiklikten sonra commit atma kuralı eklendi.
+- 2026-12-13, Codex: İki talimat dosyasına da commit mesajlarına [Codex] veya [Claude] ile başlama kuralı eklendi.
