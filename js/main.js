@@ -261,6 +261,11 @@ function loop(now) {
         }
       }
       render(rdt);
+      const boot=$('#boot');
+      if(boot&&!boot.classList.contains('ready')){
+        boot.classList.add('ready');
+        setTimeout(()=>boot.remove(),950);
+      }
     }
   } catch (err) {
     console.error(err);

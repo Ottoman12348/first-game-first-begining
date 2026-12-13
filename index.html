@@ -12,16 +12,18 @@
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#06140a;color:#fff;font:700 18px sans-serif;text-align:center;padding:24px">Bu oyun JavaScript ile çalışır.<br>Dosyaya çift tıklayıp Chrome veya Edge ile aç.</div></noscript>
-<canvas id="stadium" aria-hidden="true"></canvas>
+<div id="boot"><div><b>SA</b><h1>Süper <em>Ayak</em></h1><p>STADYUM HAZIRLANIYOR</p><i></i></div></div>
+<canvas id="stadium"  aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
 
 <div id="menu" class="ov on">
  <div class="pan">
   <div class="league">SÜPER LİG &nbsp; / &nbsp; 7 × 7 &nbsp; / &nbsp; 3D</div><h1>Süper <em>Ayak</em></h1>
-  <p class="sub">7’ye 7 futbol · Takımını kur, ligde zirveye çık.</p>
+
   <button class="go2" id="toHub">Kariyer<small id="hubSub">Takımını kur, oyuncularını geliştir, kupayı kazan</small></button>
   <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
   <div class="actions"><button id="start" class="go">Hızlı maç</button><button id="practice" class="go">Antrenman</button></div>
+  <button id="clubs"><span>Takım kadroları<small>8 kulüp · Diziliş ve ilk 7</small></span><b>↗</b></button>
   <div id="fixture"></div>
   <details id="setup"><summary>Takımlar ve maç ayarları</summary>
   <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>

@@ -8,6 +8,16 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
 let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
+document.querySelector('#clubs').click();
+for(let i=0;i<8;i++){
+ board.querySelector('[data-team="'+i+'"]').click();
+ if(draft.id!==i||board.querySelectorAll('[data-player]').length!==12)throw Error('club '+i);
+}
+const reserve=draft.xi.includes(7)?0:7;
+swapCards(draft.xi[0],reserve);
+board.querySelector('[data-shape="1"]').click();
+board.querySelector('[data-cmd="save"]').click();
+if(quickRoster(7).xi[0]!==reserve||quickRoster(7).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){

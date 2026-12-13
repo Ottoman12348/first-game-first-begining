@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-14)
+- Ana menüde sekiz kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
@@ -105,3 +106,5 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Claude: Fizik geliştirildi: sert şut üstten falsoyla düşüyor, havadan pas alttan falsoyla süzülüp yerde frenleniyor, hızlı topta ilk dokunuş kaçabiliyor, 3D top gittiği yöne doğru yuvarlanıyor, yavaş bilgisayarda güncelleme küçük adımlara bölünüyor.
 - 2026-12-14, Claude: Taç sonsuz döngüsü (maç başına 9,5 taç), topu taç çizgisinden dışarı sürme, kalecinin fileye girmesi ve hiç kaçmayan şutlar düzeltildi. Baraj, köşeye çelme, top kapma sonrası toparlanma, oyuncu notları ve maçın oyuncusu eklendi.
 - 2026-12-14, Codex: Kamera, kale ölçüleri, tribün ve kulübeler, koşu, virajda eğilme, şut takibi ve kramponlar geliştirildi. Mini harita kaldırıldı.
+- 2026-12-14, Codex: Yükleme ekranı, yeni menü, fikstür kartı ve 8 kulübün kalıcı hızlı maç kadro düzeni eklendi.
+- 2026-12-14, Codex: Takım sekmeleri, kaleci değişikliği ve diziliş kaydı Chrome testine eklendi.
