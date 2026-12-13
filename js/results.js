@@ -1,4 +1,38 @@
 'use strict';
+/* Maç notu (3-10): gol, asist, müdahale, kurtarış, isabetli ve kaçan pas, top kaybı, sonuç ve yenilen gol. */
+function playerRating(p) {
+  const m = p.ms,
+    own = p.t.score,
+    con = other(p.t).score,
+    pa = p.pa || 0;
+  let r =
+    6 +
+    m.g * 1 +
+    m.a * 0.6 +
+    m.tk * 0.22 +
+    m.sv * 0.35 +
+    m.pc * 0.05 -
+    Math.max(0, pa - m.pc) * 0.08 +
+    m.sh * 0.08 -
+    (p.lost || 0) * 0.12 +
+    (own > con ? 0.3 : own < con ? -0.3 : 0);
+  if (p.gk) r += con ? -con * 0.45 : 0.5;
+  else if (p.f.def) r += con ? -con * 0.15 : 0.3;
+  return Math.round(CL(r, 3, 10) * 10) / 10;
+}
+function ratingHTML() {
+  const all = S.T.flatMap((t) => t.pl.concat(t === S.T[0] ? S.off || [] : []));
+  const best = all.reduce((m, p) => (playerRating(p) > playerRating(m) ? p : m), all[0]);
+  const col = (r) => (r >= 8 ? '#4be38a' : r >= 7 ? '#a9e66b' : r >= 6 ? '#ffd23f' : '#ff9550');
+  const mine = S.T[0].pl.concat(S.off || []).map((p) => {
+    const r = playerRating(p),
+      bits = [p.ms.g && p.ms.g + ' gol', p.ms.a && p.ms.a + ' asist', p.ms.sv && p.ms.sv + ' kurtarış', p.ms.tk && p.ms.tk + ' top kapma']
+        .filter(Boolean)
+        .join(' · ');
+    return `<div class="rate${p === best ? ' motm' : ''}"><span class="pos">${esc(p.f.r)}</span><span class="nm">${esc(p.name)}${p === best ? ' ★' : ''}<small>${bits}</small></span><b style="background:${col(r)}">${r.toFixed(1)}</b></div>`;
+  });
+  return `<div class="motm-banner"><span>Maçın oyuncusu</span><b>${esc(best.name)}</b><em>${esc(best.t.kit.ad)} · ${playerRating(best).toFixed(1)}</em></div><div class="rates">${mine.join('')}</div>`;
+}
 function startCareer() {
   SFX.init();
   if (SFX.ac && SFX.ac.state === 'suspended') SFX.ac.resume();
@@ -22,10 +56,9 @@ function careerEnd() {
   const achieved = mission()[1](A, B);
   const gold =
     (achieved ? 60 : 0) + 80 + (res === 'w' ? 120 : res === 'd' ? 50 : 0) + A.score * 15 + PRO.week * 6;
-  const sc = (p) =>
-    p.ms.g * 3 + p.ms.a * 2 + p.ms.tk * 0.6 + p.ms.sv * 0.8 + p.ms.pc * 0.25 + p.ms.sh * 0.3;
+  // Takımın en yüksek maç notunu alan oyuncusu ek tecrübe kazanır.
   const participants = A.pl.concat(S.off);
-  const mvp = participants.reduce((m, p) => (sc(p) > sc(m) ? p : m), A.pl[0]);
+  const mvp = participants.reduce((m, p) => (playerRating(p) > playerRating(m) ? p : m), A.pl[0]);
   const out = [];
   const lvUp = (sp, xp) => {
     sp.xp += xp;

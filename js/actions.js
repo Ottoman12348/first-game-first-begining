@@ -1,5 +1,11 @@
 'use strict';
 /* ---------- eylemler ---------- */
+/* Normal dağılımlı sapma (±3 ile sınırlı). Şut hatası gibi nadiren büyük olabilen sapmalar için. */
+function gn() {
+  let u = 0;
+  while (!u) u = Math.random();
+  return CL(Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * PI * Math.random()), -3, 3);
+}
 function nearOppD(p) {
   let m = 99;
   for (const q of other(p.t).pl) {
@@ -195,6 +201,7 @@ function doPass(p, kind, q, pw) {
   const t = p.t,
     b = S.ball;
   if (!q) return;
+  if (S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p) return throwIn(p, q, pw);
   const hp = pw != null,
     hum = t.human && !S.demo;
   const d0 = HY(q.x - p.x, q.y - p.y);
@@ -248,6 +255,7 @@ function doPass(p, kind, q, pw) {
   b.passer = p;
   b.passTeam = t;
   t.st.pas++;
+  p.pa = (p.pa || 0) + 1;
   if (hum && !q.gk) {
     S.ctrl = q;
     const iv = inVec();
@@ -257,6 +265,53 @@ function doPass(p, kind, q, pw) {
     }
   }
   SFX.play('pass', hp ? 0.35 + pw * 0.6 : lof ? 0.85 : 0.6, b.x);
+}
+/* Taç: top iki elle baş üstünden atılır. Çizginin hemen içinden başlar, en az 3 m içeri,
+   en fazla 22 m uzağa düşer. Basılı tutma süresi atışı uzatır. */
+function throwIn(p, q, pw) {
+  const t = p.t,
+    b = S.ball,
+    side = p.y < FH / 2 ? 1 : -1,
+    edge = side > 0 ? 0 : FH,
+    hum = t.human && !S.demo;
+  const lt = HY(q.x - p.x, q.y - p.y) / 11;
+  let tx = q.x + q.vx * lt * 0.7,
+    ty = q.y + q.vy * lt * 0.7;
+  ty = side > 0 ? Math.max(ty, 3) : Math.min(ty, FH - 3);
+  {
+    const dx = tx - p.x,
+      dy = ty - edge,
+      L = HY(dx, dy),
+      max = pw == null ? 22 : 10 + pw * 12;
+    if (L > max) {
+      tx = p.x + (dx / L) * max;
+      ty = edge + (dy / L) * max;
+    }
+  }
+  tx = CL(tx, 1.5, FW - 1.5);
+  release(p);
+  p.kick = 0;
+  p.thr = 0.45;
+  b.x = p.x;
+  b.y = edge + side * 0.15;
+  b.z = 2.2 * (p.tall || 1);
+  const err = 0.04 * (1.1 - p.pas) * (cpuT(t) ? S.D.err : hum ? 0.6 : 1),
+    ang = Math.atan2(ty - b.y, tx - b.x) + gs() * err,
+    d = HY(tx - b.x, ty - b.y),
+    v = CL(4 + d * 0.5, 6, 14),
+    T = flightT(d, v);
+  p.kickA = ang;
+  b.vx = Math.cos(ang) * v;
+  b.vy = Math.sin(ang) * v;
+  b.vz = (GRAV * T * T * 0.5 - b.z) / T;
+  b.ts = 0;
+  b.intended = q;
+  b.passer = p;
+  b.passTeam = t;
+  t.st.pas++;
+  p.pa = (p.pa || 0) + 1;
+  if (hum && !q.gk) S.ctrl = q;
+  SFX.play('pass', 0.3, b.x);
 }
 function doShoot(p, pw, aim, key = 'KeyS') {
   const placed = key === 'KeyA',
@@ -270,12 +325,19 @@ function doShoot(p, pw, aim, key = 'KeyS') {
     : FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6);
   const dist = HY(gx - b.x, ty - b.y);
   const e =
-    ((1.05 - p.sht) * 0.9 + pressure(p) * 0.7 + Math.max(0, pw - 0.8) * 2.5 + dist / 30) *
+    ((1.05 - p.sht) * 0.9 +
+      pressure(p) * 0.7 +
+      Math.max(0, pw - 0.8) * 2.5 +
+      dist / 24 +
+      Math.max(0, dist - 16) ** 2 / 260) *
     (cpuT(t) ? S.D.err : 1);
-  ty += gs() * e * (placed ? 0.66 : 1.2);
+  // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz.
+  ty += gn() * e * (placed ? 0.5 : 0.85);
   const sp = (12.5 + pw * 11 + p.sht * 3) * (placed ? 0.82 : 1),
-    T = flightT(dist, sp),
-    h = CL(R(0.15, 1.2) + pw * R(0, 1.1) + Math.abs(gs()) * e * 0.5, 0.1, 3.6);
+    T = flightT(dist, sp);
+  let h = CL(R(0.15, 1.2) + pw * R(0, 1.1) + Math.max(0, gn()) * e * 0.55, 0.1, 4);
+  // Barajlı serbest vuruşta top barajı aşacak şekilde kaldırılır.
+  if (S.phase === 'restart' && S.wall && !low) h = CL(h + 0.25, 0.9, 2.4);
   // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
   const spin = placed ? Math.sign(ty - FH / 2) * t.dir * (0.14 + 0.13 * p.sht) : gs() * 0.1;
   const ang = Math.atan2(ty - b.y, gx - b.x) - spin * Math.min(T, 1.8) * 0.39;

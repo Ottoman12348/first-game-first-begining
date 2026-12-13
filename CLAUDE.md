@@ -38,6 +38,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
 - Kayarak müdahalede topa ulaşmadan rakibe temas faul, ceza alanında penaltı.
+- Kaleye 30 m'den yakın serbest vuruşta savunan takım 2-3 kişilik baraj kurar, baraj vuruşta zıplar. Taç iki elle baş üstünden atılır.
+- Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
 - Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
@@ -101,3 +103,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Varsayılan tarayıcı testi WebGL kapalıyken 2D görünümü denetliyor. 3D dosyaları biçimlendirildi.
 - 2026-12-14, Claude: Yapay zekâ düzeltildi: üst üste kafa vuruşu sınırlandı, yavaş top göğüsle alınıyor, oyuncu sırtı dönükken pas atmadan önce dönüyor, kaleci çizgiden çıkıp bire birde forvete çıkıyor, savunma kale ağzına yığılmıyor.
 - 2026-12-14, Claude: Fizik geliştirildi: sert şut üstten falsoyla düşüyor, havadan pas alttan falsoyla süzülüp yerde frenleniyor, hızlı topta ilk dokunuş kaçabiliyor, 3D top gittiği yöne doğru yuvarlanıyor, yavaş bilgisayarda güncelleme küçük adımlara bölünüyor.
+- 2026-12-14, Claude: Taç sonsuz döngüsü (maç başına 9,5 taç), topu taç çizgisinden dışarı sürme, kalecinin fileye girmesi ve hiç kaçmayan şutlar düzeltildi. Baraj, köşeye çelme, top kapma sonrası toparlanma, oyuncu notları ve maçın oyuncusu eklendi.

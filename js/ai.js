@@ -152,6 +152,14 @@ function plan(t, dt) {
       );
       continue;
     }
+    // Baraj oyuncusu yerinde durur.
+    if (S.phase === 'restart' && S.wall && S.wall.t === t) {
+      const wi = S.wall.pl.indexOf(p);
+      if (wi >= 0) {
+        seekTo(p, S.wall.spots[wi][0], S.wall.spots[wi][1], 1);
+        continue;
+      }
+    }
     let [tx, ty] = homePos(p, has);
     if (oppHas || (!own && b.last && b.last.t === o)) {
       const m = nearestOpp(t, tx, ty, 11, own);
@@ -282,6 +290,14 @@ function aiCarrier(p, dt) {
       dy += Math.sign(FH / 2 - p.y) * (6 - ex) * 0.25;
     }
   }
+  {
+    // Taç çizgisine 6 m'den yakınken dışarı doğru sürmez; top ayağın önünde olduğu için erken içeri kıvrılır.
+    const L0 = HY(dx, dy) || 1;
+    dx /= L0;
+    dy /= L0;
+    if (p.y < 6) dy = Math.max(dy, ((6 - p.y) / 6) * 0.85);
+    if (p.y > FH - 6) dy = Math.min(dy, (-(p.y - (FH - 6)) / 6) * 0.85);
+  }
   const L = HY(dx, dy) || 1,
     run = clear ? 1.2 : 1,
     s = maxSpeed(p, run);
@@ -374,9 +390,35 @@ function aiKick(p, x, y, go, q) {
 function restartAction(p) {
   const ty = S.rest.type,
     t = p.t;
-  if (ty === 'penalty' || (ty === 'free' && HY(oppGoalX(t) - p.x, FH / 2 - p.y) < 24))
-    return doShoot(p, 0.72, Math.random() < 0.5 ? -1 : 1);
+  if (ty === 'penalty') return doShoot(p, 0.72, Math.random() < 0.5 ? -1 : 1);
+  if (ty === 'free' && HY(oppGoalX(t) - p.x, FH / 2 - p.y) < 24) {
+    // Barajın üstünden plase ya da kalecinin tarafına sert şut
+    const far = Math.sign(FH / 2 - p.y) || (Math.random() < 0.5 ? -1 : 1);
+    return Math.random() < 0.6
+      ? doShoot(p, 0.65, far, 'KeyA')
+      : doShoot(p, 0.8, Math.random() < 0.5 ? -1 : 1);
+  }
   if (ty === 'aut') return gkDistribute(p);
+  if (ty === 'tac') {
+    // Taçta yakındaki, boşta ve ileride olan arkadaş seçilir (en fazla 24 m).
+    let best = null,
+      bs = -1e9;
+    for (const q of t.pl) {
+      if (q === p || q.gk) continue;
+      const d = HY(q.x - p.x, q.y - p.y);
+      if (d < 3 || d > 24) continue;
+      const s =
+        Math.min(6, nearOppD(q)) / 2 +
+        ((aOf(t, q.x) - aOf(t, p.x)) * FW) / 15 -
+        Math.abs(d - 11) / 10 +
+        laneOpen(p.x, p.y, q.x, q.y, other(t)) / 3;
+      if (s > bs) {
+        bs = s;
+        best = q;
+      }
+    }
+    if (best) return doPass(p, 'short', best);
+  }
   if (ty === 'korner') {
     const o = other(t);
     let best = null,
