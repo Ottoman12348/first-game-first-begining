@@ -12,6 +12,9 @@ pr.coins++;G.savePro();
 if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
 out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
 window.confirm=()=>true;
+pr.coins=3000;G.openHub();
+document.querySelector('[data-a=buy]').click();
+if(pr.squad.length!==13||pr.coins>=3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
 G.startCareer();__S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
 document.querySelector('[data-plan="1"]').click();
@@ -25,6 +28,7 @@ G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;G.rend
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
 if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
+if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
 out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
 document.querySelector('[data-a=back]').click();document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode)
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
@@ -32,5 +36,5 @@ document.querySelector('[data-a=back]').click();document.querySelector('#start')
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])
- print(data)
+ print(data[0],data[-2:])
  assert data[0]==[14,56,12] and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
