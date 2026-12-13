@@ -1,4 +1,17 @@
 'use strict';
+let world3D=null;
+const fieldCanvas=$('#stadium');
+function initView(){
+  try{
+    if(window.THREE)world3D=makeWorld3D(fieldCanvas);
+  }catch(e){console.warn('3D görünüm açılamadı',e)}
+  fieldCanvas.style.display=world3D?'block':'none';
+}
+initView();
+fieldCanvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();world3D=null;fieldCanvas.style.display='none';
+});
+fieldCanvas.addEventListener('webglcontextrestored',initView);
 $('#slots').value = slot;
 $('#slots').onchange = (e) => {
   location.hash = e.target.value;
@@ -140,6 +153,10 @@ addEventListener('keydown', (e) => {
   if (!K[c]) PR[c] = true;
   K[c] = true;
   if (!e.repeat && (c === 'KeyP' || c === 'Escape')) togglePause();
+  if(c==='KeyV'&&!e.repeat&&world3D){
+   CFG.sideline=CFG.sideline===1?0:1;save();
+   if(S&&!S.demo)toast(CFG.sideline?'Saha kenarı':'Yayın kamerası');
+  }
   if (c === 'KeyM') {
     $('#sound').checked = SFX.mute;
     $('#sound').onchange();

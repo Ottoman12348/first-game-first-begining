@@ -19,7 +19,7 @@ body {
     system-ui,
     sans-serif;
 }
-#c {
+#stadium, #c {
   position: fixed;
   inset: 0;
   width: 100%;

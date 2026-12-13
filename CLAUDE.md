@@ -1,6 +1,6 @@
-# Süper Ayak 2D
+# Süper Ayak 3D
 
-Kullanıcının kendi özgün 2D futbol oyunu. Kullanıcı Türkçe konuşur ve programlamaya yeni başlıyor; cevaplar Türkçe ve sade olmalı.
+Kullanıcının kendi özgün 3D futbol oyunu. Kullanıcı Türkçe konuşur ve programlamaya yeni başlıyor; cevaplar Türkçe ve sade olmalı.
 
 Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyunun kopyası olmamalı.
 
@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-13)
+- Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
 - Normal kamera 16:9 ekranda yaklaşık 48 metre genişlik gösterir. Takip yumuşatıldı ve çim renkleri dengelendi.
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
@@ -89,3 +90,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Vuruş ve file kayıtları eklendi. Seslerin başındaki sessizlik atlanır ve saha yankısı uygulanır.
 - 2026-12-13, Codex: Top sürme, plase falsosu, yüzeye göre sekme ve yerel file esnemesi geliştirildi.
 - 2026-12-13, Codex: 16 portrenin arka görünümü eklendi, yüz seçimi tarayıcı testine alındı ve rehber güncellendi. Denge testi iki tarafa aynı dizilişi verir.
+- 2026-12-13, Codex: Yerel Three.js motoruyla 3D yan kamera, oyuncular, saha ve gol kutlaması eklendi.
