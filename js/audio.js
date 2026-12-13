@@ -8,36 +8,44 @@ const SFX = {
   nb: null,
   samples: {},
   async loadRecordings(ac) {
-    await Promise.all(Object.entries(recordings).map(async ([key, encoded]) => {
-      const buffer=await ac.decodeAudioData(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer);
-      let peak=0, first=buffer.length;
-      for(let c=0;c<buffer.numberOfChannels;c++){
-        const data=buffer.getChannelData(c);
-        for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));
-      }
-      if(peak<.001)return;
-      for(let c=0;c<buffer.numberOfChannels;c++){
-        const data=buffer.getChannelData(c);
-        const index=data.findIndex(v=>Math.abs(v)>peak*.13);
-        if(index>=0)first=Math.min(first,index);
-      }
-      this.samples[key]={buffer,peak,offset:Math.max(0,first/buffer.sampleRate-.008)};
-    }));
+    await Promise.all(
+      Object.entries(recordings).map(async ([key, encoded]) => {
+        const buffer = await ac.decodeAudioData(
+          Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)).buffer,
+        );
+        let peak = 0,
+          first = buffer.length;
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+          const data = buffer.getChannelData(c);
+          for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+        }
+        if (peak < 0.001) return;
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+          const data = buffer.getChannelData(c);
+          const index = data.findIndex((v) => Math.abs(v) > peak * 0.13);
+          if (index >= 0) first = Math.min(first, index);
+        }
+        this.samples[key] = { buffer, peak, offset: Math.max(0, first / buffer.sampleRate - 0.008) };
+      }),
+    );
   },
-  fieldSound(key, volume, speed, duration){
-    const clip=this.samples[key];
-    if(!clip)return false;
-    const ac=this.ac,src=ac.createBufferSource(),gain=ac.createGain(),now=ac.currentTime;
-    src.buffer=clip.buffer;
-    src.playbackRate.value=speed;
-    const end=now+Math.min(duration,(clip.buffer.duration-clip.offset)/speed);
-    gain.gain.setValueAtTime(volume/clip.peak,now);
-    gain.gain.setValueAtTime(volume/clip.peak,Math.max(now,end-.065));
-    gain.gain.linearRampToValueAtTime(0,end);
+  fieldSound(key, volume, speed, duration) {
+    const clip = this.samples[key];
+    if (!clip) return false;
+    const ac = this.ac,
+      src = ac.createBufferSource(),
+      gain = ac.createGain(),
+      now = ac.currentTime;
+    src.buffer = clip.buffer;
+    src.playbackRate.value = speed;
+    const end = now + Math.min(duration, (clip.buffer.duration - clip.offset) / speed);
+    gain.gain.setValueAtTime(volume / clip.peak, now);
+    gain.gain.setValueAtTime(volume / clip.peak, Math.max(now, end - 0.065));
+    gain.gain.linearRampToValueAtTime(0, end);
     src.connect(gain);
-    gain.connect(this.o||this.m);
-    if(this.rv&&S?.th.bg==='crowd')gain.connect(this.rv);
-    src.start(now,clip.offset);
+    gain.connect(this.o || this.m);
+    if (this.rv && S?.th.bg === 'crowd') gain.connect(this.rv);
+    src.start(now, clip.offset);
     src.stop(end);
     return true;
   },
@@ -99,7 +107,7 @@ const SFX = {
       cv.connect(rg);
       rg.connect(this.m);
       this.rv = cv;
-      this.loadRecordings(ac).catch(e=>console.warn('Ses kaydı yüklenemedi',e));
+      this.loadRecordings(ac).catch((e) => console.warn('Ses kaydı yüklenemedi', e));
     } catch (e) {
       this.ac = null;
     }
@@ -230,17 +238,17 @@ const SFX = {
     if (k === 'kick') {
       this.hit(0.7 * v, 1, 1);
     } else if (k === 'pass') {
-      if(!this.fieldSound('kick',.68*v,1.08*vr,.24))this.hit(.6*v,1.08,.85);
+      if (!this.fieldSound('kick', 0.68 * v, 1.08 * vr, 0.24)) this.hit(0.6 * v, 1.08, 0.85);
     } else if (k === 'shot') {
-      if(!this.fieldSound('kick',1.12*v,.88*vr,.46))this.hit(v,.92,1.2);
-      this.noise(.095,.12*v,310,130,.85);
+      if (!this.fieldSound('kick', 1.12 * v, 0.88 * vr, 0.46)) this.hit(v, 0.92, 1.2);
+      this.noise(0.095, 0.12 * v, 310, 130, 0.85);
     } else if (k === 'head') {
       this.hit(0.4 * v, 1.3 * vr, 0.55);
       this.tone('sine', 210, 120, 0.07, 0.2 * v);
     } else if (k === 'trap') {
       this.hit(0.3 * v, 1.15 * vr, 0.5);
     } else if (k === 'touch') {
-      if(!this.fieldSound('kick',.32*v,1.24*vr,.115))this.hit(.2*v,1.22*vr,.4);
+      if (!this.fieldSound('kick', 0.32 * v, 1.24 * vr, 0.115)) this.hit(0.2 * v, 1.22 * vr, 0.4);
     } else if (k === 'dive') {
       this.noise(0.3, 0.22 * v, 600, 1800, 0.6);
       this.noise(0.12, 0.12 * v, 250, 150, 1);
@@ -256,9 +264,9 @@ const SFX = {
       this.noise(0.12, 0.3 * v, 650, 250, 1.2);
       this.tone('square', 95, 70, 0.06, 0.04 * v);
     } else if (k === 'net') {
-      const loaded=this.fieldSound('net',.92*v,vr*(.87+.12*v),.64);
-      this.noise(.26,(loaded?.075:.34)*v,2400,460,.7);
-      for(let n=1;n<=4;n++)this.noise(.09,.11*v/n,3100,930,1,n*.029*vr);
+      const loaded = this.fieldSound('net', 0.92 * v, vr * (0.87 + 0.12 * v), 0.64);
+      this.noise(0.26, (loaded ? 0.075 : 0.34) * v, 2400, 460, 0.7);
+      for (let n = 1; n <= 4; n++) this.noise(0.09, (0.11 * v) / n, 3100, 930, 1, n * 0.029 * vr);
     } else if (k === 'catch') {
       this.noise(0.07, 0.45 * v, 1300, 600, 1.2);
       this.tone('sine', 190, 110, 0.08, 0.3 * v);

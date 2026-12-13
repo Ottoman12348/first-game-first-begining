@@ -39,7 +39,7 @@ for(const fps of [30,60,120]){
  const s=__S(),b=s.ball;
  s.phase='live';s.time=1;
  Object.assign(b,{owner:null,x:FW-1,y:FH/2,z:1,vx:24,vy:0,vz:0,last:s.T[0].pl[6]});
- SFX.log=[];
+
  for(let i=0;i<fps/5;i++){s.time+=1/fps;ballUpdate(1/fps)}
  if(!s.netHits?.[1]||b.vx>=0||s.T[0].score!==1)throw Error('net '+fps);
  G.render(0);
@@ -47,6 +47,11 @@ for(const fps of [30,60,120]){
 CFG.th='stadyum';G.openHub();
 let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
+document.querySelector('[data-a=face-ed]').click();
+document.querySelector('[data-f=portrait][data-v="11"]').click();
+document.querySelector('#edSave').click();
+if(pr.squad[HSEL].portrait!==11)throw Error('editor');
+
 document.querySelector('[data-a=board]').click();
 const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);
 for(const j of [oldKeeper,subKeeper])document.querySelector('[data-player="'+j+'"]').click();
@@ -62,7 +67,7 @@ document.querySelector('[data-a=buy]').click();
 if(pr.squad.length!==13||pr.coins>=3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
 const level=document.querySelector('#careerDifficulty');
 level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
-G.startCareer();if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
+G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
 __S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
 document.querySelector('[data-plan="1"]').click();
@@ -86,6 +91,7 @@ for(const type of ['free','penalty']){
 }
 G.openHub();
 if(BALANCE){
+ const savedShape=pr.shape;pr.shape=0;
  const totals=[[0,0,0],[0,0,0]];
  for(let i=0;i<24;i++){
   G.startCareer();
@@ -100,6 +106,7 @@ if(BALANCE){
    totals[k][0]+=t.score;totals[k][1]+=t.st.sut;totals[k][2]+=t.st.pasOk;
   });
  }
+ pr.shape=savedShape;
  out.push(totals);
 }
 for(let i=0;i<14;i++){

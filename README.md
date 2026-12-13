@@ -21,6 +21,12 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 
 Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
 
+## Kadro ve saha
+
+Kariyerde **Kadroyu düzenle** düğmesine bas. Aynı mevkiden iki kartı seçerek veya birini diğerinin üzerine sürükleyerek yer değiştir. Dizilişini seç ve **Kaydet** düğmesine bas. Oyuncunun portresini **Yüzü düzenle** menüsünde değiştirebilirsin. Her kulüp kendi sabit formasını giyer.
+
+Hızlı maç ayarlarında Ayışığı Arena ve Hisar Park açıktır. Maç seslerinin kaynakları [AUDIO.md](AUDIO.md) dosyasındadır.
+
 ## Kayıtlar
 
 Tarayıcıda üç ayrı yuva var. Eski kayıt ilk yuvada kalır. Son işlemi geri almak için ana menüde **Önceki kayda dön** seçeneğini kullan. Yedek de aynı tarayıcıdadır. Tarayıcı verilerini silmek ikisini de silebilir. Dosyayı taşımak, başka profilden veya localhost üzerinden açmak farklı bir kayıt alanı gösterebilir. Git oyun kodunu saklar, kariyer verilerini saklamaz.

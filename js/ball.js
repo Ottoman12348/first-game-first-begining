@@ -62,11 +62,11 @@ function stepCore(o, dt) {
       o.bx = o.x;
       if (imp > 2.5) {
         // Dik iniş zeminde daha çok enerji kaybeder. Islak çimde yatay hız daha iyi korunur.
-        const incidence=imp/Math.max(imp,HY(o.vx,o.vy,imp));
-        const retention=LE(1,sk,0.42+0.58*incidence);
-        o.vz=imp*bn*CL(1.05-imp*.009,.80,1.03);
-        o.vx*=retention;
-        o.vy*=retention;
+        const incidence = imp / Math.max(imp, HY(o.vx, o.vy, imp));
+        const retention = LE(1, sk, 0.42 + 0.58 * incidence);
+        o.vz = imp * bn * CL(1.05 - imp * 0.009, 0.8, 1.03);
+        o.vx *= retention;
+        o.vy *= retention;
         o.spin = (o.spin || 0) * 0.5;
         o.bnc = imp;
       } else o.vz = 0;
@@ -330,9 +330,9 @@ function netPhys(px, py, pz) {
         hit = Math.abs(b.vx);
         b.x = back;
         // Direğe yakın gergin bölgelerde geri sekme daha belirgin.
-        const edge=CL(Math.abs(b.y-FH/2)/(GW/2),0,1);
-        b.vx=-s*hit*(.075+.095*edge);
-        b.spin*=.2;
+        const edge = CL(Math.abs(b.y - FH / 2) / (GW / 2), 0, 1);
+        b.vx = -s * hit * (0.075 + 0.095 * edge);
+        b.spin *= 0.2;
         b.vy *= 0.55;
         b.vz *= 0.55;
       }
@@ -386,10 +386,10 @@ function netPhys(px, py, pz) {
 function netHit(gx, imp) {
   const b = S.ball,
     i = gx ? 1 : 0;
-  if(!S.netHits)S.netHits=[null,null];
-  const prev=S.netHits[i];
-  if(!prev||S.time-prev.at>.16||imp>prev.imp)
-   S.netHits[i]={at:S.time,y:b.y,z:b.z,imp};
+  if (!S.netHits) S.netHits = [null, null];
+  const prev = S.netHits[i];
+  if (!prev || S.time - prev.at > 0.16 || imp > prev.imp)
+    S.netHits[i] = { at: S.time, y: b.y, z: b.z, imp };
   S.net[i] = Math.max(S.net[i], CL(imp / 16, 0.2, 1));
   if ((b.nT || 0) < S.time) {
     SFX.play('net', CL(imp / 20, 0.15, 1), b.x);
@@ -792,21 +792,22 @@ function possess(dt) {
     const p = b.owner,
       sp = HY(p.vx, p.vy),
       hands = p.gk && inBox(p.t, p.x, p.y);
-    let off = 0.38, lateral=0;
+    let off = 0.38,
+      lateral = 0;
     if (!hands) {
-      const k=CL(sp/6.5,0,1);
+      const k = CL(sp / 6.5, 0, 1);
       // Ayak öne çıktığında topu it. Bir sonraki temasa kadar oyuncu topa yetişir.
-      const step=Math.floor((p.ph+PI*.5)/PI);
-      const phase=(p.ph+PI*.5)/PI-step;
-      const reach=phase<.24?eOut(phase/.24):1-eIO((phase-.24)/.76);
-      if(p.lastStep!=null&&step!==p.lastStep&&sp>2.5&&S.phase==='live'&&p===S.ctrl)
-        SFX.play('touch',.17+sp*.018,b.x);
-      p.lastStep=step;
-      off=.51+k*(.14+(.76-.28*p.drb)*reach);
-      lateral=.105*k*Math.sin(p.ph);
+      const step = Math.floor((p.ph + PI * 0.5) / PI);
+      const phase = (p.ph + PI * 0.5) / PI - step;
+      const reach = phase < 0.24 ? eOut(phase / 0.24) : 1 - eIO((phase - 0.24) / 0.76);
+      if (p.lastStep != null && step !== p.lastStep && sp > 2.5 && S.phase === 'live' && p === S.ctrl)
+        SFX.play('touch', 0.17 + sp * 0.018, b.x);
+      p.lastStep = step;
+      off = 0.51 + k * (0.14 + (0.76 - 0.28 * p.drb) * reach);
+      lateral = 0.105 * k * Math.sin(p.ph);
     }
-    b.x=p.x+p.fx*off-p.fy*lateral;
-    b.y=p.y+p.fy*off+p.fx*lateral;
+    b.x = p.x + p.fx * off - p.fy * lateral;
+    b.y = p.y + p.fy * off + p.fx * lateral;
     b.z = hands ? 0.95 : 0;
     b.vx = p.vx;
     b.vy = p.vy;

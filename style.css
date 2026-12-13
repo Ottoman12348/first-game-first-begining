@@ -1374,28 +1374,173 @@ summary {
   flex-wrap: wrap;
 }
 
-.heads{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}
-.pickFace{aspect-ratio:1;background:#15352c url('js/heads.png') no-repeat;background-size:400% 400%;border-radius:8px;border:2px solid transparent}
-.pickFace.active{border-color:var(--acc)}
+.heads {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+.pickFace {
+  aspect-ratio: 1;
+  background: #15352c url('js/heads.png') no-repeat;
+  background-size: 400% 400%;
+  border-radius: 8px;
+  border: 2px solid transparent;
+}
+.pickFace.active {
+  border-color: var(--acc);
+}
 
-#squadBoard{width:min(1050px,98vw);max-width:98vw;max-height:96dvh;background:#0b2028;border:1px solid #416069;border-radius:20px;color:white;padding:16px}
-#squadBoard::backdrop{background:#021018dc}
-#squadBoard header,.formationTabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-#squadBoard header b{font-size:20px;margin-right:auto}
-.squadBody{display:grid;grid-template-columns:1fr 300px;gap:18px}
-.squadBody aside{background:#122e37;border-radius:14px;padding:14px;max-height:72vh;overflow:auto}
-.squadBody p{color:#bad3d7;font-size:14px;min-height:44px}
-.turf{height:clamp(505px,66vh,690px);position:relative;border-radius:12px;background:radial-gradient(circle at 50% 50%,transparent 0 16%,#fff7 16% 16.4%,transparent 16.5%),linear-gradient(transparent 49.8%,#fff7 50%,transparent 50.3%),repeating-linear-gradient(#228154 0 10%,#217851 10% 20%);box-shadow:inset 0 0 65px #001b21ad;outline:2px solid #ffffff77;outline-offset:-10px}
-.turf:before,.turf:after{content:'';position:absolute;left:29%;width:42%;height:14%;border:2px solid #fff6}
-.turf:before{top:9px}.turf:after{bottom:9px}
-.reserveGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.footballer{display:grid;justify-items:center;align-content:space-between;width:80px;height:102px;color:white;border:2px solid var(--rim);background:linear-gradient(135deg,#fff2,transparent 35%),radial-gradient(ellipse at top,var(--club),#091824 94%);border-radius:12px 4px;box-shadow:0 5px 9px #0005;cursor:grab;padding:2px 4px;font-size:12px;line-height:16px}
-.footballer span{width:100%;display:flex;justify-content:space-between;font-weight:900;text-shadow:0 1px 3px black}
-.footballer strong{color:#ffe18d;font-size:16px}
-.footballer b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.footballer.chosen{outline:3px solid #ffdc41;outline-offset:2px}
-.footballer.possible{outline:2px dashed white;outline-offset:2px}
-.turf .footballer{position:absolute;transform:translate(-50%,-50%);z-index:1}
-.measure{display:grid;grid-template-columns:1fr 45% 22px;gap:6px;align-items:center;font-size:13px}
-.measure meter{width:100%}
-@media(max-width:760px){.squadBody{grid-template-columns:1fr}.reserveGrid{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.footballer{width:68px;height:94px}.turf{height:510px}.squadBody aside{max-height:none}#squadBoard{padding:10px}}
+#squadBoard {
+  width: min(1050px, 98vw);
+  max-width: 98vw;
+  max-height: 96dvh;
+  background: #0b2028;
+  border: 1px solid #416069;
+  border-radius: 20px;
+  color: white;
+  padding: 16px;
+}
+#squadBoard::backdrop {
+  background: #021018dc;
+}
+#squadBoard header,
+.formationTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#squadBoard header b {
+  font-size: 20px;
+  margin-right: auto;
+}
+.squadBody {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 18px;
+}
+.squadBody aside {
+  background: #122e37;
+  border-radius: 14px;
+  padding: 14px;
+  max-height: 72vh;
+  overflow: auto;
+}
+.squadBody p {
+  color: #bad3d7;
+  font-size: 14px;
+  min-height: 44px;
+}
+.turf {
+  height: clamp(505px, 66vh, 690px);
+  position: relative;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 16%, #fff7 16% 16.4%, transparent 16.5%),
+    linear-gradient(transparent 49.8%, #fff7 50%, transparent 50.3%),
+    repeating-linear-gradient(#228154 0 10%, #217851 10% 20%);
+  box-shadow: inset 0 0 65px #001b21ad;
+  outline: 2px solid #ffffff77;
+  outline-offset: -10px;
+}
+.turf:before,
+.turf:after {
+  content: '';
+  position: absolute;
+  left: 29%;
+  width: 42%;
+  height: 14%;
+  border: 2px solid #fff6;
+}
+.turf:before {
+  top: 9px;
+}
+.turf:after {
+  bottom: 9px;
+}
+.reserveGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.footballer {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  width: 80px;
+  height: 102px;
+  color: white;
+  border: 2px solid var(--rim);
+  background:
+    linear-gradient(135deg, #fff2, transparent 35%),
+    radial-gradient(ellipse at top, var(--club), #091824 94%);
+  border-radius: 12px 4px;
+  box-shadow: 0 5px 9px #0005;
+  cursor: grab;
+  padding: 2px 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.footballer span {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 900;
+  text-shadow: 0 1px 3px black;
+}
+.footballer strong {
+  color: #ffe18d;
+  font-size: 16px;
+}
+.footballer b {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.footballer.chosen {
+  outline: 3px solid #ffdc41;
+  outline-offset: 2px;
+}
+.footballer.possible {
+  outline: 2px dashed white;
+  outline-offset: 2px;
+}
+.turf .footballer {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.measure {
+  display: grid;
+  grid-template-columns: 1fr 45% 22px;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.measure meter {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .squadBody {
+    grid-template-columns: 1fr;
+  }
+  .reserveGrid {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  }
+  .footballer {
+    width: 68px;
+    height: 94px;
+  }
+  .turf {
+    height: 510px;
+  }
+  .squadBody aside {
+    max-height: none;
+  }
+  #squadBoard {
+    padding: 10px;
+  }
+}
