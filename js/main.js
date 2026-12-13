@@ -9,7 +9,7 @@ function initView(){
 }
 initView();
 fieldCanvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();world3D=null;fieldCanvas.style.display='none';
+ e.preventDefault();endFilm();world3D=null;fieldCanvas.style.display='none';
 });
 fieldCanvas.addEventListener('webglcontextrestored',initView);
 $('#slots').value = slot;
@@ -130,6 +130,11 @@ $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
   const c = e.code;
+  if(cinema){
+    if(c==='Escape')endFilm();
+    if(c==='KeyV'&&!e.repeat)$('#filmAngle').click();
+    return;
+  }
   if (board.open) return;
   if (ED && c === 'Escape') {
     edClose();
@@ -234,8 +239,11 @@ function loop(now) {
   const rdt = Math.min(0.05, (now - last) / 1000);
   last = now;
   try {
-    if (S && !S.paused) update(rdt);
-    render(rdt);
+    if(cinema) renderFilm(rdt);
+    else{
+      if (S && !S.paused) update(rdt);
+      render(rdt);
+    }
   } catch (err) {
     console.error(err);
     if (!loop.e && window.__showErr) {

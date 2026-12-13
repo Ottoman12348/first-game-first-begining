@@ -13,7 +13,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 ## Çalıştırma ve test
 - Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
 - Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
-- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --season (14 tam maç), python test.py --balance (24 eşit kadrolu maç).
+- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --webgl (3D kameralar ve tekrar), python test.py --season (14 tam maç), python test.py --balance (24 eşit kadrolu maç).
 - Test kancaları:
   - `window.__S()` oyunun durumunu verir.
   - `window.__sim(n)` oyunu n kare ilerletir.
@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-13)
+- Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
 - Normal kamera 16:9 ekranda yaklaşık 48 metre genişlik gösterir. Takip yumuşatıldı ve çim renkleri dengelendi.
@@ -92,3 +93,6 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: 16 portrenin arka görünümü eklendi, yüz seçimi tarayıcı testine alındı ve rehber güncellendi. Denge testi iki tarafa aynı dizilişi verir.
 - 2026-12-13, Codex: Yerel Three.js motoruyla 3D yan kamera, oyuncular, saha ve gol kutlaması eklendi.
 - 2026-12-13, Codex: Açılışta Ayışığı Arena, seçilen forma ve yüzü kapatmayan top sektirme hareketi ayarlandı.
+- 2026-12-13, Codex: Golü ve file tepkisini kaydeden, maçtan bağımsız üç kameralı 3D tekrar eklendi.
+- 2026-12-13, Codex: Chrome testine 3D tekrar, ileri geri sarma ve maç kaydının korunduğu kontroller eklendi.
+- 2026-12-13, Codex: Zaman çubuğunda son kareye hassas erişim ve baştan oynatma düzeltildi.

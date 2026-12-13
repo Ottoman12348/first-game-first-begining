@@ -167,7 +167,7 @@ function makeSquad3D({T,V,scene,node,mesh,batch,paint,plane,dispose,shared}){
   const cast=shade(root,1.35,2.78);cast.rotation.order='YXZ';cast.rotation.y=-.63;
   return {p,base,hips,torso,head,eyes,limbs,shadow,cast,leg};
  }
- function pose(r,hero){
+ function pose(r,hero,S){
   const {p,base,hips,torso,head,eyes,limbs,shadow,cast,leg}=r;
   const time=S.time,phase=hero?time*4:p.ph;
   const mv=hero?0:p.gait,cycle=Math.sin(phase);
@@ -218,15 +218,15 @@ function makeSquad3D({T,V,scene,node,mesh,batch,paint,plane,dispose,shared}){
   shadow.position.set(x,.016,z);shadow.scale.setScalar(1/(1+jump*.5));
   cast.position.set(x+.46,.012,z-.62);
  }
- function rebuild(show){
+ function rebuild(show,S){
   dispose(root);root=node(scene);pack=batch(root,true);shirtList=[];
   heroTeam=CFG.team;
   rigs=S.T.flatMap(t=>t.pl.map(p=>makePlayer(p,show&&p.i===6&&t.id===0?KITS[CFG.team]:t.kit)));
  }
- function update(show){
-   if(!root||show&&heroTeam!==CFG.team||rigs.some((r,i)=>S.T[i<7?0:1].pl[i%7]!==r.p))rebuild(show);
+ function update(show,S){
+   if(!root||show&&heroTeam!==CFG.team||rigs.some((r,i)=>S.T[i<7?0:1].pl[i%7]!==r.p))rebuild(show,S);
    for(const [i,r] of rigs.entries()){
-    pose(r,show&&i===6);
+    pose(r,show&&i===6,S);
     if(show&&i!==6){r.base.position.set(13+i*5.1,0,7+i%3*4);r.shadow.position.copy(r.base.position);r.cast.position.copy(r.base.position)}
    }
    pack.sync();
