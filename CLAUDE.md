@@ -47,3 +47,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 ## Son değişiklikler
 - 2026-12-13, Claude: Codex ile ortak çalışma için `AGENTS.md` eklendi, bu bölüm oluşturuldu.
 - 2026-12-13, Codex: Git başlatıldı ve proje dosyaları ilk commit için hazırlandı.
+- 2026-12-13, Codex: AGENTS.md dosyasına her değişiklikten sonra commit atma kuralı eklendi.
