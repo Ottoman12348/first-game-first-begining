@@ -17,7 +17,8 @@ function passSpeed(d, ve) {
   return CL(lo, 3.5, 32);
 }
 /* Fizik tam çözümlü: sonuç kare hızından bağımsız.
-   Havada: yatayda üstel hava sürtünmesi, dikeyde sabit yerçekimi. Yerde: v' = -(RA + RK v) * FRIC. Falso hızı döndürür, büyütmez. */
+   Havada: yatayda üstel hava sürtünmesi, dikeyde sabit yerçekimi. Yerde: v' = -(RA + RK v) * FRIC. Falso hızı döndürür, büyütmez.
+   Dikey falso (ts, m/s²): üstten falso topu daha hızlı düşürür, alttan falso süzülmesini sağlar. İlk sekmede biter. */
 const KD = -Math.log(0.9),
   BR = 0.11;
 const flightT = (d, v) => {
@@ -42,17 +43,18 @@ function stepCore(o, dt) {
   if (o.z > 0 || o.vz > 0) {
     const z0 = Math.max(0, o.z),
       vz0 = o.vz,
-      zEnd = z0 + vz0 * dt - 0.5 * GRAV * dt * dt;
+      g = GRAV + (o.ts || 0),
+      zEnd = z0 + vz0 * dt - 0.5 * g * dt * dt;
     // yere değiyorsa tam değme anına kadar ilerle, sektir, kalan süreyi yeniden işle
-    const t = zEnd > 0 ? dt : CL((vz0 + Math.sqrt(vz0 * vz0 + 2 * GRAV * z0)) / GRAV, 0, dt);
+    const t = zEnd > 0 ? dt : CL((vz0 + Math.sqrt(vz0 * vz0 + 2 * g * z0)) / g, 0, dt);
     const e = Math.exp(-KD * t),
       f = (1 - e) / KD;
     o.x += o.vx * f;
     o.y += o.vy * f;
     o.vx *= e;
     o.vy *= e;
-    o.z = z0 + vz0 * t - 0.5 * GRAV * t * t;
-    o.vz = vz0 - GRAV * t;
+    o.z = z0 + vz0 * t - 0.5 * g * t * t;
+    o.vz = vz0 - g * t;
     if (zEnd <= 0) {
       const th = (S && S.th) || {},
         bn = th.bnc || 0.45,
@@ -63,13 +65,16 @@ function stepCore(o, dt) {
       if (imp > 2.5) {
         // Dik iniş zeminde daha çok enerji kaybeder. Islak çimde yatay hız daha iyi korunur.
         const incidence = imp / Math.max(imp, HY(o.vx, o.vy, imp));
-        const retention = LE(1, sk, 0.42 + 0.58 * incidence);
+        // Üstten falsolu top yerde ileri kayar, alttan falsolu top frenlenir.
+        const ts = o.ts || 0,
+          retention = CL(LE(1, sk, 0.42 + 0.58 * incidence) * (1 + CL(ts * 0.035, -0.16, 0.12)), 0.4, 1);
         o.vz = imp * bn * CL(1.05 - imp * 0.009, 0.8, 1.03);
         o.vx *= retention;
         o.vy *= retention;
         o.spin = (o.spin || 0) * 0.5;
         o.bnc = imp;
       } else o.vz = 0;
+      o.ts = 0;
       if (dt - t > 1e-7) stepCore(o, dt - t);
     }
   } else {
@@ -108,7 +113,7 @@ function predict() {
     }
     return;
   }
-  const o = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin };
+  const o = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin, ts: b.ts };
   for (let i = 1; i <= 60; i++) {
     stepBall(o, 0.025);
     stepBall(o, 0.025);
@@ -299,6 +304,7 @@ function onFrame(gx, imp, msg) {
   const b = S.ball;
   b.special = null;
   b.spin *= 0.3;
+  b.ts = 0;
   b.gkTried = false;
   SFX.play('post', CL(imp / 22, 0.2, 1), b.x);
   S.net[gx ? 1 : 0] = Math.max(S.net[gx ? 1 : 0], CL(imp / 40, 0.1, 0.35));
@@ -460,6 +466,7 @@ function applyRestart(n) {
     special: null,
     path: null,
     spin: 0,
+    ts: 0,
     intended: null,
     passTeam: null,
     shotBy: null,
@@ -551,6 +558,7 @@ function kickoff(kt) {
     passTeam: null,
     shotBy: null,
     spin: 0,
+    ts: 0,
     ast: null,
     inNet: null,
   });
@@ -638,6 +646,7 @@ function release(p) {
   b.path = null;
   b.gkTried = false;
   b.spin = 0;
+  b.ts = 0;
   b.shotBy = null;
   b.intended = null;
   b.passTeam = null;
@@ -661,6 +670,7 @@ function take(p) {
   b.path = null;
   b.intended = null;
   b.spin = 0;
+  b.ts = 0;
   b.hdN = 0;
   b.gkTried = false;
   b.shotBy = null;
@@ -722,6 +732,7 @@ function gkSave(p, sp) {
     } else {
       const d = p.t.dir;
       p.parT = 0.4;
+      b.ts = 0;
       b.vx = d * R(4, 9);
       b.vy = (b.y < FH / 2 ? -1 : 1) * R(3, 9);
       b.vz = R(2.5, 5.5);
@@ -741,6 +752,7 @@ function header(p) {
     t = p.t;
   p.head = 0.35;
   p.noPick = 0.35;
+  b.ts = 0;
   // Ardışık kafa vuruşlarını sınırlamak için son kafa zamanı ve takımı saklanır.
   b.hdT = S.time;
   b.hdTeam = t;
@@ -797,6 +809,7 @@ function loose(vx, vy, vz) {
   b.vx = vx;
   b.vy = vy;
   b.vz = vz || 0;
+  b.ts = 0;
   b.special = null;
   b.intended = null;
   b.gkTried = false;
@@ -939,12 +952,45 @@ function possess(dt) {
         return;
       }
     }
+    if (!gkb && heavyTouch(p)) return;
     const gkc = gkb && b.z > 0.4;
     take(p);
     SFX.play(gkc ? 'catch' : 'trap', CL(sp / 18, 0.25, 0.9), b.x);
     return;
   }
   if (hd) header(hd);
+}
+/* İlk dokunuş: hızlı, yüksekten ya da arkadan gelen top kontrol edilmesi zor bir toptur.
+   Kontrol kaçarsa top ayaktan seker ve oyuncunun 1-3 m önüne ya da yanına gider; oyuncu peşinden koşar. */
+function heavyTouch(p) {
+  const b = S.ball;
+  if (b.last === p && b.relT < 0.3) return false;
+  const rx = b.vx - p.vx,
+    ry = b.vy - p.vy,
+    rel = HY(rx, ry);
+  if (rel < 8) return false;
+  // 1: top yüzüne doğru geliyor, -1: arkasından geliyor
+  const front = -(rx * p.fx + ry * p.fy) / rel;
+  let bad =
+    (rel - 10.5) / 22 + Math.max(0, b.z - 0.3) * 0.18 + (1 - front) * 0.05 - (p.drb - 0.5) * 0.4;
+  if (p === b.intended) bad -= 0.06;
+  if (p.t.human && !S.demo) bad -= 0.05;
+  bad = CL(bad, 0, 0.35);
+  if (Math.random() >= bad) return false;
+  const a = Math.atan2(ry, rx) + R(-0.8, 0.8),
+    k = R(0.18, 0.34) * rel;
+  b.vx = p.vx * 0.85 + Math.cos(a) * k;
+  b.vy = p.vy * 0.85 + Math.sin(a) * k;
+  b.vz = b.z > 0.3 ? R(0.8, 2.2) : R(0, 0.8);
+  b.ts = 0;
+  b.spin = 0;
+  b.last = p;
+  b.intended = p;
+  b.special = null;
+  b.shotBy = null;
+  p.noPick = 0.2;
+  SFX.play('touch', CL(rel / 20, 0.3, 0.8), b.x);
+  return true;
 }
 function ballOutOwned(p) {
   const b = S.ball;

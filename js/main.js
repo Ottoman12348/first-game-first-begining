@@ -247,7 +247,18 @@ function loop(now) {
   try {
     if (cinema) renderFilm(rdt);
     else {
-      if (S && !S.paused) update(rdt);
+      // Yavaş bilgisayarda büyük adım fiziği bozmasın: kare uzunsa güncelleme eşit küçük adımlara bölünür.
+      // Tuş basma ve bırakma olayları yalnızca ilk adımda okunur.
+      if (S && !S.paused) {
+        const n = Math.ceil(rdt / (1 / 55) - 1e-6) || 1;
+        for (let i = 0; i < n && S && !S.paused; i++) {
+          update(rdt / n);
+          if (i === 0) {
+            for (const k in PR) delete PR[k];
+            for (const k in UP) delete UP[k];
+          }
+        }
+      }
       render(rdt);
     }
   } catch (err) {
