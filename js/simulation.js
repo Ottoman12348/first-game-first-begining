@@ -107,7 +107,7 @@ function update(rdt){
  if(ph==='live'||ph==='restart'){S.clock+=dt;if(ph==='restart')S.rest.time+=dt;
   for(const t of S.T)t.energy=Math.min(100,t.energy+3.2*dt);
   const ow=S.ball.owner||S.ball.last;if(ow&&ph==='live')ow.t.st.pos+=dt;
-  if(S.half===1&&S.clock>=S.dur/2){halfTime();return}
+  if(S.mode!=='practice'&&S.half===1&&S.clock>=S.dur/2){halfTime();return}
   if(S.clock>=S.dur){fullTime();return}}
  else if(ph==='dead'){S.deadT-=rdt;if(S.deadT<=0){applyRestart(S.next);return}}
  else if(ph==='goal'){S.stT-=rdt;if(S.stT<=0){kickoff(S.kickT);SFX.play('whistle');return}}

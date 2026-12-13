@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- ses ---------- */
 const SFX={ac:null,m:null,crowd:null,mute:false,nb:null,
- init(){if(this.ac)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)();this.ac=ac;this.m=ac.createGain();this.m.gain.value=.5;this.m.connect(ac.destination);
+ init(){if(this.ac)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)();this.ac=ac;this.m=ac.createGain();this.m.gain.value=this.mute?0:.5;this.m.connect(ac.destination);
   const n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}this.nb=buf;
   const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.5;this.crowd=ac.createGain();this.crowd.gain.value=0;s.connect(f);f.connect(this.crowd);this.crowd.connect(this.m);s.start();
   // ana çıkış: kompresör (vuruşlara tokluk) + kısa stadyum yankısı

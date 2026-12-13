@@ -22,6 +22,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-13)
+- 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
   - Her takımda 12 kişi (7 as + 5 yedek): 10 Sıradan + 2 Normal. Aynı takımda en az 10 farklı oyuncu tipi olur.
@@ -61,3 +62,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Devre arası yönetimi, taktikler, yedekler ve ileri pas kararları eklendi.
 - 2026-12-13, Codex: Transfer pazarı, satış onayı, haftalık görevler, oyuncu ve sezon geçmişi eklendi.
 - 2026-12-13, Codex: Şut çeşitleri, yönlü çalım, kaleci açı kapatma ve pas göstergesi eklendi.
+- 2026-12-13, Codex: Ana menü yenilendi, hedefli antrenman ve kalıcı görüntü ve ses seçenekleri eklendi.

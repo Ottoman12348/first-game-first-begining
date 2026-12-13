@@ -5,6 +5,8 @@ function save(){try{localStorage.setItem('superayak',JSON.stringify(CFG))}catch(
 function chips(el,items,sel,on){el.innerHTML=items.map((it,i)=>`<button class="chip${i===sel?' sel':''}" data-i="${i}" ${it.dis?'disabled':''}>${it.html}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;on(+b.dataset.i);drawMenu()}}
 const kitHtml=k=>`<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
 function drawMenu(){if(CFG.opp===CFG.team)CFG.opp=(CFG.team+1)%KITS.length;
+ $('#fixture').innerHTML=kitHtml(KITS[CFG.team])+' · '+kitHtml(KITS[CFG.opp])+' · '+CFG.dur/60+' dk';
+ chips($('#zoom'),['Geniş','Normal','Yakın'].map(html=>({html})),CFG.zoom??1,i=>{CFG.zoom=i;save()});
  chips($('#teams'),KITS.map(k=>({html:kitHtml(k)})),CFG.team,i=>{CFG.team=i;save()});
  chips($('#opps'),KITS.map((k,i)=>({html:kitHtml(k),dis:i===CFG.team})),CFG.opp,i=>{CFG.opp=i;save()});
  chips($('#diff'),DIFF.map(d=>({html:d.ad})),CFG.diff,i=>{CFG.diff=i;save()});

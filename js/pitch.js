@@ -7,7 +7,7 @@ function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,PI*2)}
 function updCam(rdt){const b=S.ball,o=b.owner;let tx=b.x+(o?o.vx:b.vx)*.3,ty=b.y+(o?o.vy:b.vy)*.3;
  if(S.phase==='goal'){tx=b.x;ty=b.y}
  const k=Math.min(1,rdt*3.2);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
- const base=CL(Math.min(W/40,H/(28*TILT)),14,46),target=base*(S.phase==='goal'?1.18:1);cam.ppm+=(target-cam.ppm)*Math.min(1,rdt*2);
+ const base=CL(Math.min(W/40,H/(28*TILT)),14,46),target=base*([.78,1,1.18][CFG.zoom]||1)*(S.phase==='goal'?1.18:1);cam.ppm+=(target-cam.ppm)*Math.min(1,rdt*2);
  const vw=W/cam.ppm,vh=H/(cam.ppm*TILT);
  const x0=-10+vw/2,x1=FW+10-vw/2;cam.x=x0>x1?FW/2:CL(cam.x,x0,x1);
  const y0=-13+vh/2,y1=FH+5.5-vh/2;cam.y=y0>y1?(-13+FH+5.5)/2:CL(cam.y,y0,y1)}
