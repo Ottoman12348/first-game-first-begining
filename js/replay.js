@@ -1,18 +1,38 @@
 'use strict';
 // Son altı saniye ve fileye çarpma. Görseller her karede kopyalanmaz.
-const poseKeys = ['x','y','bodyAngle','ang','ph','gait','dive','head','slide','kick','kw','kp','kt','pch','charge','stun','divDir'];
+const poseKeys = [
+  'x',
+  'y',
+  'bodyAngle',
+  'ang',
+  'ph',
+  'gait',
+  'dive',
+  'head',
+  'slide',
+  'kick',
+  'kw',
+  'kp',
+  'kt',
+  'pch',
+  'charge',
+  'stun',
+  'divDir',
+];
 function trackPlay(goal = false) {
   if (S.demo) return;
   const tail = !goal && S.phase === 'goal' && S.goals.at(-1);
-  if (tail ? S.time-tail.at > .92 : !goal && S.phase !== 'live') return;
+  if (tail ? S.time - tail.at > 0.92 : !goal && S.phase !== 'live') return;
   if (!goal && S.time < S.captureAt) return;
   S.captureAt = S.time + 1 / 15;
   const b = S.ball;
   const frames = tail ? tail.frames : S.frames;
-  const players = S.T.flatMap(t=>t.pl);
+  const players = S.T.flatMap((t) => t.pl);
   frames.push({
-    rot:b.rot, hits:S.netHits?.slice(), owner: players.indexOf(b.owner),
-    poses: players.map(p=>poseKeys.map(k=>p[k]??0)),
+    rot: b.rot,
+    hits: S.netHits?.slice(),
+    owner: players.indexOf(b.owner),
+    poses: players.map((p) => poseKeys.map((k) => p[k] ?? 0)),
     time: S.time,
     x: b.x,
     y: b.y,
@@ -28,8 +48,15 @@ function saveGoal(t, last) {
   S.goals.push({
     label:
       Math.floor((S.clock / S.dur) * 90) + '′ · ' + name + ' · ' + S.T[0].score + '–' + S.T[1].score,
-    frames: S.frames, at:S.time, dir:t.dir, team:t.id,
-    lineup:S.T.map(team=>({score:team.score,kit:team.kit,pl:team.pl.map(p=>({...p}))})),
+    frames: S.frames,
+    at: S.time,
+    dir: t.dir,
+    team: t.id,
+    lineup: S.T.map((team) => ({
+      score: team.score,
+      kit: team.kit,
+      pl: team.pl.map((p) => ({ ...p })),
+    })),
   });
   S.frames = [];
 }
@@ -50,18 +77,18 @@ function showHighlights() {
   canvas.hidden = true;
   host.append(select, play, canvas);
   let anim;
-  if(world3D){
-    play.textContent='Kuş bakışı';
-    play.className='mini';
-    const cinemaButton=document.createElement('button');
-    cinemaButton.id='watch3d';
-    cinemaButton.className='mini y';
-    cinemaButton.textContent='3D tekrar';
+  if (world3D) {
+    play.textContent = 'Kuş bakışı';
+    play.className = 'mini';
+    const cinemaButton = document.createElement('button');
+    cinemaButton.id = 'watch3d';
+    cinemaButton.className = 'mini y';
+    cinemaButton.textContent = '3D tekrar';
     play.after(cinemaButton);
-    cinemaButton.onclick=()=>{
-      if(!world3D)return;
+    cinemaButton.onclick = () => {
+      if (!world3D) return;
       cancelAnimationFrame(anim);
-      canvas.hidden=true;
+      canvas.hidden = true;
       startFilm(S.goals[select.selectedIndex]);
     };
   }
@@ -124,60 +151,78 @@ function drawReplay(c, frames, i) {
 }
 
 // Tekrar kendi kadrosunu ve topunu çizer. Maç saati, fizik ve kariyer sabit kalır.
-let cinema=null;
-function startFilm(goal){
- const teams=goal.lineup.map(t=>({...t,pl:t.pl.map(p=>({...p}))}));
- for(const team of teams)for(const p of team.pl)p.t=team;
- const model={mode:'replay',demo:true,phase:'live',T:teams,th:S.th,parts:[],ball:{}};
- const start=goal.frames[0].time,end=goal.frames.at(-1).time;
- cinema={goal,model,start,end,playing:true,angle:0,time:start,players:teams.flatMap(t=>t.pl)};
- show('#end',false);
- $('#filmTitle').textContent=goal.label;
- $('#cinema').hidden=false;
- $('#filmToggle').focus();
- renderFilm(0);
+let cinema = null;
+function startFilm(goal) {
+  const teams = goal.lineup.map((t) => ({ ...t, pl: t.pl.map((p) => ({ ...p })) }));
+  for (const team of teams) for (const p of team.pl) p.t = team;
+  const model = { mode: 'replay', demo: true, phase: 'live', T: teams, th: S.th, parts: [], ball: {} };
+  const start = goal.frames[0].time,
+    end = goal.frames.at(-1).time;
+  cinema = {
+    goal,
+    model,
+    start,
+    end,
+    playing: true,
+    angle: 0,
+    time: start,
+    players: teams.flatMap((t) => t.pl),
+  };
+  show('#end', false);
+  $('#filmTitle').textContent = goal.label;
+  $('#cinema').hidden = false;
+  $('#filmToggle').focus();
+  renderFilm(0);
 }
-function endFilm(){
- if(!cinema)return;
- cinema=null;
- $('#cinema').hidden=true;
- show('#end',true);
- $('#watch3d')?.focus();
+function endFilm() {
+  if (!cinema) return;
+  cinema = null;
+  $('#cinema').hidden = true;
+  show('#end', true);
+  $('#watch3d')?.focus();
 }
-$('#filmExit').onclick=endFilm;
-$('#filmToggle').onclick=()=>{
- if(cinema.time>=cinema.end)cinema.time=cinema.start;
- cinema.playing=!cinema.playing;
+$('#filmExit').onclick = endFilm;
+$('#filmToggle').onclick = () => {
+  if (cinema.time >= cinema.end) cinema.time = cinema.start;
+  cinema.playing = !cinema.playing;
 };
-$('#filmAngle').onclick=()=>{cinema.angle=(cinema.angle+1)%3};
-$('#filmSeek').oninput=e=>{
- const u=e.target.valueAsNumber/Number(e.target.max);
- cinema.time=u===1?cinema.end:LE(cinema.start,cinema.end,u);
- cinema.playing=false;
+$('#filmAngle').onclick = () => {
+  cinema.angle = (cinema.angle + 1) % 3;
 };
-function renderFilm(dt){
- const c=cinema, {goal,model,start,end,players}=c, frames=goal.frames;
- if(c.playing)c.time=Math.min(end,c.time+dt*(c.time<goal.at-1?.85:.42));
- if(c.time>=end)c.playing=false;
- let i=0;
- while(i+1<frames.length&&frames[i+1].time<=c.time)i++;
- const a=frames[i],b=frames[i+1]||a;
- const u=a===b?0:(c.time-a.time)/(b.time-a.time);
- model.time=c.time;
- model.netHits=a.hits;
- model.ball.owner=players[a.owner];
- for(const k of ['x','y','z','rot'])model.ball[k]=LE(a[k],b[k],u);
- model.T[goal.team].score=goal.lineup[goal.team].score-Number(c.time<goal.at);
- players.forEach((p,j)=>poseKeys.forEach((k,n)=>{
-   const from=a.poses[j][n],to=b.poses[j][n];
-   if(k==='ang'||k==='bodyAngle'){
-    p[k]=from+u*Math.atan2(Math.sin(to-from),Math.cos(to-from));
-   }else p[k]=k==='divDir'||k==='kt'?from:LE(from,to,u);
- }));
- $('#filmSeek').value=end===start?1000:1000*(c.time-start)/(end-start);
- $('#filmToggle').textContent=c.playing?'Duraklat':c.time>=end?'Baştan':'Oynat';
- $('#filmAngle').textContent=['Şut kamerası','Saha kenarı','Kale arkası'][c.angle]+'  ↻';
- ctx.setTransform(1,0,0,1,0,0);
- ctx.clearRect(0,0,cv.width,cv.height);
- world3D.frame(dt,model,c);
+$('#filmSeek').oninput = (e) => {
+  const u = e.target.valueAsNumber / Number(e.target.max);
+  cinema.time = u === 1 ? cinema.end : LE(cinema.start, cinema.end, u);
+  cinema.playing = false;
+};
+function renderFilm(dt) {
+  const c = cinema,
+    { goal, model, start, end, players } = c,
+    frames = goal.frames;
+  if (c.playing) c.time = Math.min(end, c.time + dt * (c.time < goal.at - 1 ? 0.85 : 0.42));
+  if (c.time >= end) c.playing = false;
+  let i = 0;
+  while (i + 1 < frames.length && frames[i + 1].time <= c.time) i++;
+  const a = frames[i],
+    b = frames[i + 1] || a;
+  const u = a === b ? 0 : (c.time - a.time) / (b.time - a.time);
+  model.time = c.time;
+  model.netHits = a.hits;
+  model.ball.owner = players[a.owner];
+  for (const k of ['x', 'y', 'z', 'rot']) model.ball[k] = LE(a[k], b[k], u);
+  model.T[goal.team].score = goal.lineup[goal.team].score - Number(c.time < goal.at);
+  players.forEach((p, j) =>
+    poseKeys.forEach((k, n) => {
+      const from = a.poses[j][n],
+        to = b.poses[j][n];
+      if (k === 'ang' || k === 'bodyAngle') {
+        p[k] = from + u * Math.atan2(Math.sin(to - from), Math.cos(to - from));
+      } else p[k] = k === 'divDir' || k === 'kt' ? from : LE(from, to, u);
+    }),
+  );
+  $('#filmSeek').value = end === start ? 1000 : (1000 * (c.time - start)) / (end - start);
+  $('#filmToggle').textContent = c.playing ? 'Duraklat' : c.time >= end ? 'Baştan' : 'Oynat';
+  $('#filmAngle').textContent = ['Şut kamerası', 'Saha kenarı', 'Kale arkası'][c.angle] + '  ↻';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  world3D.frame(dt, model, c);
 }

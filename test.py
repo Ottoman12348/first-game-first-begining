@@ -7,6 +7,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  p.write_text(h.replace('</body>',"""<script>
 let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
+if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
@@ -34,6 +35,17 @@ for(const fps of [30,60,120]){
 for(const th of ['ayisigi','kizil']){
  CFG.th=th;newMatch('quick');G.render(0);__sim(125);G.render(0);
  if(__S().th!==THEMES[th]||__S().intro)throw Error('arena');
+}
+if(WANT3D){
+ const s=__S(),zoom=CFG.zoom;
+ for(const [x,y] of [[0,FH],[FW,FH],[0,0],[FW,0]]){
+  CFG.sideline=Number(x>0);CFG.zoom=y===0?2:0;
+  Object.assign(s.ball,{x,y,z:0,owner:null});
+  G.render(0);
+  const [px,py,pz]=world3D.project(x,y,.25);
+  if(!(px>.05*W&&px<.95*W&&py>.1*H&&py<.74*H&&pz<1))throw Error(['framing',px/W,py/H,pz]);
+ }
+ CFG.sideline=0;CFG.zoom=zoom;
 }
 for(const fps of [30,60,120]){
  newMatch('quick');
@@ -169,7 +181,7 @@ if(!validPro()||PRO.played!==14||PRO.season!==2)throw Error('reload');
 G.openHub();G.startCareer();G.render(0);
 if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("WANT3D",str("--webgl" in sys.argv).lower()).replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
- r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=180)
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-webgl','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=180)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])

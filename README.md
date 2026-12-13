@@ -1,6 +1,8 @@
-# Süper Ayak 2D
+# Süper Ayak 3D
 
 Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css` dosyasını ve `js` klasörünü birlikte tut. Oyun için kurulum gerekmez.
+
+3D saha için WebGL gerekir. Tarayıcı 3D görüntüyü açamazsa oyun otomatik olarak 2D görünüme geçer. [Three.js lisansı](js/vendor/THREE-LICENSE.txt) oyun klasöründedir.
 
 ## İlk maç
 
@@ -18,8 +20,15 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | Q | | Oyuncu değiştir |
 | P / Esc | Mola ve taktik | Mola ve taktik |
 | M | Ses | Ses |
+| V | Yan kamera değiştir | Yan kamera değiştir |
 
 Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
+
+## Kamera ve gol tekrarı
+
+**V** ile geniş yayın açısı ve alçak saha kenarı açısı arasında geçiş yap. Ana menüde **Görüntü ve ses** bölümünden uzaklığı ayarla.
+
+Gollü bir maçın sonuç ekranında golü seç ve **3D tekrar** düğmesine bas. Kamera düğmesi veya **V** ile şut, saha kenarı ve kale arkası açılarını değiştir. Vuruş anı otomatik yavaşlar. Zaman çubuğuyla istediğin anı bulabilir, **Esc** ile sonuçlara dönebilirsin. Tekrarlar sadece o maçın sonuç ekranında saklanır.
 
 ## Kadro ve saha
 
@@ -40,11 +49,13 @@ Dosyalar index.html sonundaki sırayla yüklenir. Klasik tarayıcı betiklerinin
 | core, career, club | Sabitler, takım ve oyuncu üretimi, kayıt, lig, pazar ve hedefler |
 | match, ball, actions | Maç başlangıcı, top fiziği, pas ve şut |
 | ai, simulation, tactics | Kararlar, hareket, zaman, taktik ve değişiklik |
+| world3d, stadium3d, squad3d | WebGL kamerası, saha ve tribünler, oyuncu modelleri ve animasyonlar |
 | textures, pitch, players, hud, audio | Saha, karakter, arayüz ve ses |
 | hub, editor, results, replay, main | Kariyer ekranı, editör, sonuçlar, tekrar, girişler ve ana döngü |
 
 Windows'ta Python ve Chrome ile proje klasöründe çalıştırılabilecek testler geçici profil kullanır.
 
 - `python test.py` kısa maçlarla ekranları, kayıtları, saha hareketlerini ve sezon geçişini kontrol eder.
+- `python test.py --webgl` Chrome yazılım çizicisiyle 3D sahayı ve gol tekrarını da doğrular.
 - `python test.py --season` 14 adet üç dakikalık maçı hızlandırarak oynatır.
 - `python test.py --balance --season` bunlara 24 eşit kadrolu karşılaşma ekler. Sayılar rastgeleliğe bağlı değişir.
