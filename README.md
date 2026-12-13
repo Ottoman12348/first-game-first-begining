@@ -1,0 +1,44 @@
+# Süper Ayak 2D
+
+Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css` dosyasını ve `js` klasörünü birlikte tut. Oyun için kurulum gerekmez.
+
+## İlk maç
+
+Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta takım, rakip, süre ve saha seçebilirsin. Kariyerin zorluk ayarı ayrıdır.
+
+| Tuş | Top sendeyken | Savunmada |
+| --- | --- | --- |
+| Oklar | Hareket ve yön | Hareket |
+| Shift | Depar | Depar |
+| D | Pas | Basılı tutarak pres |
+| E | Ara pas | |
+| S | Şut | Kayarak müdahale |
+| A / C | Plase / yerden şut | |
+| Boşluk | Yönlü çalım | |
+| Q | | Oyuncu değiştir |
+| P / Esc | Mola ve taktik | Mola ve taktik |
+| M | Ses | Ses |
+
+Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
+
+## Kayıtlar
+
+Tarayıcıda üç ayrı yuva var. Eski kayıt ilk yuvada kalır. Son işlemi geri almak için ana menüde **Önceki kayda dön** seçeneğini kullan. Yedek de aynı tarayıcıdadır. Tarayıcı verilerini silmek ikisini de silebilir. Dosyayı taşımak, başka profilden veya localhost üzerinden açmak farklı bir kayıt alanı gösterebilir. Git oyun kodunu saklar, kariyer verilerini saklamaz.
+
+## Geliştirme
+
+Dosyalar index.html sonundaki sırayla yüklenir. Klasik tarayıcı betiklerinin ortak kapsamını kullanırlar. Yeni dosyayı kullanan kod çalışmadan önce yükle.
+
+| js/ altındaki dosyalar | Sorumluluk |
+| --- | --- |
+| core, career, club | Sabitler, takım ve oyuncu üretimi, kayıt, lig, pazar ve hedefler |
+| match, ball, actions | Maç başlangıcı, top fiziği, pas ve şut |
+| ai, simulation, tactics | Kararlar, hareket, zaman, taktik ve değişiklik |
+| textures, pitch, players, hud, audio | Saha, karakter, arayüz ve ses |
+| hub, editor, results, replay, main | Kariyer ekranı, editör, sonuçlar, tekrar, girişler ve ana döngü |
+
+Windows'ta Python ve Chrome ile proje klasöründe çalıştırılabilecek testler geçici profil kullanır.
+
+- `python test.py` kısa maçlarla ekranları, kayıtları, saha hareketlerini ve sezon geçişini kontrol eder.
+- `python test.py --season` 14 adet üç dakikalık maçı hızlandırarak oynatır.
+- `python test.py --balance --season` bunlara 24 eşit kadrolu karşılaşma ekler. Sayılar rastgeleliğe bağlı değişir.

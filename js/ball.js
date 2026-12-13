@@ -137,7 +137,7 @@ function applyRestart(n){const b=S.ball;Object.assign(b,{vx:0,vy:0,vz:0,z:0,spec
  p.vx=p.vy=0;p.fx=Math.cos(p.ang);p.fy=Math.sin(p.ang);p.stun=p.slide=p.rec=p.dash=p.dive=0;
  setRestart(n.t,p,n.type)}
 
-function setRestart(t,p,type){const b=S.ball;S.phase='restart';S.rest={t,p,type,time:0};b.owner=p;b.last=p;p.hold=0;S.possT=t;if(t.human&&!S.demo)S.ctrl=p;
+function setRestart(t,p,type){const b=S.ball;S.phase='restart';S.rest={t,p,type,time:0};b.owner=p;b.last=p;b.ast=null;p.hold=p.pch=p.charge=0;S.possT=t;if(t.human&&!S.demo)S.ctrl=p;
  if(!S.ctrl&&!S.demo)S.ctrl=S.T[0].pl[4]}
 
 function kickoff(kt){S.frames=[];const b=S.ball;Object.assign(b,{x:FW/2,y:FH/2,z:0,vx:0,vy:0,vz:0,owner:null,special:null,path:null,intended:null,passTeam:null,shotBy:null,spin:0,ast:null,inNet:null});b.trail.length=0;

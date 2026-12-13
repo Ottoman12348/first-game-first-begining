@@ -70,3 +70,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-13, Codex: Maç sonuna gol seçimi ve taktik tahtasında yavaş çekim tekrar eklendi.
 - 2026-12-13, Codex: Faul, serbest vuruş, penaltı ve bilgisayarın kayarak müdahalesi eklendi.
 - 2026-12-13, Codex: Takım tarzları, kariyer zorluğu, mobil vuruşlar ve maçtan çıkış onayı eklendi.
+- 2026-12-13, Codex: Mobil bilgi ekranı, kayıt okuma testi ve README kullanım rehberi güncellendi.

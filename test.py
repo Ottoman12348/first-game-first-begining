@@ -88,6 +88,11 @@ for(const key of ['KeyA','KeyC','Space']){
  }
  if(s.demo)throw Error(key);
 }
+document.querySelector('#touch').classList.add('on');G.render(0);
+const saved=JSON.parse(localStorage.superayak_kariyer);
+PRO=saved;
+if(!validPro()||PRO.played!==14||PRO.season!==2)throw Error('reload');
+G.openHub();G.startCareer();G.render(0);
 if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
  r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=120)
@@ -96,4 +101,6 @@ if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx'
  data=json.loads(results[-1])
  if '--balance' in sys.argv:print('Goals, shots, passes:', data.pop(1))
  print(data[0],data[-2:])
+ if len(data)==17:
+  print('Season goals/shots/accurate/passes/completed', [sum(t[k] for match in data[1:15] for t in match) for k in range(5)])
  assert data[0]==[14,56,12] and len(data)==17 and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
