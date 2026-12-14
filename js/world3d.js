@@ -246,6 +246,26 @@ function makeWorld3D(canvas) {
         ctx.restore();
       }
     }
+    if(S.solo&&!goal){
+      const [bx,by,depth]=project(b.x,b.y,b.z+.25);
+      if(depth>1||bx<0||by<0||bx>W||by>H){
+        // Kamera arkasında izdüşüm ters döner.
+        const dx=depth>1?b.x-S.ctrl.x:bx-W/2;
+        const dy=depth>1?b.y-S.ctrl.y:by-H/2;
+        const scale=Math.min((W/2-32)/Math.max(.01,Math.abs(dx)),(H/2-64)/Math.max(.01,Math.abs(dy)));
+        ctx.save();
+        ctx.translate(W/2+scale*dx,H/2+scale*dy);
+        ctx.rotate(Math.atan2(dy,dx));
+        ctx.fillStyle='#ffdc32';
+        ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(10,-6);ctx.lineTo(10,6);ctx.fill();
+        ctx.rotate(-Math.atan2(dy,dx));
+        ctx.fillStyle='#07192e';
+        ctx.beginPath();ctx.arc(0,0,12,0,2*Math.PI);ctx.fill();
+        ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillStyle='white';
+        ctx.fillText('⚽',0,5);
+        ctx.restore();
+      }
+    }
     drawBanners();
     hud();
   }
