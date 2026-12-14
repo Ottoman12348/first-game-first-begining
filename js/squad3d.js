@@ -178,7 +178,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       const height = custom && p.eye === 0 ? 0.069 : 0.101;
       add(black, 0, 0.009, -0.003, 0.118, height + 0.01, 0.036);
       add('#fff8e9', 0, 0, 0, 0.117, height, 0.039);
-      add(id % 4 === 0 ? '#215469' : '#503127', -s * 0.012, 0.003, 0.031, 0.071, height * 0.88, 0.024);
+      add(p.src?.look?.eyes || (id % 4 === 0 ? '#215469' : '#503127'), -s * 0.012, 0.003, 0.031, 0.071, height * 0.88, 0.024);
       add('#150f18', -s * 0.012, 0.005, 0.05, 0.049, height * 0.68, 0.012);
       add('#ffffff', 0.012, 0.044, 0.064, 0.019, 0.019, 0.009);
       go(
@@ -192,7 +192,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         0.036,
         0,
         0.34 * s,
-        s * (id % 3 === 1 ? 0.11 : 0.28),
+        s * (p.src?.look?.brow ?? (id % 3 === 1 ? 0.11 : 0.28)),
       );
       if (id === 12 || id === 0 || p.acc === 3)
         go(
@@ -210,8 +210,12 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         );
     }
     round(skin, 0, -0.08, 0.431, 0.05, 0.038, 0.036);
-    const smile = id % 3 !== 2;
-    for (let i = -3; i <= 3; i++) {
+    const smile = p.src?.look?.smile ?? Number(id % 3 !== 2);
+    if(smile===2){
+      round('#561d1f',0,-.19,.405,.115,.059,.022);
+      round('#fff7e8',0,-.173,.423,.093,.022,.012);
+    }
+    for (let i = -3; smile!==2 && i <= 3; i++) {
       const x = i / 3;
       go(
         'detail',
@@ -225,7 +229,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       );
     }
     }
-    if ([3, 7, 10, 14].includes(id) || (custom && p.br === 2)) {
+    const beard=p.src?.look?.beard??([3,7,10,14].includes(id)||custom&&p.br===2);
+    if (beard) {
       for (let i = -9; i <= 9; i++) {
         const a = i / 7;
         round(
@@ -239,11 +244,11 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         );
       }
     }
-    if(!ref&&(id===7||id===3)){
+    if(!ref&&beard&&(id===7||id===3||p.src?.look?.beard)){
       for(const s of [-1,1])round(hair,s*.085,-.137,.417,.115,.037,.035,0,.16*s,-s*.15);
       round(hair,0,-.373,.246,.224,.108,.115);
     }
-    const style = custom ? ([0, 8, 5, 12, 6, 10, 0][p.hs] ?? 0) : id;
+    const style = p.src?.look?.style ?? (custom ? ([0, 8, 5, 12, 6, 10, 0][p.hs] ?? 0) : id);
     if (style !== 7) {
       go('ball', hair, 0, 0.18, -0.078, 0.492, 0.365, 0.423);
       round(hair, 0, 0.022, -0.205, 0.448, 0.373, 0.289);
@@ -316,16 +321,17 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       hips = node(base),
       torso = node(hips),
       head = node(torso, 0, 0.73, 0);
-    const ref=!p.img && (S.mode==='quick'||S.mode==='practice'||S.mode==='demo')?matchFace(showcase?9:p.num,kit):null;
+    const ref=!p.studio && !p.img && (S.mode==='quick'||S.mode==='practice'||S.mode==='demo')?matchFace(showcase?9:p.num,kit):null;
     const id = p.img ? -1 : ref?.hair??p.portrait??p.num%16,
-      skin = ref?.skin||headTones[id] || p.skin,
-      hair = ref?.tone||hairTones[id] || p.hair;
+      skin = p.src?.look?.skin || ref?.skin || headTones[id] || p.skin,
+      hair = p.src?.look?.hair || ref?.tone || hairTones[id] || p.hair;
     const cloth = p.gk ? kit.gk : kit.c1,
       trim = p.gk ? '#202937' : kit.c2;
-    const width = p.bd.w*(p.gk?1.12:1),
-      leg = 0.31 * p.bd.leg;
+    const shape=visualShape(p.src);
+    const width = shape.w*(p.gk?1.08:1),
+      leg = 0.31 * shape.leg;
     base.scale.setScalar(p.bd.sc);
-    head.scale.setScalar(p.bd.hd);
+    head.scale.setScalar(shape.hd);
     const eyes = face(head, p, part, skin, hair, id,ref);
     const top = node(torso, 0, 0, 0);
     top.scale.set(width, 1, 0.79);
@@ -567,5 +573,19 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     if (flecks.instanceColor) flecks.instanceColor.needsUpdate = true;
     return rigs[6].base.position;
   }
-  return { update };
+  // Bu yöntem yalnızca ayrı bir stüdyo örneğinde çağrılır.
+  function studioModel(sp,kit){
+    dispose(root);
+    root=node(scene);
+    pack=batch(root,false);
+    shirtList=[];
+    const p={...sp,src:sp,studio:true,i:1,num:sp.no,bd:bodyOf(sp),gk:sp.pos==='KL',
+      x:0,y:0,ph:0,gait:0,slide:0,divDir:1,ang:half,bodyAngle:half};
+    const rig=makePlayer(p,kit,false);
+    pose(rig,false,{time:1,phase:'idle',ball:{}});
+    pack.sync();
+    for(const [m,n] of shirtList){m.matrix.copy(n.matrixWorld);m.matrixWorldNeedsUpdate=true}
+    return root;
+  }
+  return { update,studioModel };
 }

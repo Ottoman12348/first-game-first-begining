@@ -24,6 +24,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-14)
 - Ayarlar ekranında maç, tuş atamaları, görüntü ve ses, kayıtlar var. Vitrin 5,2 saniyede bir değişir.
+- Oyuncular sayfasında 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyerinde Maç günü, Oyuncular, Lig, Market ve Kulüp ayrı sayfalardır. Transferler ve paketler Market bölümündedir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
@@ -126,3 +127,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Üç pakette kartın oyuncuyla eşleşmesi ve tek ücret kesilmesi test edildi.
 - 2026-12-14, Codex: Ana menü yenilendi, hatalı görsel ve maç özeti kaldırıldı. Geçişli vitrin ve kalıcı tuş atamaları eklendi.
 - 2026-12-14, Codex: Kariyer ekranı beş sekmeye ayrıldı, market taşındı, fikstür eklendi ve enderlik tablosu kaldırıldı.
+- 2026-12-14, Codex: Eski çizim editörü kapatıldı. Yüz, saç, sakal, göz, ifade ve vücut seçimleri maç modeliyle aynı önizlemeye bağlandı.
+- 2026-12-14, Codex: Vücut ve sakal kaydı ile vazgeçme davranışına tarayıcı testi eklendi.
+- 2026-12-14, Codex: Yüz seçimleri, market ve oyuncu kartları 3D modelle eşleştirildi. Üç ağız ifadesi eklendi.
+- 2026-12-14, Codex: Kariyer dizilişinde de maç modeli kullanılıyor. WebGL kapalıyken eski çizim gövde yerine yalnızca portre gösteriliyor.

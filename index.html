@@ -75,9 +75,11 @@
 
 <div id="hub" class="ov"><div class="hw" id="hubIn"></div></div>
 
-<div id="edit" class="ov" role="dialog" aria-label="Yüz ve forma editörü"><div class="ed">
- <div class="edl"><h2 id="edTitle">Editör</h2><canvas id="edCv"></canvas><div class="edv" id="edViews"></div><div class="tabs" id="edTabs"><button data-t="face">Yüz</button></div></div>
- <div class="edr"><div id="edBody"></div></div>
+<div id="edit" class="ov" role="dialog" aria-modal="true" aria-labelledby="edTitle"><div class="ed">
+ <div class="edl"><h2 id="edTitle">Oyuncu tasarımı</h2><canvas id="edCv" width="480" height="520"></canvas>
+ <div id="edViews"><button data-view="0">Ön</button><button data-view="1.57">Yan</button><button data-view="3.14">Arka</button><button data-view="face">Yüz</button></div>
+ <small id="edInfo"></small></div>
+ <div class="edr"><label>Oyuncu adı<input id="edName" maxlength="12"></label><div id="edBody"></div></div>
  <div class="btns edb"><button id="edRnd">Rastgele</button><button id="edCancel">Vazgeç</button><button class="pri" id="edSave">Kaydet</button></div>
 </div></div>
 

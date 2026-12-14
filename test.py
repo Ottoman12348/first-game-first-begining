@@ -105,7 +105,14 @@ let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
 goPage('players');document.querySelector('[data-a=face-ed]').click();
 document.querySelector('[data-f=portrait][data-v="11"]').click();
+document.querySelector('[data-f=build][data-v="2"]').click();
+document.querySelector('[data-f=beard][data-v="1"]').click();
 document.querySelector('#edSave').click();
+if(pr.squad[HSEL].look.build!==2||JSON.parse(localStorage.superayak_kariyer).squad[HSEL].look.beard!==1)throw Error('appearance');
+document.querySelector('[data-a=face-ed]').click();
+document.querySelector('[data-f=build][data-v="0"]').click();
+document.querySelector('#edCancel').click();
+if(pr.squad[HSEL].look.build!==2)throw Error('editor cancel');
 if(pr.squad[HSEL].portrait!==11)throw Error('editor');
 
 goPage('home');document.querySelector('[data-a=board]').click();
