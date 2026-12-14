@@ -86,9 +86,13 @@ function drawMenu() {
       save();
     },
   );
-  $('#hubSub').textContent = PRO
-    ? `${myKit().ad} · Sezon ${PRO.season} · Hafta ${PRO.week + 1}/${PRO.fx.length}`
-    : '8 takımlı ligde takımını şampiyon yap';
+  for(const team of [false,true]){
+    let data;
+    try{data=JSON.parse(localStorage.getItem(playerKey+(team?'_takim':'')))}catch{}
+    $(team?'#teamSub':'#hubSub').textContent=data&&KITS[data.team]
+      ? KITS[data.team].ad+' · Sezon '+data.season+' · Hafta '+(data.week+1)
+      : team?'İlk 7’yi kur, tüm takımı yönet':'Sadece kendi futbolcunu kontrol et';
+  }
 }
 try {
   drawMenu();
@@ -147,7 +151,7 @@ function drawPortraits() {
   if (!PRO) return;
   const kit = myKit();
   for (const c of document.querySelectorAll('canvas.por')) {
-    const sp = PRO.squad[+c.dataset.s.slice(1)];
+    const sp = c.dataset.s==='r-1'?HNEW:PRO.squad[+c.dataset.s.slice(1)];
     if (sp) porDraw(c, sp, kit);
   }
 }
@@ -173,11 +177,11 @@ let careerPage='home';
 const careerTabs={home:'Maç günü',players:'Oyuncular',league:'Lig',market:'Market',club:'Kulüp'};
 function hubHTML() {
   if (!PRO)
-    return `<div class="hh"><h2>Oyuncu kariyeri</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
-  <div class="box" style="max-width:620px"><h3>YENİ KARİYER</h3><p class="desc" style="margin:0 0 12px">8 takımlı ligde herkesle iki kez (iç saha ve deplasman) oynarsın, 14 hafta sonunda zirvedeki takım şampiyon olur. Her takımın kadrosu 12 kişidir (7 as, 5 yedek): 10 Sıradan ve 2 Normal oyuncu. Her oyuncunun bir tipi vardır; tip hem vücut yapısını hem oyun tarzını belirler.</p>
+    return `<div class="hh"><h2>${teamCareer?'Takım':'Oyuncu'} kariyeri</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
+  <div class="box" style="max-width:620px"><h3>YENİ KARİYER</h3><p class="desc" style="margin:0 0 12px">${teamCareer?'Dizilişi kur, transfer yap ve maçta tüm takımı kontrol et. Devre arasında üç oyuncu değiştirebilirsin.':'Kulübünü seç, sonra ilk 7’den kendi futbolcunu belirle. Sahada sadece onu yöneteceksin.'}</p>
   <div class="lab">Takımını seç</div><div class="teams" style="margin-bottom:14px">${KITS.map((k, i) => `<button class="chip${i === HKIT ? ' sel' : ''}" data-a="kit" data-i="${i}">${kitSw(k)}${k.ad}<small style="display:block;font-size:11px;opacity:.7">${THEMES[k.th].ad}</small></button>`).join('')}</div>
   <button class="go" data-a="new" style="width:100%">Kariyere başla</button></div>`;
-  if (HNEW && !PRO.squad.includes(HNEW)) HNEW = null;
+  if(!teamCareer) HSEL=PRO.xi[heroSlot()];
   if (!PRO.squad[HSEL]) HSEL = PRO.xi[4];
   const kit = myKit(),
     m = nextFx(),
@@ -206,14 +210,14 @@ function hubHTML() {
         full = v >= cap;
       return `<div class="st"><span>${STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
   <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${STATDEF[k]} puan ver">+1</button>
-  <button class="mini" data-a="tr" data-k="${k}" ${PRO.coins < c || full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
+  <button class="mini" data-a="tr" data-k="${k}" ${full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
     })
     .join('');
   let promo;
   if (sp.rar < 4) {
     const pr = PROMO[sp.rar],
       nx = RAR[sp.rar + 1],
-      ok = sp.lvl >= pr.lvl && PRO.coins >= pr.cost;
+      ok = sp.lvl >= pr.lvl;
     promo = `<div class="skb"><div class="skr"><b>Terfi</b> ${rarTag(sp.rar)} → ${rarTag(sp.rar + 1)}</div>
    <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, tüm statlar +2. Gerekli: seviye ${pr.lvl}${sp.lvl < pr.lvl ? ` (şu an ${sp.lvl})` : ''}.</div>
    <div class="skr"><button class="mini y" data-a="promo" ${ok ? '' : 'disabled'}>Terfi ettir · ${coinTx(pr.cost)}</button></div></div>`;
@@ -232,7 +236,7 @@ function hubHTML() {
       `<div class="pk tier${k}">
          <div class="foil"><img alt="${p.ad}"><i aria-hidden="true">${'★'.repeat(k+1)}</i></div>
          <button class="mini y" data-a="pack" data-p="${k}" aria-label="${p.ad} aç, ${p.cost} altın"
-           ${PRO.coins < p.cost || full ? 'disabled' : ''}>${coinTx(p.cost)}</button>
+           >${coinTx(p.cost)}</button>
        </div>`,
   ).join('');
   const weeks = PRO.fx
@@ -253,8 +257,7 @@ function hubHTML() {
     const [h,a]=round.find(pair=>pair.includes(PRO.team));
     return `<li class="${i===PRO.week?'current':''}"><b>${i+1}</b> ${esc(tName(h===PRO.team?a:h))}<small>${h===PRO.team?'İç saha':'Deplasman'}</small></li>`;
   }).join('');
-  const pages={
-    home:`<section class="matchHero box">
+  const fixtureCard=`<section class="matchHero box">
       <h3>HAFTA ${PRO.week+1} / ${PRO.fx.length}　·　${home?'İÇ SAHA':'DEPLASMAN'}</h3>
       <div class="clash">
       ${(home?[[kit,my],[o,rt]]:[[o,rt],[kit,my]]).map(([team,strength])=>`<div>${kitSw(team,'crest')}<b>${esc(team.ad)}</b><small>Güç ${strength}</small></div>`).join('<em>VS</em>')}
@@ -262,16 +265,18 @@ function hubHTML() {
       <p>${THEMES[KITS[m[0]].th].ad} · ${identity(o).name}</p>
       <div class="kickoffRow"><select aria-label="Maç zorluğu" id="careerDifficulty" class="mini">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select><button class="play" data-a="play">Maça çık　▶</button></div>
       <div class="path">${weeks}</div>
-    </section>
-    <aside class="stack">
+    </section>`;
+  const pages={
+    home:fixtureCard+`<aside class="stack">
     <div class="box seasonPanel"><h3>SEZON ÖZETİ</h3><div class="figures"><span><b>${place}.</b>Sıra</span><span><b>${ptsOf(PRO.tbl[PRO.team])}</b>Puan</span><span><b>${PRO.tbl[PRO.team].g}</b>Galibiyet</span></div></div>
     <div class="box objective"><h3>HAFTANIN HEDEFİ</h3><strong>${mission()[0]}</strong><p class="gold">+60 altın</p></div>
     <button class="mini y arrange" data-a="board">Kadroyu düzenle　↗</button>
     </aside>`,
-    players:`<div class="stack roster"><div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
-  <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs || '<div class="desc">Yedek yok.</div>'}</div></div></div><div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr"><button class="mini" data-a="face-ed">Görünümü düzenle</button></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+    players:teamCareer?`<div class="stack roster"><div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
+  <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs || '<div class="desc">Yedek yok.</div>'}</div></div></div>`:'',
+    profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr">${teamCareer?'':'<button class="mini" data-a="face-ed">Görünümü düzenle</button>'}</span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
-   ${recordHTML(sp.record)}${xiAct}
+   ${recordHTML(sp.record)}${teamCareer?xiAct:''}
    <div class="desc" style="margin-bottom:10px">${sp.pts ? `<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.` : 'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
    ${stats}${promo}</div>
 </div>`,
@@ -279,20 +284,35 @@ function hubHTML() {
   ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
 ${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
     market:`<div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
-  <div class="box"><h3>OYUNCU PAKETLERİ</h3><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu (${SQMAX}). Yeni paket için ilk 7 dışındaki bir oyuncuyu sat.</div>` : ''}</div>
+  <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
     club:`<div class="box"><h3>SAHALAR</h3><div class="thl">${THORDER.map((k) => `<div class="${PRO.unlocked.includes(k) ? '' : 'x'}">${THEMES[k].ad}<small>${PRO.unlocked.includes(k) ? 'Hızlı maçta açık' : 'Bu sahada deplasmanda kazan, açılsın'}</small></div>`).join('')}</div></div>
   <div class="box"><h3>İSTATİSTİK</h3><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></div>`
   };
-  return `<header class="careerTop">${kitSw(kit,'crest')}<div><small>OYUNCU KARİYERİ · SEZON ${PRO.season}</small><h2>${esc(kit.ad)}</h2></div>
-  <span class="bank">${coinTx(PRO.coins)}</span><button class="mini" data-a="back">Ana menü</button></header>
-  <nav class="careerNav">${Object.entries(careerTabs).map(([key,label])=>`<button data-a="nav" data-page="${key}" aria-pressed="${careerPage===key}">${label}</button>`).join('')}</nav>
+  if(!teamCareer){
+    const card=`<div class="box myCard"><h3>FUTBOLCUM　·　#${sp.no}</h3>
+      <div class="soloPortrait">${porHTML('r'+HSEL,154,176,'f')}<strong>${ovr(sp)}</strong></div>
+      <h2>${esc(sp.name)}</h2><p>${ROLE[FORM[heroSlot()].r]} · ${T.ad}</p>
+      <div class="xpb"><i style="width:${100*sp.xp/need}%"></i></div>
+      <small>Seviye ${sp.lvl}　·　${sp.xp} / ${need} XP</small>
+      <div class="figures">${[['games','Maç'],['g','Gol'],['a','Asist']].map(([k,label])=>`<span><b>${sp.record?.[k]||0}</b>${label}</span>`).join('')}</div>
+      ${PRO.hero==null&&careerPage==='home'?`<label>İlk maçtan önce oyuncunu seç<select class="mini" id="heroSelect">${PRO.xi.slice(1).map((j,i)=>`<option value="${i+1}" ${heroSlot()===i+1?'selected':''}>${esc(PRO.squad[j].name)} · ${ROLE[FORM[i+1].r]}</option>`).join('')}</select></label>`:''}
+      ${careerPage==='home'?'<button class="mini y" data-a="nav" data-page="players">Oyuncumu geliştir　↗</button>':''}</div>`;
+    pages.home=card+'<div class="stack">'+fixtureCard+`<div class="box"><b>${esc(keyLabel('KeyQ'))}　·　Pas iste</b><p class="desc">Takım arkadaşın topu taşırken pas iste. Maç boyunca sadece ${esc(sp.name)} sende.</p></div></div>`;
+    pages.players=card;
+  }
+  pages.players+=pages.profile;
+  return `<header class="careerTop">${kitSw(kit,'crest')}<div><small>${teamCareer?'TAKIM KARİYERİ':'OYUNCU KARİYERİ'} · SEZON ${PRO.season}</small><h2>${esc(kit.ad)}</h2></div>
+  <span class="bank">${coinTx("∞")} Altın</span><button class="mini" data-a="back">Ana menü</button></header>
+  <nav class="careerNav">${Object.entries(teamCareer?{...careerTabs,players:'Kadro'}:{...careerTabs,players:'Futbolcum'}).map(([key,label])=>`<button data-a="nav" data-page="${key}" aria-pressed="${careerPage===key}">${label}</button>`).join('')}</nav>
   ${rev}<main class="careerPage ${careerPage}">${pages[careerPage]}</main>`;
 }
 function renderHub() {
   const el = $('#hubIn'),
     y = $('#hub').scrollTop;
+  el.classList.toggle('soloHub',!teamCareer);
+  el.classList.toggle('teamHub',teamCareer);
   el.innerHTML = hubHTML();
   if(world3D&&PRO&&careerPage==='market'){
     const items=offers();
@@ -316,6 +336,10 @@ function openHub() {
   renderHub();
 }
 $('#hubIn').onchange = (e) => {
+  if(e.target.id==='heroSelect'&&!teamCareer&&PRO.hero==null){
+    PRO.pick=+e.target.value;
+    savePro();renderHub();return;
+  }
   if (e.target.id === 'careerDifficulty' && PRO) {
     PRO.difficulty = Number(e.target.value);
     savePro();
@@ -336,6 +360,7 @@ $('#hubIn').onclick = (e) => {
     renderHub();
     return;
   }
+  if(!teamCareer&&['board','xi','sell','sel'].includes(a))return;
   if (a === 'board') {
     openBoard();
     return;
@@ -353,6 +378,7 @@ $('#hubIn').onclick = (e) => {
     HSEL = PRO.xi[4];
     HNEW = null;
   } else if (a === 'play') {
+    if(!teamCareer&&PRO.hero==null){PRO.hero=heroSlot();savePro()}
     startCareer();
     return;
   } else if (a === 'face-ed') {
@@ -366,16 +392,15 @@ $('#hubIn').onclick = (e) => {
       sp.st[k]++;
     }
   } else if (a === 'tr') {
-    const k = b.dataset.k,
-      c = trainCost(sp.st[k]);
-    if (PRO.coins >= c && sp.st[k] < RAR[sp.rar].cap) {
-      PRO.coins -= c;
+    const k = b.dataset.k;
+    if (sp.st[k] < RAR[sp.rar].cap) {
+
       sp.st[k]++;
     }
   } else if (a === 'promo') {
     const pr = PROMO[sp.rar];
-    if (sp.rar < 4 && sp.lvl >= pr.lvl && PRO.coins >= pr.cost) {
-      PRO.coins -= pr.cost;
+    if (sp.rar < 4 && sp.lvl >= pr.lvl) {
+
       sp.rar++;
       const c = RAR[sp.rar].cap;
       for (const k in sp.st) sp.st[k] = Math.min(c, sp.st[k] + 2);
@@ -385,10 +410,9 @@ $('#hubIn').onclick = (e) => {
   else if (a === 'pack') {
     const k = +b.dataset.p,
       p = PACKS[k];
-    if (PRO.coins >= p.cost && PRO.squad.length < SQMAX) {
-      PRO.coins -= p.cost;
+    if (p) {
       const np = rollPack(k);
-      PRO.squad.push(np);
+      if(PRO.squad.length<SQMAX)PRO.squad.push(np);
       HNEW = np;
       HSEL = PRO.squad.length - 1;
       openingTier = k;

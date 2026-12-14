@@ -31,7 +31,7 @@ function visualShape(p){
  return {w:b.w*.8+base.w*.2,leg:b.leg*.8+base.leg*.2,hd:b.hd*.8+base.hd*.2};
 }
 function openEd(){
- if(!PRO||careerPage!=='players'||!$('#hub').classList.contains('on'))return;
+ if(teamCareer||!PRO||HSEL!==PRO.xi[heroSlot()]||careerPage!=='players'||!$('#hub').classList.contains('on'))return;
  const sp=selP();
  ED={sp,f:{...sp,look:{...sp.look}},angle:-.24,close:false};
  $('#edName').value=sp.name;

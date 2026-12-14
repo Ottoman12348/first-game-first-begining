@@ -25,7 +25,8 @@
  <div class="pan">
   <div class="league">SÜPER LİG &nbsp; / &nbsp; 7 × 7 &nbsp; / &nbsp; 3D</div><h1>Süper <em>Ayak</em></h1>
 
-  <button class="go2" id="toHub">Oyuncu kariyeri<small id="hubSub">Takımını kur, oyuncularını geliştir, kupayı kazan</small></button>
+  <button class="go2" id="toHub">Oyuncu kariyeri<small id="hubSub">Sadece kendi futbolcunu kontrol et</small></button>
+  <button class="go2" id="toTeam">Takım kariyeri<small id="teamSub">İlk 7’yi kur, tüm takımı yönet</small></button>
   <div class="actions"><button id="start" class="go">Hızlı maç</button><button id="practice" class="go">Antrenman</button></div>
   <button id="clubs"><span>Takım kadroları<small>8 kulüp · Diziliş ve ilk 7</small></span><b>↗</b></button>
   <button id="preferences"><span>⚙　Ayarlar</span><small>Maç · Tuşlar · Görüntü ve ses</small></button>
@@ -50,7 +51,7 @@
 
  <label><input type="checkbox" id="cycle"> Vitrindeki oyuncuyu otomatik değiştir</label>
  </section>
- <section id="records" hidden>  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
+ <section id="records" hidden>  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><select class="mini" aria-label="Yedek türü" id="saveMode"><option value="player">Oyuncu</option><option value="team">Takım</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
 </section>
 </dialog>
 <div id="pause" class="ov"><div class="card"><h2>Mola</h2><div id="management"></div><div class="btns"><button class="pri" id="resume">Devam et</button><button id="quit1">Ana menü</button></div></div></div>

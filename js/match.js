@@ -188,7 +188,11 @@ function newMatch(mode) {
     dur,
     half: 1,
     D,
-    ctrl: null,
+    solo: mode==='career'&&!teamCareer,
+    selected: null,
+    get ctrl(){return this.solo?this.T[0].pl[this.hero]:this.selected},
+    set ctrl(player){if(!this.solo)this.selected=player},
+    hero: mode==='career'&&!teamCareer?heroSlot():null,
     th: THEMES[th],
     parts: [],
     banners: [],
@@ -227,6 +231,7 @@ function newMatch(mode) {
         ph: Math.random() * 6,
       });
   S.T = [mkTeam(0, ka, !demo, ra), mkTeam(1, kb, false, rb)];
+  $('#tb [data-k=KeyQ]').textContent=S.solo?'Pas iste':'Değiş';
   S.firstKick = S.T[Math.random() < 0.5 ? 0 : 1];
   kickoff(S.firstKick);
   cam.x = FW / 2;

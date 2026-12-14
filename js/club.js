@@ -15,7 +15,7 @@ function marketHTML() {
   return offers()
     .map(({ sp, cost }, i) => {
       const sold = PRO.signed?.includes(i);
-      const disabled = sold || PRO.coins < cost || PRO.squad.length >= SQMAX;
+      const disabled = sold || PRO.squad.length >= SQMAX;
       return `<div class="lineup"><i class="offerHead" style="background-position:${sp.portrait%4*100/3}% ${Math.floor(sp.portrait/4)*100/3}%"></i><span>${esc(sp.name)} · ${ovr(sp)} ${rarTag(sp.rar)}
    <small>${POS[sp.pos].ad} · ${tyName(sp)}</small></span>
    <button class="mini y" data-a="buy" data-i="${i}" ${disabled ? 'disabled' : ''}>${sold ? 'Alındı' : coinTx(cost)}</button></div>`;
@@ -24,12 +24,12 @@ function marketHTML() {
 }
 function buy(i) {
   const offer = offers()[i];
-  if (!offer || PRO.signed?.includes(i) || PRO.coins < offer.cost || PRO.squad.length >= SQMAX) return;
+  if (!offer || PRO.signed?.includes(i) || PRO.squad.length >= SQMAX) return;
   const { sp, cost } = offer;
   let no = 13;
   while (PRO.squad.some((p) => p.no === no)) no++;
-  if (!confirm(sp.name + ' için ' + cost + ' altın harcansın mı?')) return;
-  PRO.coins -= cost;
+  if (!confirm(sp.name + ' için ' + cost + ' altın · Ücretsiz transfer edilsin mi?')) return;
+
   (PRO.signed ??= []).push(i);
   PRO.squad.push({ ...sp, no, lvl: 1, xp: 0, pts: 0 });
   HSEL = PRO.squad.length - 1;

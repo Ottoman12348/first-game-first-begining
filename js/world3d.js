@@ -191,9 +191,9 @@ function makeWorld3D(canvas) {
       const distance = LE(LE(35.5, 24, sideView) * scale, 69, intro);
       const elevation = LE(LE(16, 7.6, sideView) * scale, 38, intro);
       // Perspektifte yakın çizgi daha hızlı büyür. Topu kadraj içinde tut.
-      const margin = distance * aspect * 0.19;
-      const x = CL(CL(cam.x, 3, FW - 3), b.x - margin, b.x + margin);
-      const z = CL(cam.y + 1.25, b.y - distance * 0.16, b.y + distance * 0.32);
+      const margin = distance * aspect * 0.19, anchor=S.solo?S.ctrl:b;
+      const x = CL(CL(cam.x, 3, FW - 3), anchor.x - margin, anchor.x + margin);
+      const z = CL(cam.y + 1.25, anchor.y - distance * 0.16, anchor.y + distance * 0.32);
       const toward = CL((x - FW / 2) / 40, -1, 1);
       // Son üçte kaleyi yandan ve hafif içeriden gör.
       pos.set(x - toward * distance * 0.26, elevation, z + distance);

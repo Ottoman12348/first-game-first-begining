@@ -54,13 +54,14 @@ function updCam(rdt) {
     x1 = FW + 10 - vw / 2;
   const y0 = -13 + vh / 2,
     y1 = FH + 5.5 - vh / 2;
-  const tx = b.x + carrier.vx * lead;
-  const ty = b.y + carrier.vy * lead - 1.25 - Math.min(2, b.z * 0.4);
+  const focus=S.solo&&!goal?S.ctrl:b;
+  const tx = focus.x + CL(b.x-focus.x,-vw*.32,vw*.32)*.75 + carrier.vx * lead;
+  const ty = focus.y + CL(b.y-focus.y,-vh*.32,vh*.32)*.75 + carrier.vy * lead - 1.25 - Math.min(2, b.z * 0.4);
   followAxis('x', 'vx', x0 > x1 ? FW / 2 : CL(tx, x0, x1), rdt);
   followAxis('y', 'vy', y0 > y1 ? (y0 + y1) / 2 : CL(ty, y0, y1), rdt);
   // Dar ekranlarda uzun vuruşlarda bile topu kadrajda tut.
-  cam.x = CL(cam.x, b.x - vw * 0.38, b.x + vw * 0.38);
-  cam.y = CL(cam.y, b.y - vh * 0.38, b.y + vh * 0.38);
+  cam.x = CL(cam.x, focus.x - vw * 0.38, focus.x + vw * 0.38);
+  cam.y = CL(cam.y, focus.y - vh * 0.38, focus.y + vh * 0.38);
 }
 function setWorld() {
   ctx.setTransform(DPR * cam.ppm, 0, 0, DPR * cam.ppm * TILT, DPR * OX, DPR * OY);

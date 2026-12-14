@@ -203,7 +203,7 @@ function doPass(p, kind, q, pw) {
   if (!q) return;
   if (S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p) return throwIn(p, q, pw);
   const hp = pw != null,
-    hum = t.human && !S.demo;
+    hum = t.human && !S.demo && (!S.solo || S.ctrl===p);
   const d0 = HY(q.x - p.x, q.y - p.y);
   let tx,
     ty,
@@ -256,7 +256,7 @@ function doPass(p, kind, q, pw) {
   b.passTeam = t;
   t.st.pas++;
   p.pa = (p.pa || 0) + 1;
-  if (hum && !q.gk) {
+  if (hum && !S.solo && !q.gk) {
     S.ctrl = q;
     const iv = inVec();
     if (iv) {
@@ -273,7 +273,7 @@ function throwIn(p, q, pw) {
     b = S.ball,
     side = p.y < FH / 2 ? 1 : -1,
     edge = side > 0 ? 0 : FH,
-    hum = t.human && !S.demo;
+    hum = t.human && !S.demo && (!S.solo || S.ctrl===p);
   const lt = HY(q.x - p.x, q.y - p.y) / 11;
   let tx = q.x + q.vx * lt * 0.7,
     ty = q.y + q.vy * lt * 0.7;
@@ -310,7 +310,7 @@ function throwIn(p, q, pw) {
   b.passTeam = t;
   t.st.pas++;
   p.pa = (p.pa || 0) + 1;
-  if (hum && !q.gk) S.ctrl = q;
+  if (hum && !S.solo && !q.gk) S.ctrl = q;
   SFX.play('pass', 0.3, b.x);
 }
 function doShoot(p, pw, aim, key = 'KeyS') {
@@ -364,7 +364,7 @@ function doSkill(p) {
   const t = p.t,
     sk = SKILLS[p.sk],
     b = S.ball,
-    hum = t.human && !S.demo;
+    hum = t.human && !S.demo && (!S.solo || S.ctrl===p);
   if (!sk) {
     if (hum) {
       toast(p.gk ? 'Kalecinin özel hareketi yok' : 'Özel hareket yalnızca Ender ve üstü oyuncularda');
@@ -482,6 +482,7 @@ function gkDistribute(p) {
   else doPass(p, 'long', p.t.pl[6]);
 }
 function switchCtrl() {
+  if(S.solo)return;
   const t = S.T[0],
     b = S.ball;
   let best = null,

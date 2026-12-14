@@ -143,11 +143,18 @@ function human(p, dt) {
       p.fy = dy;
       SFX.play('slide', 0.8, p.x);
     }
-    if (PR.KeyQ) switchCtrl();
+    if (PR.KeyQ) {
+      if(!S.solo) switchCtrl();
+      else if(S.phase==='live' && b.owner?.t===p.t && !b.owner.stun && !b.owner.slide){
+        const mate=b.owner;
+        mate.pend=null;
+        doPass(mate,'pass',p);
+      }
+    }
   }
 }
 function autoSwitch(dt) {
-  if (S.demo || !S.ctrl) return;
+  if (S.solo || S.demo || !S.ctrl) return;
   S.swT -= dt;
   const b = S.ball,
     h = S.T[0];

@@ -4,7 +4,7 @@ const xpNeed = (l) => 60 + l * 30,
   trainCost = (v) => Math.round(10 + v * 0.8),
   SKUP = [0, 250, 600],
   slot = ['2', '3'].includes(location.hash.slice(1)) ? location.hash.slice(1) : '1',
-  PKEY = 'superayak_kariyer' + (slot === '1' ? '' : '_' + slot),
+  playerKey = 'superayak_kariyer' + (slot === '1' ? '' : '_' + slot),
   SQMAX = 20,
   SQMIN = 12;
 const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -14,7 +14,20 @@ const cdist = (a, b) => {
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 };
 let PRO = null;
-const backupKey = PKEY + '_onceki';
+let teamCareer=false, PKEY=playerKey, backupKey=PKEY+'_onceki';
+function heroSlot(){
+  const i=PRO.hero??PRO.pick;
+  return Number.isInteger(i)&&i>=1&&i<=6?i:4;
+}
+function selectCareer(team){
+  teamCareer=team;
+  PKEY=playerKey+(team?'_takim':'');
+  backupKey=PKEY+'_onceki';
+  PRO=lastSave=null;
+  readCareer();
+  validateCareer();
+}
+
 let lastSave = null;
 function warnSave(message) {
   const box = $('#saveWarning');
@@ -68,6 +81,7 @@ function restorePrevious() {
     warnSave('Yedek yüklenemedi. Kaydı kontrol et.');
   }
 }
+function readCareer(){
 try {
   lastSave = localStorage.getItem(PKEY);
   PRO = JSON.parse(lastSave);
@@ -77,6 +91,8 @@ try {
   } catch {}
   warnSave('Kayıt okunamadı. Yeni kariyer açmadan önce önceki kaydı dene.');
 }
+}
+readCareer();
 /* çift devreli fikstür (çember yöntemi): 7 hafta, ikinci yarıda ev sahibi ve deplasman yer değiştirir = 14 hafta */
 function mkFixtures(rng) {
   const n = KITS.length,
@@ -305,6 +321,7 @@ function validPro() {
   PRO.week = CL(Math.floor(PRO.week), 0, PRO.fx.length - 1);
   return true;
 }
+function validateCareer(){
 try {
   migrate();
   migrate3();
@@ -317,6 +334,8 @@ try {
   PRO = null;
   warnSave('Kariyer okunamadı. Önceki kaydı dene.');
 }
+}
+validateCareer();
 /* paketler şimdilik rastgele oyuncu verir (mevki ve tip rastgele) */
 function rollPack(k) {
   const o = PACKS[k].odds,

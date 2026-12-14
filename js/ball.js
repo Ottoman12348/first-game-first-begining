@@ -498,7 +498,7 @@ function applyRestart(n) {
       keeper.dive = keeper.rec = keeper.stun = 0;
     }
     if (!pen) makeWall(n.t, p);
-    if (n.t.human && !S.demo) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
+    if (n.t.human && !S.demo && (!S.solo||S.ctrl===p)) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
   } else if (n.type === 'aut') {
     p = n.t.pl[0];
     p.x = ownGoalX(n.t) + n.t.dir * 4;
