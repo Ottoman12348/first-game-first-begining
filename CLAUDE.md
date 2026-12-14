@@ -74,6 +74,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
 - Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
 - Commit’ten sonra `git push` ile GitHub’a da gönder. Kullanıcı değişikliklerin GitHub’da görünmesini istiyor. Gönderim başarısız olursa kullanıcıya sade bir dille söyle.
+- Her oyun güncellemesinden sonra son yanıtta güncel `index.html` dosyasını tıklanabilir bağlantı olarak göster.
 
 ## Son değişiklikler
 - 2026-12-13, Claude: Codex ile ortak çalışma için `AGENTS.md` eklendi, bu bölüm oluşturuldu.
@@ -138,3 +139,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Normal maç seçenekleri Santra’ya taşındı. Ayarlar dört sekmeye ayrıldı, kamera açısı ve ses düzeyi eklendi.
 - 2026-12-14, Codex: Beş özgün oyuncu ve 16 portreyi 3D yüz dokularına bağladım. Santra, kadro, kariyer ve tekrarlar aynı yüz seçimini kullanıyor.
 - 2026-12-14, Codex: Yakın planda kaleci sakalını, örgü sıralarını, kıvırcık saçları ve yüz hizasını iyileştirdim.
+- 2026-12-14, Codex: Her güncellemede oyun dosyasının bağlantısını gösterme kuralını iki talimat dosyasına ekledim.

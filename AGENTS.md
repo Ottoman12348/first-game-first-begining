@@ -9,3 +9,4 @@ Bu projede iki yapay zekâ birlikte çalışıyor: Codex ve Claude.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
 - Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
 - Commit’ten sonra `git push` ile GitHub’a da gönder. Kullanıcı değişikliklerin GitHub’da görünmesini istiyor. Gönderim başarısız olursa kullanıcıya sade bir dille söyle.
+- Her oyun güncellemesinden sonra son yanıtta güncel `index.html` dosyasını tıklanabilir bağlantı olarak göster.
