@@ -168,18 +168,27 @@ function autoSwitch(dt) {
 /* Kayarak müdahale. assist: insan oyuncu topa aşağı yukarı doğru kayıyorsa yön topun 0,2 sn sonraki yerine düzeltilir. */
 function startSlide(p, dx, dy, assist) {
   const b = S.ball;
+  // Koşarak giren oyuncu daha uzağa kayar; ıslak zeminde de kayma uzar. Savunma puanı yüksek oyuncu daha hızlı kayar.
+  const sv = Math.max(10, HY(p.vx, p.vy) + 4.5) * Math.sqrt(S.th.slip || 1) * (0.85 + 0.3 * p.def);
   if (assist && (b.owner ? b.owner.t !== p.t : b.z < 0.6)) {
+    // Ayağın topa varacağı ana göre topun o anki yerine nişan alır.
     const o = b.owner,
-      tx = b.x + (o ? o.vx : b.vx) * 0.2,
-      ty = b.y + (o ? o.vy : b.vy) * 0.2,
-      d = HY(tx - p.x, ty - p.y);
-    if (d > 0.5 && d < 5 && (tx - p.x) * dx + (ty - p.y) * dy > Math.cos(0.9) * d) {
+      vx = o ? o.vx : b.vx,
+      vy = o ? o.vy : b.vy;
+    let tx = b.x,
+      ty = b.y;
+    for (let i = 0; i < 2; i++) {
+      const T = CL((HY(tx - p.x, ty - p.y) - 0.65) / (sv * 0.8), 0, 0.4);
+      tx = b.x + vx * T;
+      ty = b.y + vy * T;
+    }
+    const d = HY(tx - p.x, ty - p.y);
+    if (d > 0.5 && d < 5.5 && (tx - p.x) * dx + (ty - p.y) * dy > Math.cos(1) * d) {
       dx = (tx - p.x) / d;
       dy = (ty - p.y) / d;
     }
   }
-  // Koşarak giren oyuncu daha uzağa kayar; ıslak zeminde de kayma uzar.
-  p.sv = Math.max(10, HY(p.vx, p.vy) + 4.5) * Math.sqrt(S.th.slip || 1);
+  p.sv = sv;
   p.slide = 0.45;
   p.sdx = dx;
   p.sdy = dy;
@@ -187,6 +196,7 @@ function startSlide(p, dx, dy, assist) {
   p.fx = dx;
   p.fy = dy;
   p.lunge = 0;
+  p.slideFoul = false;
   SFX.play('slide', 0.8, p.x);
 }
 /* Ayakta müdahale: savunmacı topa doğru bir adım atıp ayağını uzatır. Ayak topa değerse kapma denemesi olur.
@@ -244,44 +254,61 @@ function lungeHit(p) {
 }
 
 /* ---------- hareket ---------- */
+/* Oyuncu yere düşer: önce devrilir, kısa süre yerde kalır, sonra kalkar (hud.js ve squad3d.js çizer). */
+const FALL = 1.15;
+// Düşme eğrisi: 0 ayakta, 1 yerde yatıyor.
+const fallK = (q) => eOut(CL((FALL - q.fall) / 0.22, 0, 1)) * eIO(CL(q.fall / 0.35, 0, 1));
+function fallDown(q, ax, ay) {
+  q.fall = q.stun = FALL;
+  q.fallA = Math.atan2(ay, ax);
+  q.slide = q.lunge = q.charge = q.pch = 0;
+  q.strike = null;
+  q.vx = ax * 3;
+  q.vy = ay * 3;
+  dust(q.x, q.y, 8);
+}
+/* Kayan oyuncunun ayağı gövdesinin 0,65 m önündedir. Ayak önce topa değerse temiz müdahaledir,
+   rakip sonra ayağa takılıp düşse bile faul değildir. Ayak topa değmeden rakibin ayaklarına girerse rakip düşer,
+   düştükten sonra hakem düdüğü çalar (S.foul). Savunma puanı yüksek oyuncunun ayağı topa daha kolay ulaşır. */
 function slideHit(p) {
   const b = S.ball;
-  if (b.owner === p) return;
-  const dx = b.x - p.x - p.sdx * 0.5,
-    dy = b.y - p.y - p.sdy * 0.5;
+  if (b.owner === p || p.slideFoul) return;
+  const fx = p.x + p.sdx * 0.65,
+    fy = p.y + p.sdy * 0.65,
+    reachB = 0.65 + 0.35 * p.def,
+    db = HY(b.x - fx, b.y - fy);
   if (b.owner && b.owner.t !== p.t) {
     const q = b.owner;
     if (q.dash > 0 || (q.gk && inBox(q.t, q.x, q.y)) || S.phase !== 'live') return;
-    if (HY(q.x - p.x, q.y - p.y) < 1.25 && HY(dx, dy) > 1.05) {
-      const penalty = inBox(p.t, q.x, q.y);
-      p.t.st.fouls++;
-      p.slide = 0;
-      p.rec = 0.6;
-      S.phase = 'dead';
-      S.deadT = 1.25;
-      S.next = { type: penalty ? 'penalty' : 'free', t: q.t, x: q.x, y: q.y };
-      b.owner = null;
-      b.ast = null;
-      b.intended = null;
-      b.vx = b.vy = b.vz = 0;
-      SFX.play('whistle');
-      banner(penalty ? 'PENALTI' : 'SERBEST VURUŞ', '#ffd23f', q.t.kit.ad);
-      return;
-    }
-    if (HY(q.x - p.x, q.y - p.y) < 1.25 || HY(dx, dy) < 1.1) {
-      // Temiz müdahale: top kayış yönünde uzaklaşır, hücumcu yere düşer.
+    const dq = HY(q.x - fx, q.y - fy);
+    if (db < reachB && b.z < 0.6) {
+      // Temiz müdahale: top kayış yönünde uzaklaşır. Ayak hücumcuya da yetişiyorsa hücumcu düşer.
       p.slideHit = true;
       loose(p.sdx * R(5, 7.5) + R(-1, 1), p.sdy * R(5, 7.5) + R(-1, 1), R(0.5, 1.8));
       b.last = p;
-      q.stun = 0.8;
+      if (dq < 0.9) fallDown(q, p.sdx, p.sdy);
+      else q.stun = 0.3;
       q.noPick = 0.6;
       S.possT = p.t;
       p.ms.tk++;
       p.t.energy = Math.min(100, p.t.energy + 6);
       SFX.play('tackle');
       dust(b.x, b.y, 10);
+      return;
     }
-  } else if (!b.owner && b.z < 0.6 && HY(dx, dy) < 1.1 && !b.special && S.phase === 'live') {
+    // Faul: ayak topa değmeden hücumcunun ayaklarına girdi. Kötü savunmacı daha sık çarpar.
+    if (!p.slideHit && dq < 0.7 - 0.25 * p.def) {
+      p.slideFoul = true;
+      fallDown(q, p.sdx, p.sdy);
+      q.noPick = 0.8;
+      // Top hücumcunun ayağından kaçar; düdük hücumcu yere düştükten sonra çalar.
+      loose(q.vx * 0.35 + R(-1, 1), q.vy * 0.35 + R(-1, 1), 0);
+      b.last = q;
+      SFX.play('tackle');
+      S.foul = { at: S.time + 0.55, by: p.t, t: q.t, x: q.x, y: q.y, pen: inBox(p.t, q.x, q.y) };
+      return;
+    }
+  } else if (!b.owner && b.z < 0.6 && db < reachB + 0.15 && !b.special && S.phase === 'live') {
     p.slideHit = true;
     b.vx = p.sdx * 8;
     b.vy = p.sdy * 8;
@@ -290,6 +317,26 @@ function slideHit(p) {
     p.noPick = 0.15;
     SFX.play('pass', 0.5, b.x);
   }
+}
+/* Faulden sonra düdük: rakip yere düşünce çalar. Bu arada top başka yere gitse de serbest vuruş ya da penaltı verilir. */
+function callFoul() {
+  const f = S.foul,
+    b = S.ball;
+  S.foul = null;
+  // Top bu arada auta çıktıysa da faul geçerlidir; gol olduysa avantaj sayılır.
+  if (S.phase !== 'live' && S.phase !== 'dead') return;
+  f.by.st.fouls++;
+  S.phase = 'dead';
+  S.deadT = 1.1;
+  S.next = { type: f.pen ? 'penalty' : 'free', t: f.t, x: f.x, y: f.y };
+  b.owner = null;
+  b.ast = null;
+  b.intended = null;
+  b.shotBy = null;
+  b.vx *= 0.3;
+  b.vy *= 0.3;
+  SFX.play('whistle');
+  banner(f.pen ? 'PENALTI' : 'FAUL · SERBEST VURUŞ', '#ffd23f', f.t.kit.ad);
 }
 function dashHit(p) {
   for (const q of other(p.t).pl) {
@@ -324,6 +371,7 @@ function movePlayer(p, dt) {
   let fixed = false;
   if (p.stun > 0) {
     p.stun -= dt;
+    if (p.fall > 0) p.fall -= dt;
     p.vx *= Math.pow(0.05, dt);
     p.vy *= Math.pow(0.05, dt);
     fixed = true;
@@ -409,15 +457,24 @@ function movePlayer(p, dt) {
   }
   if (p.cutUntil > S.time && S.ball.owner === p) fixed = true;
   if (!fixed) {
-    const response = (S.ball.owner === p ? 6.9 : 9.6) * (S.th.slip || 1);
+    // Hız puanı yüksek oyuncu daha çabuk hızlanır.
+    const response = (S.ball.owner === p ? 6.9 : 9.6) * (p.acc || 1) * (S.th.slip || 1);
     const a = -Math.expm1(-response * dt);
     p.vx += (p.dvx - p.vx) * a;
     p.vy += (p.dvy - p.vy) * a;
   }
   const sp = HY(p.vx, p.vy);
   // kondisyon: yalnızca gerçek depar (normal hızın üstü) tüketir; yürürken ve dururken hızlı dolar
+  const fit = p.fit ?? 100;
   if (p.run > 1.1 && sp > p.spd * 1.04) p.stam = Math.max(0, p.stam - 8 * (1.45 - p.kon) * dt);
-  else p.stam = Math.min(100, p.stam + (sp < p.spd * 0.6 ? 16 : 10) * dt);
+  else p.stam = Math.min(100, p.stam + (sp < p.spd * 0.6 ? 16 : 10) * (0.55 + 0.45 * fit / 100) * dt);
+  // Maç boyu kondisyon: yürümek az, koşmak orta, depar çok yorar. Kondisyon puanı yüksek olan daha az yorulur.
+  // Maç süresine göre ölçeklenir; ortalama oyuncu maçı yaklaşık %70 kondisyonla bitirir.
+  if (S.phase === 'live' && S.mode !== 'practice' && sp > 1.5) {
+    const r = sp / p.spd,
+      use = r < 0.7 ? r * 0.35 : p.run > 1.1 && sp > p.spd * 1.04 ? 2.4 : r;
+    p.fit = Math.max(30, fit - use * (1.75 - 1.5 * p.kon) * (59 / Math.max(60, S.dur)) * dt);
+  }
   p.x = CL(p.x + p.vx * dt, -3, FW + 3);
   p.y = CL(p.y + p.vy * dt, -2.5, FH + 2.5);
   if (p.gk && S.ball.owner === p) p.x = CL(p.x, 0.8, FW - 0.8);
@@ -560,6 +617,7 @@ function update(rdt) {
       }
     }
   }
+  if (S.foul && (S.phase !== 'live' || S.time >= S.foul.at)) callFoul();
   predict();
   for (const t of S.T) {
     if (ph === 'goal' || ph === 'half' || ph === 'over') celebratePlan(t);

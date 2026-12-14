@@ -18,6 +18,8 @@ const poseKeys = [
   'charge',
   'stun',
   'divDir',
+  'fall',
+  'fallA',
 ];
 function trackPlay(goal = false) {
   if (S.demo) return;

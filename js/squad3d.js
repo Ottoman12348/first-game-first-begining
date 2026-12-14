@@ -410,6 +410,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       cycle = Math.sin(phase);
     const dive = hero ? 0 : p.dive > 0 ? Math.sin(CL(p.dive / 0.72, 0, 1) * PI) : 0;
     const slide = hero ? 0 : CL(p.slide / 0.14, 0, 1);
+    const fall = hero || !(p.fall > 0) ? 0 : fallK(p);
     const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
     const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
     const lean=hero?0:p.lean||0, sprint=hero?0:p.sprintBlend||0;
@@ -431,13 +432,13 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     base.position.set(x, jump, z);
     base.rotation.y = hero ? -0.32 + 0.11 * Math.sin(time * 0.82) : half - p.bodyAngle;
     hips.position.y =
-      0.093 + leg * 2 + (0.044+.025*sprint) * mv * cycle ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind;
-    hips.rotation.set(-slide * 0.92, 0.12 * cycle * mv - .16*strike, dive * p.divDir * 1.42);
+      0.093 + leg * 2 + (0.044+.025*sprint) * mv * cycle ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind - 0.3 * fall;
+    hips.rotation.set(-slide * 0.92 + fall * 1.35, 0.12 * cycle * mv - .16*strike, dive * p.divDir * 1.42);
     torso.position.y = 0.342 + 0.009 * Math.sin(time * 3 + p.i);
     torso.rotation.set(
       mv * (.13+.09*sprint) - .11*wind + .14*strike,
       -.24 * Math.sin(phase-.19) * mv + .28*strike - .22*lean + (hero ? 0.13 * Math.sin(time) : 0),
-      p.stun > 0 ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike,
+      p.stun > 0 && !fall ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike,
     );
     head.rotation.set(
       -mv * 0.09 + (hero ? Math.sin(time * 2) * 0.05 : 0),

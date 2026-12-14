@@ -458,6 +458,7 @@ function outOfPlay(kind, gx) {
 
 function applyRestart(n) {
   const b = S.ball;
+  S.foul = null;
   Object.assign(b, {
     vx: 0,
     vy: 0,
@@ -527,7 +528,7 @@ function applyRestart(n) {
   p.vx = p.vy = 0;
   p.fx = Math.cos(p.ang);
   p.fy = Math.sin(p.ang);
-  p.stun = p.slide = p.rec = p.dash = p.dive = p.lunge = 0;
+  p.stun = p.fall = p.slide = p.rec = p.dash = p.dive = p.lunge = 0;
   p.strike = null;
   setRestart(n.t, p, n.type);
 }
@@ -598,6 +599,7 @@ function setRestart(t, p, type) {
 
 function kickoff(kt) {
   S.frames = [];
+  S.foul = null;
   const b = S.ball;
   Object.assign(b, {
     x: FW / 2,
@@ -636,11 +638,15 @@ function kickoff(kt) {
       p.gait = p.sprintBlend = 0;
       p.fx = t.dir;
       p.fy = 0;
-      p.stun = p.slide = p.rec = p.dash = p.dive = p.charge = p.lunge = 0;
+      p.stun = p.fall = p.slide = p.rec = p.dash = p.dive = p.charge = p.lunge = 0;
       p.strike = null;
       p.ghosts.length = 0;
       p.cutUntil = p.pch = 0;
-      if (S.phase === 'half') p.stam = Math.min(100, p.stam + 35);
+      if (S.phase === 'half') {
+        p.stam = Math.min(100, p.stam + 35);
+        // Devre arasında biraz dinlenir.
+        p.fit = Math.min(100, (p.fit ?? 100) + 12);
+      }
     }
   const tk = kt.pl[6];
   tk.x = FW / 2 - kt.dir * 0.7;
@@ -779,14 +785,17 @@ function gkSave(p, sp) {
   const b = S.ball,
     cpu = cpuT(p.t);
   // Şutlar 2026-12-14'ten beri daha sert; kurtarış hesabı yeni hız aralığına göre ayarlandı.
-  let ps = 0.97 - Math.max(0, sp - 18) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
-  ps -= HY(p.x - b.x, p.y - b.y) * 0.1;
+  // Takım arkadaşları artık kendi şutlarını kesmediği için kaleci biraz güçlendirildi (2026-12-14).
+  let ps = 1.04 - Math.max(0, sp - 18) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
+  ps -= HY(p.x - b.x, p.y - b.y) * 0.085;
+  // Uzaktan gelen şutu kaleci uzun süre görür: uçuş süresi uzadıkça kurtarış kolaylaşır.
+  if (b.relT != null) ps += CL((b.relT - 0.7) * 0.3, 0, 0.35) * (0.7 + 0.6 * p.ref);
   // Köşeye ve üst köşeye giden şut daha zor kurtarılır.
   ps -= Math.max(0, Math.abs(b.y - FH / 2) - 1.8) * 0.13 + Math.max(0, b.z - 1.5) * 0.12;
   // Serbest vuruşta kaleci yerini önceden almıştır.
   if (S.wallT != null && S.time - S.wallT < 2) ps += 0.14;
   if (b.special === 'roket') ps = b.rgk + (p.ref - 0.6) * 0.25 + (cpu ? S.D.gk * 0.5 : 0);
-  ps = CL(ps, 0.04, 0.95);
+  ps = CL(ps, 0.04, 0.96);
   b.gkTried = true;
   if (Math.random() < ps) {
     if (b.shotBy) {
@@ -794,7 +803,10 @@ function gkSave(p, sp) {
       b.shotBy = null;
     }
     p.ms.sv++;
-    if (sp < 22 && b.special !== 'roket' && Math.random() < 0.6) {
+    // Gövdeye yakın ve çok sert olmayan topu tutar. İyi refleksli kaleci daha çok tutar, uçarken ve yüksek topta zorlanır.
+    const near = HY(p.x - b.x, p.y - b.y) < 1.1,
+      hold = 0.35 + 0.45 * p.ref + (near ? 0.15 : -0.1) - (p.dive > 0 ? 0.12 : 0) - Math.max(0, b.z - 1.9) * 0.3;
+    if (sp < 20 + 6 * p.ref && b.special !== 'roket' && Math.random() < hold) {
       take(p);
       p.hold = 0;
       toast('Kurtarış!');
@@ -810,8 +822,9 @@ function gkSave(p, sp) {
         b.vy = (b.y < FH / 2 ? -1 : 1) * (wide ? R(5, 9) : R(0.5, 2));
         b.vz = high ? R(5.5, 7) : R(1, 3);
       } else {
-        b.vx = d * R(4, 9);
-        b.vy = (b.y < FH / 2 ? -1 : 1) * R(3, 9);
+        // Çelinen top kale önüne değil kanada doğru gider, forvete kolay dönen top olmaz.
+        b.vx = d * R(2.5, 6);
+        b.vy = (b.y < FH / 2 ? -1 : 1) * R(5, 10);
         b.vz = R(2.5, 5.5);
       }
       b.special = null;
@@ -1000,6 +1013,8 @@ function possess(dt) {
   }
   for (const t of S.T)
     for (const p of t.pl) {
+      // Takımın kendi şutu arkadaşlarına çarpmaz, onların arasından kaleye gider.
+      if (b.shotBy === t && !p.gk && sp > 7) continue;
       if (p.noPick > 0 || p.stun > 0 || p.slide > 0 || p.rec > 0) {
         if (!bumped) bumped = bodyHit(p, bx0, by0);
         continue;

@@ -174,7 +174,12 @@ function drawPlayer(p) {
     rot = -sx2 * 1.2 * Math.max(0.5, Math.abs(p.sdx));
     ctx.translate(sx2 * u * 0.35, -u * 0.12);
   } else if (lay) rot = dsg * 1.5 * rotK;
-  else if (p.stun > 0) rot = Math.sin(S.time * 9) * 0.18;
+  else if (p.fall > 0) {
+    // Yere düşme: hızla devrilir, yerde kalır, sonra kalkar.
+    const k = fallK(p);
+    rot = (Math.cos(p.fallA) >= 0 ? 1 : -1) * 1.45 * k;
+    ctx.translate(0, -u * 0.3 * k);
+  } else if (p.stun > 0) rot = Math.sin(S.time * 9) * 0.18;
   if (lay) ctx.translate(0, -u * 0.3 * rotK);
   ctx.rotate(rot);
   ctx.scale(u, u);
@@ -194,7 +199,7 @@ function drawPlayer(p) {
     ctx.fillStyle = p.gk ? '#fff' : kit.c2;
     ctx.fillText(p.num, sx, sy - z * u - u * ny);
   }
-  if (p.stun > 0) {
+  if (p.stun > 0 && !(p.fall > 0)) {
     for (let i = 0; i < 3; i++) {
       const a = S.time * 5 + i * 2.1;
       star(sx + Math.cos(a) * u * 0.45, sy - u * ty0 + Math.sin(a) * u * 0.15, u * 0.12, '#ffd23f');
@@ -217,6 +222,11 @@ function drawPlayer(p) {
     ctx.fillRect(sx - 18, ty - 4, 36, 4);
     ctx.fillStyle = p.stam > 30 ? '#7bd88f' : '#ff6b6b';
     ctx.fillRect(sx - 18, ty - 4, (36 * p.stam) / 100, 4);
+    // Alttaki ince çubuk maç boyu kondisyondur.
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.fillRect(sx - 18, ty + 1, 36, 2);
+    ctx.fillStyle = (p.fit ?? 100) > 55 ? '#5cc8ff' : '#ffb347';
+    ctx.fillRect(sx - 18, ty + 1, (36 * (p.fit ?? 100)) / 100, 2);
     if (p.charge > 0 || p.pch > 0) {
       const ps = p.pch > 0,
         c = ps ? CL((p.pch - 0.06) / 0.72, 0, 1) : Math.min(1, p.charge / 1.15);
@@ -479,10 +489,21 @@ function hud() {
     const p = S.ctrl,
       sk = SKILLS_ON ? SKILLS[p.sk] : null,
       x = 14,
-      y = h - 100;
+      y = h - 104;
     ctx.fillStyle = 'rgba(6,24,13,.88)';
-    rr(x, y, 318, 86, 14);
+    rr(x, y, 318, 96, 14);
     ctx.fill();
+    // Maç boyu kondisyon çubuğu
+    {
+      const fit = p.fit ?? 100;
+      txt('Kondisyon', x + 22, y + 85, '800 11px Nunito,sans-serif', '#a9d8b6');
+      ctx.fillStyle = 'rgba(255,255,255,.12)';
+      rr(x + 86, y + 81, 216, 7, 3.5);
+      ctx.fill();
+      ctx.fillStyle = fit > 55 ? '#5cc8ff' : '#ffb347';
+      rr(x + 86, y + 81, (216 * fit) / 100, 7, 3.5);
+      ctx.fill();
+    }
     const jc = p.gk ? p.t.kit.gk : p.t.kit.c1;
     ctx.fillStyle = jc;
     circ(x + 34, y + 32, 20);
@@ -547,7 +568,7 @@ function hud() {
         ctx.globalAlpha = 0.5 + 0.5 * Math.sin(S.time * 7);
         ctx.strokeStyle = sk.c;
         ctx.lineWidth = 2;
-        rr(x + 1, y + 1, 316, 84, 14);
+        rr(x + 1, y + 1, 316, 94, 14);
         ctx.stroke();
         ctx.restore();
       }
