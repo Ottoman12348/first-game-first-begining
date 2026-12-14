@@ -16,9 +16,9 @@ function rewardHTML(s){
  ${porHTML('r'+PRO.squad.indexOf(s),176,202,'f')}
  <b>${esc(s.name)}</b><span>${POS[s.pos].ad}</span>
  </div>
- <div class="ability"><small>YENİ TRANSFER</small><h2>${tyName(s)}</h2><p>${TYPES[s.ty].d}</p>
+ <div class="ability"><small>${PRO.squad.includes(s)?'YENİ TRANSFER':'ÖNİZLEME · KADRO DOLU'}</small><h2>${tyName(s)}</h2><p>${TYPES[s.ty].d}</p>
  <div class="attributes">${stats}</div>
- <button class="mini y" data-a="keep">Kadroya dön</button></div>
+ <button class="mini y" data-a="keep">Markete dön</button></div>
  </section></div></dialog>`;
 }
 function presentReward(){

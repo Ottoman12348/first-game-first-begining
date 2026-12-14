@@ -36,7 +36,7 @@ goPage('market');
 const packList=document.querySelector('.pks');
 if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
 for(let id=0;id<3;id++){
- PRO.coins=PACKS[id].cost;
+ PRO.coins=0;
  renderHub();
  const size=PRO.squad.length;
  document.querySelector('.pk [data-p="'+id+'"]').click();
@@ -115,19 +115,39 @@ document.querySelector('#edCancel').click();
 if(pr.squad[HSEL].look.build!==2)throw Error('editor cancel');
 if(pr.squad[HSEL].portrait!==11)throw Error('editor');
 
+goPage('home');
+const choice=document.querySelector('#heroSelect');
+choice.value='3';choice.dispatchEvent(new Event('change',{bubbles:true}));
+document.querySelector('[data-a=play]').click();
+const solo=__S(),me=solo.T[0].pl[3],friend=solo.T[0].pl[6];
+if(solo.ctrl!==me||!solo.solo)throw Error('solo');
+kickoff(solo.T[0]);switchCtrl();__sim(150);
+if(solo.ctrl!==me||solo.phase!=='live')throw Error('solo kickoff');
+solo.ball.owner=friend;friend.slide=friend.stun=me.slide=me.stun=0;
+PR.KeyQ=true;human(me,1/60);delete PR.KeyQ;
+if(solo.ball.intended!==me||solo.ctrl!==me)throw Error('request pass');
+solo.ball.owner=me;doPass(me,'pass',friend);
+if(solo.ctrl!==me)throw Error('pass lock');
+pausePanel();if(document.querySelector('[data-plan]'))throw Error('solo plan');
+const single=localStorage.superayak_kariyer;
+G.openHub();document.querySelector('[data-a=back]').click();
+document.querySelector('#toTeam').click();
+if(PRO)throw Error('team save');
+document.querySelector('[data-a=new]').click();pr=PRO;
+goPage('players');if(document.querySelector('[data-a=face-ed]'))throw Error('team editor');
 goPage('home');document.querySelector('[data-a=board]').click();
 const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);
 for(const j of [oldKeeper,subKeeper])document.querySelector('[data-player="'+j+'"]').click();
 document.querySelector('[data-shape="2"]').click();
 document.querySelector('[data-cmd=save]').click();
-if(pr.xi[0]!==subKeeper||pr.shape!==2||JSON.parse(localStorage.superayak_kariyer).shape!==2)throw Error('board');
+if(pr.xi[0]!==subKeeper||pr.shape!==2||JSON.parse(localStorage.superayak_kariyer_takim).shape!==2)throw Error('board');
 pr.coins++;G.savePro();
-if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
+if(JSON.parse(localStorage.superayak_kariyer_takim_onceki).coins!==150)throw Error('backup');
 out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
 window.confirm=()=>true;
 pr.coins=3000;G.openHub();goPage('market');
 document.querySelector('[data-a=buy]').click();
-if(pr.squad.length!==13||pr.coins>=3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
+if(pr.squad.length!==13||pr.coins!==3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
 goPage('league');if(document.querySelectorAll('.rounds li').length!==14)throw Error('fixtures');goPage('home');
 const level=document.querySelector('#careerDifficulty');
 level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
@@ -179,13 +199,13 @@ for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
 if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
 if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
-out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer).played]);
+out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer_takim).played]);
 document.querySelector('[data-a=back]').click();document.querySelector('#practice').click();
 G.render(0);__sim(180);goalScored(__S().T[0]);__sim(240);__S().clock=90;__sim(150);
 document.querySelector('#highlights button').click();
 if(document.querySelector('#highlights canvas').hidden)throw Error('replay');
 if(WANT3D){
- const live=__S(),score=live.T.map(t=>t.score).join(),time=live.time,saved=localStorage.superayak_kariyer;
+ const live=__S(),score=live.T.map(t=>t.score).join(),time=live.time,saved=localStorage.superayak_kariyer_takim;
  const seek=document.querySelector('#filmSeek');
  document.querySelector('#watch3d').click();
  const views=new Set();
@@ -203,7 +223,7 @@ if(WANT3D){
  if(!cinema.playing||views.size!==3||cinema.time<=cinema.start)throw Error(['film seek',cinema.playing,views.size,cinema.start,cinema.time,cinema.end]);
  window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));
  if(cinema||!document.querySelector('#end').classList.contains('on')||__S()!==live||live.time!==time||
-   live.T.map(t=>t.score).join()!==score||saved!==localStorage.superayak_kariyer)throw Error('film state');
+   live.T.map(t=>t.score).join()!==score||saved!==localStorage.superayak_kariyer_takim)throw Error('film state');
 }
 if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
 document.querySelector('#quit2').click();
@@ -226,7 +246,8 @@ for(const key of ['KeyA','KeyC','Space']){
  if(s.demo)throw Error(key);
 }
 document.querySelector('#touch').classList.add('on');G.render(0);
-const saved=JSON.parse(localStorage.superayak_kariyer);
+const saved=JSON.parse(localStorage.superayak_kariyer_takim);
+if(single!==localStorage.superayak_kariyer)throw Error('cross save');
 PRO=saved;
 if(!validPro()||PRO.played!==14||PRO.season!==2)throw Error('reload');
 G.openHub();G.startCareer();G.render(0);

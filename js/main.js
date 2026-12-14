@@ -23,7 +23,12 @@ $('#slots').onchange = (e) => {
   location.hash = e.target.value;
   location.reload();
 };
-$('#restore').onclick = restorePrevious;
+$('#restore').onclick = ()=>{
+  const old=teamCareer;
+  selectCareer($('#saveMode').value==='team');
+  restorePrevious();
+  selectCareer(old);
+};
 function show(id, on) {
   $(id).classList.toggle('on', on);
 }
@@ -124,10 +129,16 @@ $('#practice').onclick = () => {
   banner('ANTRENMAN', '#ffd23f', '5 pas · 2 isabetli şut · 1 gol');
 };
 $('#again').onclick = startMatch;
-$('#toHub').onclick = () => {
+function enterCareer(team){
+  selectCareer(team);
+  HNEW=null;
+  HSEL=PRO?PRO.xi[team?4:heroSlot()]:4;
+  $('#saveMode').value=team?'team':'player';
   SFX.init();
   openHub();
-};
+}
+$('#toHub').onclick=()=>enterCareer(false);
+$('#toTeam').onclick=()=>enterCareer(true);
 $('#quit1').onclick = () => {
   if (S.mode !== 'career' || confirm('Bu maçtaki ilerlemen kaybolacak. Ana menüye dönülsün mü?'))
     toMenu();

@@ -167,3 +167,23 @@
 #edit .edl{justify-content:center}
 #edit #edCv{width:100%;height:auto;aspect-ratio:480/520}
 @media(max-width:680px){#edit #edCv{height:21vh;width:auto}}
+
+/* Kariyer seçimleri ve kişisel oyuncu kartı */
+#menu #toTeam,#menu #toHub{font:italic 1000 clamp(20px,3vw,27px) system-ui;padding:14px 20px;text-align:left}
+#menu #toTeam{background:linear-gradient(112deg,#4435ac,#7861f7 73%,#6853dd 73%)}
+#menu #toTeam:after{content:'VII';font:bold italic 82px system-ui;top:-15px;right:6px}
+#menu #toTeam small{font:750 13px system-ui}
+#menu .pan{gap:12px;padding-top:clamp(18px,5vh,64px)}
+.teamHub .careerNav [aria-pressed=true]{background:#ad9cff;color:#130c41}
+.teamHub .careerPage .matchHero{background:radial-gradient(ellipse at 50% 115%,#553baa,transparent 76%),linear-gradient(120deg,#192955,#0d142f)}
+.teamHub .careerTop small{color:#b9acff}
+.soloHub .myCard{text-align:center;background:linear-gradient(150deg,#125668,#102941 55%,#08192d)}
+.myCard h2,.myCard p{margin:5px}
+.myCard .figures{margin:16px 0}
+.myCard label,.myCard select{display:block;margin:8px auto;font-size:13px;max-width:100%}
+.myCard .xpb{height:6px;margin:14px auto 5px;width:80%}
+.soloPortrait{position:relative}
+.soloPortrait strong{position:absolute;top:0;right:5%;font:italic 1000 36px system-ui;color:#79ffe0}
+.soloPortrait canvas{mask-image:radial-gradient(ellipse,black 57%,transparent 75%)}
+@media(min-width:761px){.soloHub .careerPage.home,.soloHub .careerPage.players{grid-template-columns:minmax(265px,1fr) minmax(0,1.55fr)}}
+@media(max-height:660px){#menu .pan{gap:9px}#menu #start,#menu #practice{min-height:52px}}

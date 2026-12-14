@@ -11,6 +11,11 @@ function pausePanel() {
     half = S.phase === 'half';
   $('#pause h2').textContent = (half ? 'Devre arası' : 'Mola') + ' · ' + a.score + ' – ' + b.score;
   $('#resume').textContent = half ? 'İkinci yarı' : 'Devam et';
+  if(S.solo){
+    const p=S.ctrl;
+    $('#management').innerHTML='<h3>'+esc(p.name)+' · '+ROLE[p.f.r]+'</h3><p>Kondisyon %'+Math.round(p.stam)+'</p><p>'+p.ms.g+' gol · '+p.ms.a+' asist · '+p.ms.pc+' başarılı pas</p><p class="desc">Takım arkadaşın topu taşırken oyuncu değiştirme tuşuyla pas iste.</p>';
+    return;
+  }
   const tactics = plans
     .map(
       (name, i) =>
