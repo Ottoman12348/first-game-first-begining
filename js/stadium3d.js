@@ -8,6 +8,7 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
     scoreboard,
     scoreText = '',
     flags = [],
+    sections = [],
     ribbon;
   const half = Math.PI / 2;
   // Doku metrik saha koordinatlarında bir kez üretilir.
@@ -145,10 +146,74 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
       for (let i = 0; i < h; i += 4) c.fillRect(0, i, w, 1);
     });
   }
+  // Ön sıralardaki taraftarlar aynı geometriyi paylaşır. Her blok ayrı ritimde hareket eder.
+  function supporter(kit,variant){
+    const positions=[],colors=[];
+    function piece(color,x,y,z,w,h,d,angle=0,round=false){
+      const shape=round?new T.IcosahedronGeometry(1,0):new T.BoxGeometry(1,1,1);
+      shape.scale(w,h,d).rotateZ(angle).translate(x,y,z);
+      const p=shape.attributes.position,c=new T.Color(color);
+      for(let i=0;i<(shape.index?.count??p.count);i++){
+        const j=shape.index?shape.index.getX(i):i;
+        positions.push(p.getX(j),p.getY(j),p.getZ(j));
+        colors.push(c.r,c.g,c.b);
+      }
+      shape.dispose();
+    }
+    const skin=['#f2ae82','#a76645','#e5aa81','#7f4638'][variant];
+    const shirt=variant===1?kit.c2:variant===2?'#efefeb':kit.c1;
+    const hair=['#292029','#161423','#9c5934','#211922'][variant];
+    piece(shirt,0,.37,0,.49,.72,.36);
+    piece(skin,0,.92,0,.25,.28,.23,0,true);
+    piece(hair,0,1.065,-.04,.26,.185,.238,0,true);
+    piece(kit.c2,0,.684,.18,.48,.085,.045);
+    for(const side of [-1,1]){
+      const raised=variant!==1;
+      piece(shirt,side*.30,.63,0,.14,.28,.19,side*(raised?-.6:.35));
+      piece(skin,side*.395,raised?.93:.39,.06,.115,.44,.135,side*(raised?-.17:.25));
+      piece(skin,side*.43,raised?1.18:.2,.06,.10,.13,.1,0,true);
+    }
+    if(variant===0||variant===3){
+      piece(kit.c1,0,1.27,.07,1.1,.16,.06);
+      for(const x of [-.45,-.32,.32,.45])piece(kit.c2,x,1.27,.105,.065,.16,.02);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.computeVertexNormals();
+    return g;
+  }
+  function addSupporters(basis,len,geometry,material,homeEnd){
+    const random=rngOf(616+len);
+    const groups=geometry.map(()=>[]);
+    const seat=new T.Object3D();
+    for(let row=0;row<3;row++){
+      for(let x=-len/2+1;x<len/2-1;x+=1.02){
+        if((x+len/2+13.6)%17<3.4||random()<.075)continue;
+        const team=homeEnd??Number(x>0);
+        const group=team*4+Math.floor(random()*4);
+        seat.position.set(x,1.06+row*.53,-1.19-row*.78);
+        seat.rotation.y=(random()-.5)*.45;
+        seat.scale.setScalar(.81+random()*.23);
+        seat.updateMatrix();
+        groups[group].push(seat.matrix.clone());
+      }
+    }
+    groups.forEach((seats,i)=>{
+      if(!seats.length)return;
+      const fans=new T.InstancedMesh(geometry[i],material,seats.length);
+      seats.forEach((m,k)=>fans.setMatrixAt(k,m));
+      fans.name='Taraftar';
+      basis.add(fans);
+      sections.push({fans,phase:random()*6.28,team:i>>2});
+    });
+  }
   function buildStands(th, S) {
     const stands = batch(root, false),
       { tree, part } = stands;
     const lit = th.rim || '#b3edff';
+    const supporters=S.T.flatMap(team=>[0,1,2,3].map(v=>supporter(team.kit,v)));
+    const fabric=new T.MeshLambertMaterial({vertexColors:true});
     const fans = crowdTexture(S);
     fans.wrapS = T.RepeatWrapping;
     fans.repeat.x = 2;
@@ -200,7 +265,10 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
       const bar = (y, z, w, h, d, col, light = true) =>
         part(blocks, 'box', col, 0, y, z, w, h, d, 0, 0, 0, light);
       bar(0.52, -0.95, len, 1.1, 2, '#10223a');
+      bar(.78,-2.03,len,1.56,.83,'#182539');
+      bar(1.04,-2.81,len,2.08,.83,'#202e43');
       plane(basis, len, 1.02, ribbon, 0, 0.56, 0.09);
+      addSupporters(basis,len,supporters,fabric,x<0?0:x>FW?1:null);
       const small = th.bg !== 'crowd';
       const count = small ? 1 : 3;
       for (let i = 0; i < count; i++) {
@@ -377,6 +445,7 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
     root = node(scene);
     nets = [];
     flags = [];
+    sections = [];
     scoreText = '';
     const night = th.night || th.weather === 'rain';
     const horizon = night ? '#35436c' : '#d8eeff';
@@ -403,6 +472,13 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
   }
   function update(S, showNear) {
     nearStand.visible = showNear;
+    const scoringTeam=S.phase==='goal'?S.goalBy?.t.id??(S.kickT?1-S.kickT.id:-1):-1;
+    for(const {fans,phase,team} of sections){
+      const celebrating=scoringTeam===team;
+      const bounce = celebrating ? .42 : S.ball.shotBy?.id === team ? .13 : .038;
+      fans.position.y=bounce*Math.abs(Math.sin(S.time*(celebrating?6:2.3)+phase));
+      fans.position.x=.045*Math.sin(S.time*2.2+phase);
+    }
     ribbon.offset.x = S.time * 0.008;
     flags.forEach((m, i) => (m.rotation.y = Math.sin(S.time * 4 + i) * 0.38 + 0.35));
     const score = S.T[0].kit.k + '   ' + S.T[0].score + '  :  ' + S.T[1].score + '   ' + S.T[1].kit.k;
