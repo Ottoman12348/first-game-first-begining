@@ -203,16 +203,12 @@ function hubHTML() {
     cap = R0.cap,
     slotOf = PRO.xi.indexOf(HSEL),
     T = TYPES[sp.ty];
-  const xiRows = PRO.xi.map((j, k) => pRow(PRO.squad[j], j, j === HSEL, ROLE[FORM[k].r])).join('');
-  const subs = PRO.squad
-    .map((s, j) => (PRO.xi.includes(j) ? '' : pRow(s, j, j === HSEL, 'Yedek · ' + POS[s.pos].ad)))
-    .join('');
   const stats = statKeys(gk)
     .map((k) => {
       const v = sp.st[k],
         c = trainCost(v),
         full = v >= cap;
-      return `<div class="st"><span>${STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
+      return `<div class="st"><span>${k==='kon'?'Dayanıklılık':STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
   <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${STATDEF[k]} puan ver">+1</button>
   <button class="mini" data-a="tr" data-k="${k}" ${full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
     })
@@ -226,13 +222,14 @@ function hubHTML() {
    <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, tüm statlar +2. Gerekli: seviye ${pr.lvl}${sp.lvl < pr.lvl ? ` (şu an ${sp.lvl})` : ''}.</div>
    <div class="skr"><button class="mini y" data-a="promo" ${ok ? '' : 'disabled'}>Terfi ettir · ${coinTx(pr.cost)}</button></div></div>`;
   } else promo = `<div class="skb"><div class="desc">${rarTag(4)} En üst enderlikte.</div></div>`;
-  // ilk 7 değişikliği: oyuncu yalnızca kendi mevkisindeki bir yere girer
-  const canSell = slotOf < 0 && PRO.squad.length > SQMIN;
-  const xiAct =
-    slotOf >= 0
-      ? `<div class="desc" style="margin-bottom:12px">İlk 7'de · <b>${ROLE[FORM[slotOf].r]}</b>. Değiştirmek için yedeklerden aynı mevkide bir oyuncu seç ve "İlk 7'ye al" de.</div>`
-      : `<div class="skr" style="margin-bottom:12px">${POS[sp.pos].sl.map((k) => `<button class="mini y" data-a="xi" data-k="${k}">İlk 7'ye al · ${ROLE[FORM[k].r]} (${esc(PRO.squad[PRO.xi[k]].name)} yerine)</button>`).join('')}
-   <button class="mini" data-a="sell" ${canSell ? '' : 'disabled'} title="${canSell ? '' : 'Kadro en az ' + SQMIN + ' kişi olmalı'}">Sat · ${coinTx(sellOf(sp))}</button></div>`;
+  const canSell=slotOf<0&&PRO.squad.length>SQMIN;
+  const xiAct=`<div class="readiness"><b>${slotOf<0?'Yedek':ROLE[FORM[slotOf].r]} · Kondisyon %${readiness(sp)}</b>
+    <meter value="${readiness(sp)}" max="100"></meter>
+    ${unavailable(sp)?`<b class="hurt">Sakat · ${sp.injury} maç dinlenmeli</b>`:''}
+    <div class="skr"><button class="mini y" data-a="swap">${swapFrom==null?'Yer değiştir':'Vazgeç'}</button>
+    <button class="mini" data-a="nav" data-page="market">Sağlık ürünleri</button>
+    ${canSell?`<button class="mini" data-a="sell">Sat · ${coinTx(sellOf(sp))}</button>`:''}</div>
+    <small role="status">${esc(teamNotice||'Bir kartı sürükle veya Yer değiştir düğmesini kullan.')}</small></div>`;
   const rev = HNEW ? rewardHTML(HNEW) : '';
   const full = PRO.squad.length >= SQMAX;
   const packs = PACKS.map(
@@ -274,20 +271,27 @@ function hubHTML() {
     home:fixtureCard+`<aside class="stack">
     <div class="box seasonPanel"><h3>SEZON ÖZETİ</h3><div class="figures"><span><b>${place}.</b>Sıra</span><span><b>${ptsOf(PRO.tbl[PRO.team])}</b>Puan</span><span><b>${PRO.tbl[PRO.team].g}</b>Galibiyet</span></div></div>
     <div class="box objective"><h3>HAFTANIN HEDEFİ</h3><strong>${mission()[0]}</strong><p class="gold">+60 altın</p></div>
+    ${PRO.xi.some(j=>unavailable(PRO.squad[j]))?'<button class="mini hurt" data-a="nav" data-page="players">İlk 7’de sakat var · Kadroya git</button>':''}
     <button class="mini y arrange" data-a="board">Kadroyu düzenle　↗</button>
     </aside>`,
-    players:teamCareer?`<div class="stack roster"><div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
-  <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs || '<div class="desc">Yedek yok.</div>'}</div></div></div>`:'',
+    players:teamCareer&&careerPage==='players'?lineupView():'',
     profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+   ${teamCareer?xiAct:''}
+   ${stats}
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
-   ${recordHTML(sp.record)}${teamCareer?xiAct:''}
-   <div class="desc" style="margin-bottom:10px">${sp.pts ? `<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.` : 'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
-   ${stats}${promo}</div>
+   ${recordHTML(sp.record)}
+   <p class="desc">${sp.pts || 0} gelişim puanı · Özellik sınırı ${cap}</p>
+   ${promo}</div>
 </div>`,
     league:`<div class="stack"><div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}
   ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
 ${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
-    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`<div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
+    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`<section class="box medical"><h3>SAĞLIK MERKEZİ · SINIRSIZ ALTIN</h3>
+ <select id="patient" aria-label="Sağlık ürünü kullanacağın oyuncu">${PRO.squad.map((s,j)=>`<option value="${j}" ${j===HSEL?'selected':''}>${esc(s.name)} · %${readiness(s)}${unavailable(s)?' · '+healthLabel(s):''}</option>`).join('')}</select>
+ <div class="medItems"><button data-a="heal" ${unavailable(sp)?'':'disabled'}>✚ Tedavi kiti<small>Sakatlığı kaldır</small></button>
+ <button data-a="restoreFit" ${readiness(sp)===100?'disabled':''}>ϟ Enerji içeceği<small>Kondisyonu %100 yap</small></button></div>
+ <small role="status">${esc(teamNotice||'Ücretsiz · Seçili futbolcuya hemen uygulanır.')}</small></section>
+ <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
     club:careerPage==='club'?clubView()+`<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
@@ -326,7 +330,7 @@ function renderHub() {
   if(HNEW && $('#reward')) presentReward();
 }
 function openHub() {
-  careerPage='home';
+  careerPage='home';swapFrom=null;teamNotice='';
   $('#hub').scrollTop=0;
   show('#menu', false);
   show('#end', false);
@@ -338,6 +342,9 @@ function openHub() {
   renderHub();
 }
 $('#hubIn').onchange = (e) => {
+  if(e.target.id==='patient'){
+    HSEL=+e.target.value;teamNotice='';renderHub();return;
+  }
   if(e.target.id==='viewClub'){
     viewedClub=Number(e.target.value);renderHub();$('#viewClub').focus();return;
   }
@@ -355,7 +362,7 @@ $('#hubIn').onclick = (e) => {
   SFX.init();
   SFX.play('kick', 0.3);
   if(a==='nav'){
-    viewedClub=null;
+    viewedClub=swapFrom=null;teamNotice='';
     careerPage=b.dataset.page;
     HCONF=false;
     $('#hub').scrollTop=0;
@@ -363,6 +370,27 @@ $('#hubIn').onclick = (e) => {
     return;
   }
   if(!teamCareer&&['board','xi','sell','sel','buy','pack'].includes(a))return;
+  if(teamCareer&&a==='inspect'){
+    if(swapFrom!=null)swapInCareer(swapFrom,+b.dataset.i);
+    else{HSEL=+b.dataset.i;teamNotice=''}
+    renderHub();return;
+  }
+  if(teamCareer&&a==='swap'){
+    swapFrom=swapFrom==null?HSEL:null;
+    teamNotice=swapFrom==null?'':'Şimdi ikinci kartı seç.';
+    renderHub();return;
+  }
+  if(teamCareer&&a==='formation'){
+    PRO.shape=+b.dataset.i;savePro();renderHub();return;
+  }
+  if(teamCareer&&(a==='heal'||a==='restoreFit')){
+    const old=[sp.injury,sp.fitness];
+    if(a==='heal')sp.injury=0;
+    else sp.fitness=100;
+    if(!savePro()){[sp.injury,sp.fitness]=old;return}
+    teamNotice=sp.name+(a==='heal'?' tekrar oynayabilir.':' · Kondisyon %100');
+    renderHub();return;
+  }
   if(a==='gearTab'||a==='equip'){
     if(teamCareer||careerPage!=='market'||!sp)return;
     if(a==='gearTab')gearTab=b.dataset.type;
@@ -394,6 +422,11 @@ $('#hubIn').onclick = (e) => {
     HSEL = PRO.xi[4];
     HNEW = null;
   } else if (a === 'play') {
+    if(teamCareer&&PRO.xi.some(j=>unavailable(PRO.squad[j]))){
+      HSEL=PRO.xi.find(j=>unavailable(PRO.squad[j]));
+      careerPage='players';teamNotice='Sakat oyuncuyu değiştir veya tedavi et.';
+      $('#hub').scrollTop=0;renderHub();return;
+    }
     if(!teamCareer&&PRO.hero==null){openEd();return}
     startCareer();
     return;
@@ -433,13 +466,8 @@ $('#hubIn').onclick = (e) => {
       openingTier = k;
       $('#hub').scrollTop = 0;
     }
-  } else if (a === 'xi') {
-    const k = +b.dataset.k;
-    if (PRO.xi.indexOf(HSEL) < 0 && SLOTPOS[k] === sp.pos) {
-      PRO.xi[k] = HSEL;
-      HNEW = null;
-    }
   } else if (a === 'sell') {
+    swapFrom=null;teamNotice='';
     if (PRO.xi.indexOf(HSEL) < 0 && PRO.squad.length > SQMIN && confirm(sp.name + ' satılsın mı?')) {
       PRO.coins += sellOf(sp);
       PRO.squad.splice(HSEL, 1);

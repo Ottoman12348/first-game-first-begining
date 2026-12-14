@@ -37,6 +37,7 @@ function startCareer() {
   SFX.init();
   if (SFX.ac && SFX.ac.state === 'suspended') SFX.ac.resume();
   newMatch('career');
+  if(teamCareer)for(const p of S.T[0].pl)p.fit=readiness(p.src);
   show('#hub', false);
   show('#end', false);
   show('#pause', false);
@@ -58,6 +59,7 @@ function careerEnd() {
     (achieved ? 60 : 0) + 80 + (res === 'w' ? 120 : res === 'd' ? 50 : 0) + A.score * 15 + PRO.week * 6;
   // Takımın en yüksek maç notunu alan oyuncusu ek tecrübe kazanır.
   const participants = A.pl.concat(S.off);
+  if(teamCareer)recoverAfterMatch(participants);
   const mvp = participants.reduce((m, p) => (playerRating(p) > playerRating(m) ? p : m), A.pl[0]);
   const out = [];
   const lvUp = (sp, xp) => {
@@ -160,7 +162,7 @@ function careerEnd() {
     out
       .map(
         (o) =>
-          `<div class="r"><span>${o.p.num} ${esc(o.p.name)}<br><small>${o.p.ms.g} gol · ${o.p.ms.a} asist · ${o.p.ms.pc} pas</small></span><span>+${o.xp} XP${o.up ? ` <span class="up">Seviye ${o.lvl}! +${o.up * 4} puan</span>` : ''}</span></div>`,
+          `<div class="r"><span>${o.p.num} ${esc(o.p.name)}<br><small>${o.p.ms.g} gol · ${o.p.ms.a} asist · ${o.p.ms.pc} pas${teamCareer?' · Kondisyon %'+readiness(o.p.src)+(unavailable(o.p.src)?' · '+healthLabel(o.p.src):''):''}</small></span><span>+${o.xp} XP${o.up ? ` <span class="up">Seviye ${o.lvl}! +${o.up * 4} puan</span>` : ''}</span></div>`,
       )
       .join('');
 }
