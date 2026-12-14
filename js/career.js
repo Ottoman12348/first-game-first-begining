@@ -172,7 +172,7 @@ function simMatch(h, a) {
   return [poi(CL(1.5 + d * 0.08 + 0.15, 0.3, 4.5)), poi(CL(1.5 - d * 0.08, 0.3, 4.5))];
 }
 const nextFx = () => PRO.fx[PRO.week].find((m) => m[0] === PRO.team || m[1] === PRO.team);
-function newPro(ti) {
+function newPro(ti, draftOnly=false) {
   const sd = Math.floor(Math.random() * 1e9),
     rng = rngOf(sd ^ 0x5bd1e995);
   const squad = genSquad(rng, shufR(NAMES, rng), KITS[ti].lv || 0);
@@ -197,7 +197,7 @@ function newPro(ti) {
     squad,
     xi: autoXI(squad),
   };
-  savePro();
+  if(!draftOnly)savePro();
 }
 function migrate() {
   if (!PRO || PRO.v >= 2) return;

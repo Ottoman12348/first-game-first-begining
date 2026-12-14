@@ -184,7 +184,7 @@ function hubHTML() {
     return `<div class="hh"><h2>${teamCareer?'Takım':'Oyuncu'} kariyeri</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
   <div class="box" style="max-width:620px"><h3>YENİ KARİYER</h3><p class="desc" style="margin:0 0 12px">${teamCareer?'Dizilişi kur, transfer yap ve maçta tüm takımı kontrol et. Devre arasında üç oyuncu değiştirebilirsin.':'Kulübünü seç, sonra ilk 7’den kendi futbolcunu belirle. Sahada sadece onu yöneteceksin.'}</p>
   <div class="lab">Takımını seç</div><div class="teams" style="margin-bottom:14px">${KITS.map((k, i) => `<button class="chip${i === HKIT ? ' sel' : ''}" data-a="kit" data-i="${i}">${kitSw(k)}${k.ad}<small style="display:block;font-size:11px;opacity:.7">${THEMES[k.th].ad}</small></button>`).join('')}</div>
-  <button class="go" data-a="new" style="width:100%">Kariyere başla</button></div>`;
+  <button class="go" data-a="new" style="width:100%">${teamCareer?'Kariyere başla':'Futbolcunu oluştur　→'}</button></div>`;
   if(!teamCareer) HSEL=PRO.xi[heroSlot()];
   if (!PRO.squad[HSEL]) HSEL = PRO.xi[4];
   const kit = myKit(),
@@ -278,7 +278,7 @@ function hubHTML() {
     </aside>`,
     players:teamCareer?`<div class="stack roster"><div class="box"><h3>İLK 7 · TAKIM GÜCÜ ${my}</h3><div class="ros">${xiRows}</div></div>
   <div class="box"><h3>YEDEKLER · KADRO ${PRO.squad.length}/${SQMAX}</h3><div class="ros">${subs || '<div class="desc">Yedek yok.</div>'}</div></div></div>`:'',
-    profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span><span class="skr">${teamCareer?'':'<button class="mini" data-a="face-ed">Görünümü düzenle</button>'}</span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+    profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
    ${recordHTML(sp.record)}${teamCareer?xiAct:''}
    <div class="desc" style="margin-bottom:10px">${sp.pts ? `<b class="gold">${sp.pts} gelişim puanın var.</b> +1 ile istediğin stata dağıt.` : 'Seviye atlayınca 4 gelişim puanı kazanırsın. Altınla antrenman da yapabilirsin.'} Bu enderlikte stat tavanı <b>${cap}</b> (çubuktaki beyaz çizgi).</div>
@@ -300,7 +300,6 @@ ${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol
       <div class="xpb"><i style="width:${100*sp.xp/need}%"></i></div>
       <small>Seviye ${sp.lvl}　·　${sp.xp} / ${need} XP</small>
       <div class="figures">${[['games','Maç'],['g','Gol'],['a','Asist']].map(([k,label])=>`<span><b>${sp.record?.[k]||0}</b>${label}</span>`).join('')}</div>
-      ${PRO.hero==null&&careerPage==='home'?`<label>İlk maçtan önce oyuncunu seç<select class="mini" id="heroSelect">${PRO.xi.slice(1).map((j,i)=>`<option value="${i+1}" ${heroSlot()===i+1?'selected':''}>${esc(PRO.squad[j].name)} · ${ROLE[FORM[i+1].r]}</option>`).join('')}</select></label>`:''}
       ${careerPage==='home'?'<button class="mini y" data-a="nav" data-page="players">Oyuncumu geliştir　↗</button>':''}</div>`;
     pages.home=card+'<div class="stack">'+fixtureCard+`<div class="box"><b>${esc(keyLabel('KeyQ'))}　·　Pas iste</b><p class="desc">Takım arkadaşın topu taşırken pas iste. Maç boyunca sadece ${esc(sp.name)} sende.</p></div></div>`;
     pages.players=card;
@@ -342,10 +341,6 @@ $('#hubIn').onchange = (e) => {
   if(e.target.id==='viewClub'){
     viewedClub=Number(e.target.value);renderHub();$('#viewClub').focus();return;
   }
-  if(e.target.id==='heroSelect'&&!teamCareer&&PRO.hero==null){
-    PRO.pick=+e.target.value;
-    savePro();renderHub();return;
-  }
   if (e.target.id === 'careerDifficulty' && PRO) {
     PRO.difficulty = Number(e.target.value);
     savePro();
@@ -381,15 +376,13 @@ $('#hubIn').onclick = (e) => {
   if (a === 'kit') HKIT = +b.dataset.i;
   else if (a === 'new') {
     careerPage='home';
-    newPro(HKIT);
+    newPro(HKIT,!teamCareer);
+    if(!teamCareer){openEd(true);return}
     HSEL = PRO.xi[4];
     HNEW = null;
   } else if (a === 'play') {
-    if(!teamCareer&&PRO.hero==null){PRO.hero=heroSlot();savePro()}
+    if(!teamCareer&&PRO.hero==null){openEd();return}
     startCareer();
-    return;
-  } else if (a === 'face-ed') {
-    openEd('face');
     return;
   } else if (a === 'sel') HSEL = +b.dataset.i;
   else if (a === 'pt') {

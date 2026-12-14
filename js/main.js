@@ -146,6 +146,7 @@ function enterCareer(team){
   $('#saveMode').value=team?'team':'player';
   SFX.init();
   openHub();
+  if(!team&&PRO&&PRO.hero==null)openEd();
 }
 $('#toHub').onclick=()=>enterCareer(false);
 $('#toTeam').onclick=()=>enterCareer(true);

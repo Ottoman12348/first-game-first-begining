@@ -30,22 +30,34 @@ function visualShape(p){
  const b=builds[p.look?.build]||builds[defaultBuild(p)],base=bodyOf(p);
  return {w:b.w*.8+base.w*.2,leg:b.leg*.8+base.leg*.2,hd:b.hd*.8+base.hd*.2};
 }
-function openEd(){
- if(teamCareer||!PRO||HSEL!==PRO.xi[heroSlot()]||careerPage!=='players'||!$('#hub').classList.contains('on'))return;
- const sp=selP();
- ED={sp,f:{...sp,look:{...sp.look}},angle:-.24,close:false};
- $('#edName').value=sp.name;
- $('#edTitle').textContent='Oyuncu tasarımı';
+function openEd(fresh=false){
+ if(teamCareer||!PRO||PRO.hero!=null)return;
+ ED={fresh,angle:-.24,close:false};
+ $('#edTitle').textContent='Futbolcunu oluştur';
+ $('#edSave').textContent='Kariyere başla';
+ $('#edCancel').textContent=fresh?'Kulüp seçimine dön':'Ana menü';
  $('#hub').inert=true;
  show('#edit',true);
- edRender();
+ pickStarter(heroSlot());
+ $('#edit .edr').scrollTop=0;
  $('#edName').focus();
 }
-function edClose(){
+function pickStarter(slot){
+ ED.slot=slot;
+ ED.sp=PRO.squad[PRO.xi[slot]];
+ ED.f={...ED.sp,look:{...ED.sp.look}};
+ $('#edName').value=ED.sp.name;
+ edRender();
+}
+function edClose(saved=false){
+ if(!ED)return;
+ const fresh=ED.fresh;
  ED=null;
  show('#edit',false);
  $('#hub').inert=false;
- $('#hub [data-a="face-ed"]')?.focus();
+ if(saved){renderHub();return}
+ if(fresh){PRO=null;renderHub();return}
+ show('#hub',false);show('#menu',true);drawMenu();
 }
 function edRender(){
  const p=ED.f,id=p.portrait??0,l=p.look,ref=matchFaces[p.faceId];
@@ -53,18 +65,17 @@ function edRender(){
    `<button class="mini" data-f="${field}" data-v="${value}" aria-pressed="${value===current}">${name}</button>`).join('')}</div>`;
  const colors=(field,palette,current)=>`<div class="palette">${palette.map(c=>
    `<button aria-label="${field} ${c}" data-f="${field}" data-v="${c}" style="background:${c}" aria-pressed="${c===current}"></button>`).join('')}</div>`;
- $('#edBody').innerHTML=`<h3>Öne çıkan yüzler</h3><div class="faceSet featuredFaces">${matchFaces.map((ref,i)=>
+ $('#edBody').innerHTML=`<h3>Mevki ve forma · ${esc(myKit().ad)}</h3>
+ <div class="starterGrid">${PRO.xi.slice(1).map((j,i)=>`<button class="mini" data-f="starter" data-v="${i+1}" aria-pressed="${ED.slot===i+1}"><b>#${PRO.squad[j].no}</b> ${ROLE[FORM[i+1].r]}<small>${esc(PRO.squad[j].name)} · ${ovr(PRO.squad[j])}</small></button>`).join('')}</div>
+ <h3>Öne çıkan yüzler</h3><div class="faceSet featuredFaces">${matchFaces.map((ref,i)=>
   `<button aria-label="Yıldız ${i+1}" data-f="faceId" data-v="${i}" class="pickFace ${p.faceId===i?'active':''}"></button>`).join('')}</div>
  <h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16},(_,i)=>
   `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&p.faceId==null&&id===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
  <h3>Vücut</h3>${choices('build',builds.map((b,i)=>[i,b.name]),l.build??defaultBuild(p))}
- <p class="desc">Ten, sakal veya ifade değiştirildiğinde düzenlenebilir 3D yüze geçilir. Orijinal yüze dönmek için portreyi yeniden seç.</p><h3>Ten</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}
+ <h3>Ten</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}
  <h3>Saç modeli</h3>${choices('style',[[0,'Dikenli'],[1,'Örgü'],[2,'Kıvırcık'],[8,'Kısa'],[10,'Topuz'],[7,'Saçsız']],l.style??id)}
- <h3>Saç ve sakal</h3>${colors('hair',[...new Set([ref?.tone||hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2'])].filter(Boolean),l.hair||ref?.tone||hairTones[id])}
- ${choices('beard',[[0,'Tıraşlı'],[1,'Sakallı']],l.beard??Number([3,7,10,14].includes(id)))}
- <h3>Gülümseme</h3>${choices('smile',[[0,'Ciddi'],[1,'Hafif'],[2,'Neşeli']],l.smile??Number(id%3!==2))}
- <h3>Göz ve ifade</h3>${colors('eyes',['#503127','#215469','#357551','#897236'],l.eyes||(id%4===0?'#215469':'#503127'))}
- ${choices('brow',[[.11,'Sakin'],[.28,'Kararlı'],[.42,'Hırslı']],l.brow??(id%3===1?.11:.28))}`;
+ <h3>Saç rengi</h3>${colors('hair',[...new Set([ref?.tone||hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2'])].filter(Boolean),l.hair||ref?.tone||hairTones[id])}
+`;
  for(const button of document.querySelectorAll('.faceSet button')){
    if(!world3D){
      if(button.dataset.f==='faceId')button.style.background='url('+matchSources[button.dataset.v]+') top center / 200%';
@@ -112,6 +123,7 @@ $('#edBody').onclick=e=>{
  const btn=e.target.closest('[data-f]');
  if(!btn||!ED)return;
  const {f,v}=btn.dataset;
+ if(f==='starter'){if(+v!==ED.slot)pickStarter(+v);return}
  if(f==='faceId'||f==='portrait'){
    ED.f.faceId=null;
    ED.f.portrait=+v; ED.f.img=null; ED.f.look={};
@@ -133,17 +145,19 @@ $('#edRnd').onclick=()=>{
  ED.f.look={build:Math.floor(Math.random()*4),hair:pick(hairTones)};
  edRender();
 };
-$('#edCancel').onclick=edClose;
+$('#edCancel').onclick=()=>edClose();
 $('#edSave').onclick=()=>{
  if(!ED)return;
- const before={...ED.sp};
+ const index=PRO.xi[ED.slot];
+ PRO.hero=ED.slot;
  ED.f.name=$('#edName').value.trim().slice(0,12)||ED.sp.name;
- Object.assign(ED.sp,ED.f);
+ PRO.squad[index]=ED.f;
  if(!savePro()){
-   Object.assign(ED.sp,before);
-   ED.sp.look=before.look;
+   PRO.squad[index]=ED.sp;
+   delete PRO.hero;
    $('#edTitle').textContent='Kaydedilemedi';
    return;
  }
- edClose(); renderHub();
+ HSEL=index;
+ edClose(true);
 };
