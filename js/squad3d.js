@@ -321,10 +321,11 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       if (style === 10) round(hair, 0, 0.47, -0.32, 0.237, 0.217, 0.208);
 
     }
-    if (style === 5 || style === 15 || (!ref&&p.acc === 1))
+    const band=gearStyles[p.src?.gear?.band];
+    if (band || style === 5 || style === 15 || (!ref&&p.acc === 1))
       go(
         'tube',
-        style === 15 ? '#d21c25' : style === 5 ? '#efb731' : p.accC,
+        band ? band[1] : style === 15 ? '#d21c25' : style === 5 ? '#efb731' : p.accC,
         0,
         0.21,
         -0.025,
@@ -347,6 +348,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const id = p.img ? -1 : ref?.hair??p.portrait??p.num%16,
       skin = p.src?.look?.skin || ref?.skin || headTones[id] || p.skin,
       hair = p.src?.look?.hair || ref?.tone || hairTones[id] || p.hair;
+    const boots=gearStyles[p.src?.gear?.boots],wrist=gearStyles[p.src?.gear?.wrist];
     const cloth = p.gk ? kit.gk : kit.c1,
       trim = p.gk ? '#202937' : kit.c2;
     const shape=visualShape(p.src);
@@ -373,16 +375,19 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       part(shin, 'soft', skin, 0, 0, 0, 0.091, 0.097, 0.095);
       part(shin, 'tube', kit.so, 0, -leg * 0.56, 0, 0.092, leg * 0.89, 0.096);
       part(shin, 'tube', trim, 0, -0.078, 0, 0.095, 0.031, 0.099);
-      part(shoe, 'soft', '#171c30', 0, 0.014, 0.049, 0.111, 0.099, 0.187);
-      part(shoe, 'soft', id % 2 ? '#ffb532' : '#63ffce', 0, -0.039, 0.049, 0.116, 0.042, 0.193);
+      part(shoe, 'soft', boots?.[1]||'#171c30', 0, 0.014, 0.049, 0.111, 0.099, 0.187);
+      part(shoe, 'soft', boots ? boots[2] : id % 2 ? '#ffb532' : '#63ffce', 0, -0.039, 0.049, 0.116, 0.042, 0.193);
       part(shoe, 'box', '#ffffff', 0, 0.091, 0.106, 0.135, 0.014, 0.045, -0.26);
       for(let j=0;j<3;j++)part(shoe,'box','#eaf5ff',0,.108-j*.009,.045+j*.037,.115,.011,.014,-.23,0,.04*s);
-      part(shoe,'box',trim,s*.102,.023,.052,.014,.033,.14,-.33);
+      part(shoe,'box',boots?.[2]||trim,s*.102,.023,.052,.014,.033,.14,-.33);
       part(arm, 'soft', cloth, 0, -0.043, 0, 0.115, 0.14, 0.117);
       part(arm, 'tube', p.gk?cloth:skin, 0, -0.184, 0, 0.071, 0.168, 0.074);
       part(arm, 'tube', trim, 0, -0.132, 0, 0.102, 0.035, 0.103);
       part(elbow,'soft',skin,0,0,0,.073,.078,.073);
-      part(elbow,'tube',p.gk?trim:'#f5f7fa',0,-.178,0,.071,.042,.075);
+      if(wrist){
+        part(elbow,'tube',wrist[1],0,-.155,0,.085,.098,.087);
+        part(elbow,'tube',wrist[2],0,-.155,0,.087,.018,.089);
+      }else part(elbow,'tube',p.gk?trim:'#f5f7fa',0,-.178,0,.071,.042,.075);
       part(elbow, 'soft', p.gk?cloth:skin, 0, -0.083, 0, 0.075, 0.154, 0.079);
       part(elbow, 'soft', p.gk ? '#fbfeff' : skin, 0, -0.235, 0.014, p.gk ? 0.119 : 0.084, 0.103, 0.096);
       if(p.gk){
