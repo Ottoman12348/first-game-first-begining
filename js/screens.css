@@ -64,16 +64,16 @@
 #preferences{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;background:#152d48;border:1px solid #507395;font:850 17px system-ui}
 #preferences small{font:650 12px system-ui;color:#aacae4}
 .collectible{overflow:hidden}
-#settings{color:#fff;background:linear-gradient(140deg,#163c5a,#06162d 69%);border:1px solid #45607e;border-radius:24px;padding:clamp(14px,3vw,32px);width:min(740px,96vw);max-height:94dvh;box-shadow:0 24px 100px #0008}
-#settings::backdrop{background:#020c1bea}
-#settings header,#keyGrid button{display:flex;align-items:center;justify-content:space-between}
-#settings h2{margin:0;font:italic 1000 32px system-ui}
+#settings,#santra{color:#fff;background:linear-gradient(140deg,#163c5a,#06162d 69%);border:1px solid #45607e;border-radius:24px;padding:clamp(14px,3vw,32px);width:min(740px,96vw);max-height:94dvh;box-shadow:0 24px 100px #0008}
+#settings::backdrop,#santra::backdrop{background:#020c1bea}
+#settings header,#santra header,#keyGrid button{display:flex;align-items:center;justify-content:space-between}
+#settings h2,#santra h2{margin:0;font:italic 1000 32px system-ui}
 #settings nav{display:flex;flex-wrap:wrap;gap:6px;padding:18px 0;border-bottom:1px solid #ffffff25;margin-bottom:15px}
 #settings nav button,#keyGrid button,#options label{background:#ffffff0e;border-radius:10px;padding:10px 14px;font:750 14px system-ui}
 #settings nav button[aria-pressed=true]{background:#ffdb46;color:#071a31}
-#settings .lab{margin:12px 0 6px;color:#9fead8}
+#settings .lab,#santra .lab{margin:12px 0 6px;color:#9fead8}
 #settings .chip{font-size:13px}
-#settings #launch{margin-top:18px}
+#santra #launch{margin-top:18px;width:100%;padding:13px}
 #options label{display:block;margin-top:12px}
 #options input{accent-color:#39e9ba}
 #keyGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:16px}
@@ -187,3 +187,21 @@
 .soloPortrait canvas{mask-image:radial-gradient(ellipse,black 57%,transparent 75%)}
 @media(min-width:761px){.soloHub .careerPage.home,.soloHub .careerPage.players{grid-template-columns:minmax(265px,1fr) minmax(0,1.55fr)}}
 @media(max-height:660px){#menu .pan{gap:9px}#menu #start,#menu #practice{min-height:52px}}
+
+#soundPrefs label{display:block;margin:18px 0;font-weight:800}
+#soundPrefs input{accent-color:#48e6bc}
+#volume{width:100%}
+#santra{padding:20px 24px}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 0;border-radius:14px;background:linear-gradient(115deg,#096858,#08182e 52%,#40308a);padding:14px 0}
+.versus strong{display:flex;align-items:center;justify-content:center;gap:8px;font:900 clamp(14px,2.4vw,22px) system-ui}
+.versus em{font:italic 1000 22px system-ui;color:#ffda44}
+#setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#santra .teams{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#santra .chip{font-size:13px;padding:8px 5px;min-width:0;border-radius:9px}
+#santra .teams .kit{width:20px;height:20px;flex:none}
+#santra .chip{min-height:38px;padding-block:5px}
+#santra .teams .chip{display:flex;flex-direction:row;align-items:center;gap:6px;padding-left:10px}
+#santra .chip.sel{background:#55edc7;color:#082232}
+#opps .chip.sel{background:#b6a6ff}
+#santra .ths{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+@media(max-width:600px){#setup{grid-template-columns:1fr}#santra{padding:14px}.versus strong{flex-direction:column}}

@@ -3,7 +3,7 @@ const settingsDialog=$('#settings'),quietMotion=matchMedia('(prefers-reduced-mot
 const controls={
  ArrowUp:'Yukarı',ArrowDown:'Aşağı',ArrowLeft:'Sol',ArrowRight:'Sağ',
  KeyD:'Pas / pres',KeyE:'Ara pas / orta',KeyS:'Şut / müdahale',KeyA:'Plase',KeyC:'Yerden şut',
- Space:'Çalım',KeyQ:'Oyuncu değiştir',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
+ Space:'Çalım',KeyQ:'Oyuncu değiştir / pas iste',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
 };
 const assigned=action=>CFG.bindings?.[action]||action;
 function keyLabel(action){
@@ -56,7 +56,7 @@ function settingsPage(id){
  settingsDialog.scrollTop=0;
 }
 for(const b of settingsDialog.querySelectorAll('[data-page]'))b.onclick=()=>settingsPage(b.dataset.page);
-$('#preferences').onclick=()=>{settingsPage('setup');settingsDialog.showModal()};
+$('#preferences').onclick=()=>{settingsPage('options');settingsDialog.showModal()};
 $('#closeSettings').onclick=()=>settingsDialog.close();
 $('#cycle').checked=CFG.cycle!==false&&!quietMotion.matches;
 $('#cycle').onchange=e=>{CFG.cycle=e.target.checked;save()};

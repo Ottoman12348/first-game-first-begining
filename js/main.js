@@ -105,8 +105,18 @@ function showEnd() {
   show('#touch', false);
   show('#end', true);
 }
-$('#launch').onclick = ()=>{settingsDialog.close();startMatch()};
-$('#start').onclick = startMatch;
+const santra=$('#santra');
+$('#start').onclick=()=>{drawMenu();santra.showModal();santra.scrollTop=0};
+$('#closeSantra').onclick=()=>santra.close();
+$('#launch').onclick=()=>{santra.close();save();startMatch()};
+$('#volume').value=CFG.volume??50;
+$('#volumeValue').textContent='%'+$('#volume').value;
+$('#volume').oninput=e=>{
+  CFG.volume=Number(e.target.value);
+  $('#volumeValue').textContent='%'+CFG.volume;
+  SFX.setMute(!!CFG.mute);
+  save();
+};
 $('#sound').checked = !CFG.mute;
 SFX.setMute(!!CFG.mute);
 $('#sound').onchange = () => {
@@ -147,7 +157,7 @@ $('#quit2').onclick = toMenu;
 $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
-  if(settingsDialog.open||$('#reward')?.open)return;
+  if(santra.open||settingsDialog.open||$('#reward')?.open)return;
   const c = gameCode(e.code);
   if (cinema) {
     if (c === 'Escape') endFilm();
@@ -189,7 +199,7 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => {
-  if(settingsDialog.open||$('#reward')?.open)return;
+  if(santra.open||settingsDialog.open||$('#reward')?.open)return;
   const c=gameCode(e.code);
   K[c] = false;
   UP[c] = true;

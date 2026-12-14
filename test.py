@@ -13,6 +13,10 @@ if(rail.children.length!==4||document.querySelector('#fixture'))throw Error('sho
 rail.lastChild.click();
 if(document.querySelector('#starPlayer').src!==matchSources[0])throw Error('keeper');
 document.querySelector('#preferences').click();
+if(settingsDialog.querySelector('#setup')||settingsDialog.querySelectorAll('nav button').length!==4)throw Error('settings');
+settingsDialog.querySelector('[data-page=soundPrefs]').click();
+$('#volume').value=35;$('#volume').dispatchEvent(new Event('input'));
+if(JSON.parse(localStorage.superayak).volume!==35)throw Error('volume');
 settingsDialog.querySelector('[data-page=controls]').click();
 document.querySelector('[data-bind=KeyD]').click();
 window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));
@@ -238,7 +242,12 @@ if(WANT3D){
 }
 if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
 document.querySelector('#quit2').click();
-document.querySelector('#start').click();__sim(60);G.render(0);out.push(__S().mode);
+document.querySelector('#start').click();
+if(!santra.open||settingsDialog.open)throw Error('Santra');
+$('#teams [data-i="3"]').click();$('#opps [data-i="5"]').click();
+$('#launch').click();
+if(santra.open||__S().T[0].kit.k!==KITS[3].k||__S().T[1].kit.k!==KITS[5].k)throw Error('fixture');
+__sim(60);G.render(0);out.push(__S().mode);
 for(const key of ['KeyA','KeyC','Space']){
  const s=__S();
  s.demo=true;s.T[0].human=false;
