@@ -81,3 +81,58 @@
 #keyGrid button:hover{background:#24638c}
 @media(max-width:730px){#menu .pan{padding:14px;gap:10px}#menu h1{margin:0}#menu #start,#menu #practice{min-height:54px;font-size:17px}#menu #toHub{padding:14px 18px}#preferences small{font-size:10px}}
 @media(max-width:510px){#keyGrid{grid-template-columns:1fr}#settings nav button{padding:8px;font-size:12px}}
+
+#hub{background:radial-gradient(ellipse at 20% 0,#163d61,transparent 70%),#051223}
+#hubIn{min-height:100%;background:none;border:none;padding:24px;gap:20px}
+.careerTop,.careerNav,.figures,.kickoffRow,.clash{display:flex;align-items:center;gap:14px}
+.careerTop h2{font:italic 950 30px system-ui;margin:0;letter-spacing:-1px}
+.careerTop small,.careerPage h3{font:850 11px system-ui;letter-spacing:1.5px;color:#87d8ed}
+.bank{margin-left:auto;background:#04172c99;border:1px solid #395168;padding:9px 16px;color:#ffe377;border-radius:22px;font-weight:900}
+.crest{display:inline-block;width:48px;height:54px;clip-path:polygon(50% 0,97% 13%,90% 73%,50% 100%,10% 73%,3% 13%);box-shadow:inset 0 -20px 18px #0003}
+.careerNav{gap:5px;padding:5px;background:#041529b8;border-radius:16px;border:1px solid #ffffff16;overflow:auto}
+.careerNav button{background:transparent;color:#a8c4d9;white-space:nowrap;font:800 15px system-ui;padding:12px;flex:1;border-radius:11px}
+.careerNav button:hover{color:white;background:#214260}
+.careerNav [aria-pressed=true]{color:#052d37;background:#60edc6}
+.careerPage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.careerPage.home{grid-template-columns:1.6fr 1fr}
+.careerPage .box{background:linear-gradient(130deg,#132e49,#0b2037);border:1px solid #ffffff17;padding:18px;border-radius:20px;min-width:0}
+.careerPage .box h3{color:#acd5ee;margin:0 0 16px;font:850 12px system-ui;letter-spacing:1.4px}
+.stack{display:grid;gap:16px;min-width:0}
+.careerPage .matchHero{text-align:center;background:radial-gradient(ellipse at 50% 120%,#08736a,transparent 75%),linear-gradient(120deg,#16385b,#081733);padding:28px 18px}
+.clash{justify-content:center;margin:36px 0 18px}
+.clash div{display:grid;justify-items:center;gap:6px;flex:1}
+.clash .crest{width:68px;height:76px}
+.clash b{font:900 20px system-ui}
+.clash small,.matchHero p,.careerPage .desc,.careerPage .pn small,.careerPage .lineup small{color:#a9c3db}
+.clash em{font:italic 1000 28px system-ui;color:#ffda4b}
+.kickoffRow{justify-content:center;margin:20px auto}
+.kickoffRow .play{margin:0;font:900 18px system-ui;padding:16px 22px;border-radius:14px}
+.matchHero .path{justify-content:center;gap:4px;flex-wrap:wrap}
+.figures{justify-content:space-between;text-align:center;color:#b6d7ee;font-size:13px}
+.figures b{display:block;color:white;font:900 30px system-ui}
+.careerPage .objective{background:linear-gradient(115deg,#164f55,#0d3148)}
+.objective strong{font:850 20px system-ui}
+.objective p{margin-bottom:0}
+.arrange.mini{padding:16px;font-size:16px}
+.rounds{list-style:none;margin:0;padding:0}
+.rounds li{display:flex;gap:14px;padding:9px;border-bottom:1px solid #ffffff12}
+.rounds b{width:20px;color:#80abc9}
+.rounds small{margin-left:auto}
+.rounds .current,.careerPage .pr.sel{background:#154853;color:#6affcd}
+.offerHead{width:54px;height:54px;flex:none;background:#11223e url(heads.png) no-repeat;background-size:400% 400%;border-radius:14px}
+.market .lineup{display:flex;align-items:center;gap:10px;padding:16px 0}
+.market .lineup span{flex:1}
+.market .lineup small{display:block}
+.careerPage button:disabled{opacity:.65}
+.profilePane .st{grid-template-columns:70px 1fr 26px 32px 63px;gap:5px}
+.profilePane .st button{padding:6px}
+#menu #toHub{font-size:clamp(21px,3.5vw,30px)}
+@media(max-width:760px){
+ #hubIn{padding:12px;gap:12px}
+ .careerPage,.careerPage.home{grid-template-columns:minmax(0,1fr)}
+ .careerTop{gap:7px;flex-wrap:wrap}
+ .careerTop h2{font-size:20px}.careerTop small{letter-spacing:0;font-size:9px}
+ .careerTop .crest{width:32px;height:38px}.careerTop button,.bank{padding:7px;font-size:12px}
+ .careerNav button{font-size:13px;padding:10px}
+ .roster{max-height:255px;overflow:auto}
+}

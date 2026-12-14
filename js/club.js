@@ -16,7 +16,7 @@ function marketHTML() {
     .map(({ sp, cost }, i) => {
       const sold = PRO.signed?.includes(i);
       const disabled = sold || PRO.coins < cost || PRO.squad.length >= SQMAX;
-      return `<div class="lineup"><span>${esc(sp.name)} · ${ovr(sp)} ${rarTag(sp.rar)}
+      return `<div class="lineup"><i class="offerHead" style="background-position:${sp.portrait%4*100/3}% ${Math.floor(sp.portrait/4)*100/3}%"></i><span>${esc(sp.name)} · ${ovr(sp)} ${rarTag(sp.rar)}
    <small>${POS[sp.pos].ad} · ${tyName(sp)}</small></span>
    <button class="mini y" data-a="buy" data-i="${i}" ${disabled ? 'disabled' : ''}>${sold ? 'Alındı' : coinTx(cost)}</button></div>`;
     })
