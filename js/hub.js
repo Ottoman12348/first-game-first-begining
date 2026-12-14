@@ -267,7 +267,7 @@ function hubHTML() {
       ${(home?[[kit,my],[o,rt]]:[[o,rt],[kit,my]]).map(([team,strength])=>`<div>${kitSw(team,'crest')}<b>${esc(team.ad)}</b><small>Güç ${strength}</small></div>`).join('<em>VS</em>')}
       </div>
       <p>${THEMES[KITS[m[0]].th].ad} · ${identity(o).name}</p>
-      <div class="kickoffRow"><select aria-label="Maç zorluğu" id="careerDifficulty" class="mini">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select><button class="play" data-a="play">Maça çık　▶</button></div>
+      <div class="kickoffRow"><label class="difficultyBox">Zorluk<select aria-label="Maç zorluğu" id="careerDifficulty">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select></label><button class="play" data-a="play">Maça çık　▶</button></div>
       <div class="path">${weeks}</div>
     </section>`;
   const pages={
@@ -290,9 +290,8 @@ ${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol
     market:`<div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
-    club:`<div class="box"><h3>SAHALAR</h3><div class="thl">${THORDER.map((k) => `<div class="${PRO.unlocked.includes(k) ? '' : 'x'}">${THEMES[k].ad}<small>${PRO.unlocked.includes(k) ? 'Hızlı maçta açık' : 'Bu sahada deplasmanda kazan, açılsın'}</small></div>`).join('')}</div></div>
-  <div class="box"><h3>İSTATİSTİK</h3><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
-   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></div>`
+    club:careerPage==='club'?clubView()+`<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
+   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div>`:''
   };
   if(!teamCareer){
     const card=`<div class="box myCard"><h3>FUTBOLCUM　·　#${sp.no}</h3>
@@ -340,6 +339,9 @@ function openHub() {
   renderHub();
 }
 $('#hubIn').onchange = (e) => {
+  if(e.target.id==='viewClub'){
+    viewedClub=Number(e.target.value);renderHub();$('#viewClub').focus();return;
+  }
   if(e.target.id==='heroSelect'&&!teamCareer&&PRO.hero==null){
     PRO.pick=+e.target.value;
     savePro();renderHub();return;
@@ -358,6 +360,7 @@ $('#hubIn').onclick = (e) => {
   SFX.init();
   SFX.play('kick', 0.3);
   if(a==='nav'){
+    viewedClub=null;
     careerPage=b.dataset.page;
     HCONF=false;
     $('#hub').scrollTop=0;
