@@ -3,7 +3,9 @@
 function maxSpeed(p, run) {
   let s = p.spd * (S.th.pv || 1);
   if (cpuT(p.t)) s *= S.D.spd;
-  if (S.ball.owner === p) s *= 0.9;
+  // Top sürerken çalım puanı yüksek oyuncu daha az yavaşlar. Yorgunluk en fazla %12 yavaşlatır.
+  if (S.ball.owner === p) s *= 0.86 + 0.08 * p.drb;
+  s *= 0.88 + 0.12 * (p.fit ?? 100) / 100;
   if (p.boost > 0) s *= 1.25;
   if (run > 1 && p.stam > 5) s *= run;
   return s;
@@ -560,10 +562,11 @@ function aiGK(p, dt) {
       const ty = CL(c.y, GY1 - 0.6, GY2 + 0.6),
         tx = gx + dir * 0.7,
         d = HY(tx - p.x, ty - p.y);
-      if (c.t < 0.62 && d > 1.1 && p.dive <= 0 && !(p.rec > 0)) {
+      // Refleksi iyi kaleci topu daha erken okur ve daha hızlı uçar.
+      if (c.t < 0.5 + 0.25 * p.ref && d > 1.1 && p.dive <= 0 && !(p.rec > 0)) {
         p.dive = p.diveT = 0.72;
         p.divZ = c.z;
-        const s = Math.min(10.5, d / Math.max(0.2, c.t - 0.05));
+        const s = Math.min(9 + 3 * p.ref, d / Math.max(0.2, c.t - 0.05));
         p.vx = ((tx - p.x) / d) * s;
         p.vy = ((ty - p.y) / d) * s;
         p.divDir = Math.sign(ty - p.y) || 1;
@@ -573,6 +576,18 @@ function aiGK(p, dt) {
       }
       seekTo(p, tx, ty, 1.3);
       return;
+    }
+    // Havadan gelen orta kale önüne düşecekse ve kaleci yetişebiliyorsa çıkıp topu havada alır.
+    if (!b.shotBy && (b.z > 1 || b.vz > 2)) {
+      const sp = maxSpeed(p, 1.3);
+      for (const q of S.pred) {
+        if (q.z < 0.3) break;
+        if (q.z > 2.5 || q.t < 0.15) continue;
+        if (Math.abs(q.x - gx) < 6.5 && Math.abs(q.y - FH / 2) < 7.5 && HY(q.x - p.x, q.y - p.y) < sp * q.t + 1.2) {
+          seekTo(p, q.x, q.y, 1.3);
+          return;
+        }
+      }
     }
   }
   const dx = b.x - gx,

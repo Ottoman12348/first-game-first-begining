@@ -195,9 +195,12 @@ if(__S().off.length!==1||__S().plan!==1||__S().half!==2)throw Error('sub');
 for(const type of ['free','penalty']){
  const s=__S(),p=s.T[0].pl[6],q=s.T[1].pl[2];
  s.phase='live';s.ball.owner=p;p.x=type==='free'?55:88;p.y=30;
- q.x=p.x-1.2;q.y=30;q.sdx=1;q.sdy=0;
- s.ball.x=p.x+.5;s.ball.y=30;
+ q.x=p.x-0.7;q.y=30;q.sdx=1;q.sdy=0;q.slideHit=false;q.slideFoul=false;
+ s.ball.x=p.x+1.1;s.ball.y=30;
  slideHit(q);
+ // Kayan ayak topa değmeden hücumcuya girdi: hücumcu önce düşer, düdük biraz sonra çalar.
+ if(!s.foul||!(p.fall>0)||s.phase!=='live')throw Error('fall '+type);
+ __sim(40);
  if(s.next?.type!==type)throw Error('foul '+type);
  __sim(110);
  if(s.phase!=='restart')throw Error('restart');
@@ -260,6 +263,8 @@ if(WANT3D){
 }
 if(!document.querySelector('#eRes').textContent.includes('hedef'))throw Error('practice');
 document.querySelector('#quit2').click();
+// Sezonu şampiyon bitiren takıma ödül paketi açılır; kullanıcı gibi pencereyi kapatıp maça geç.
+document.querySelector('#reward [data-a=keep]')?.click();document.querySelector('#reward')?.close();
 document.querySelector('#start').click();
 if(!santra.open||settingsDialog.open)throw Error('Santra');
 $('#teams [data-i="3"]').click();$('#opps [data-i="5"]').click();

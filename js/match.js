@@ -42,7 +42,9 @@ function mkPlayer(t, i, sp) {
     sprintBlend: 0,
     fx: 1,
     fy: 0,
-    spd: (i === 0 ? 5.8 : 6.3) + (s.hiz / 100) * 1.7,
+    // Hız puanı oyunda belirgin olsun: 40 hız yaklaşık 6,7 m/s, 76 hız 8,1 m/s.
+    spd: i === 0 ? 5.8 + (s.hiz / 100) * 1.7 : 7.25 + (s.hiz / 100 - 0.55) * 4,
+    acc: 0.75 + (s.hiz / 100) * 0.5,
     sht: (s.sut || 40) / 100,
     pas: s.pas / 100,
     drb: (s.cal || 40) / 100,
@@ -50,6 +52,8 @@ function mkPlayer(t, i, sp) {
     kon: s.kon / 100,
     ref: (s.ref || 50) / 100,
     stam: 100,
+    // Maç boyu kondisyon: koştukça yavaşça azalır, kondisyon puanı yüksek olan daha az yorulur.
+    fit: 100,
     stun: 0,
     slide: 0,
     sdx: 0,

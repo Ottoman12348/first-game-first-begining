@@ -49,7 +49,10 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
 - **Müdahale:** bilgisayar savunmacısı kale tarafında yan adımlarla oyalar, sonra ayak uzatır (`aiTackle`, `startLunge`). Kaçırırsa kısa süre dengesiz kalır, hücumcu çalımla kaçabilir (`aiDodge`). Bilgisayar oyuncuları topu yalnızca görünür hamleyle ya da koşan hücumcu gövdelerine çarpınca alır; temasla kapma kullanıcının oyuncusu ve kaleci için kalır. Kullanıcı D ile 2 m'den yakın rakibe ayak uzatır.
-- Kayarak müdahale (`startSlide`) hıza göre uzar, insan oyuncuda topa doğru yön düzeltmesi var. Topa ulaşmadan rakibe temas faul, ceza alanında penaltı.
+- Kayarak müdahale (`startSlide`) hıza ve savunma puanına göre uzar. İnsan oyuncuda ayağın topa varacağı ana göre yön düzeltmesi var.
+  - Kayan ayak gövdenin 0,65 m önündedir. Ayak önce topa değerse temiz müdahaledir, rakip sonra düşse de faul olmaz.
+  - Ayak topa değmeden rakibin ayaklarına girerse rakip yere düşer (`fallDown`), düdük 0,55 sn sonra çalar (`S.foul`, `callFoul`). Ceza alanında penaltı.
+  - Düşme 2D (hud.js) ve 3D (squad3d.js) çizilir, tekrarlara kaydedilir.
 - Kaleye 30 m'den yakın serbest vuruşta savunan takım 2-3 kişilik baraj kurar, baraj vuruşta zıplar. Taç iki elle baş üstünden atılır.
 - Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
@@ -60,13 +63,17 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
   - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
+  - Takımın kendi şutu arkadaşlarına çarpmaz, aralarından kaleye gider (`possess`, `b.shotBy`).
+  - Her yerden şut çekilebilir. Uzaktan şutta otomatik nişan direkten içeri alınır, top havadan kaleye ulaşır. Orta sahadan şutların çoğunu kaleci kurtarır.
+  - Kaleci: refleksi iyi olan daha erken ve hızlı uçar, kale önüne düşen ortaları çıkıp alır, gövdeye yakın topu tutar, çeldiği topu kanada gönderir. Uzaktan şutta uçuş süresi kurtarışı kolaylaştırır.
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
 - Top sürme adımla eşleşir. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
 - Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
 - Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
 - 8 kulübün forma ve isimleri sabit. js/heads.png ve js/backs.png içinde 16 özgün portrenin ön ve arka görünümleri var.
 - **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
-- **Kondisyon** yalnızca Shift ile depar atınca azalır.
+- **Statlar oyunda hissedilir:** hız puanı en yüksek hızı (40 hız ≈ 6,7 m/s, 76 hız ≈ 8,1 m/s) ve ivmeyi belirler. Şut puanı şutun sertliğini ve isabetini, savunma puanı kaymanın hızını ve topa ulaşmayı, çalım puanı top sürerken yavaşlamayı belirler.
+- **Kondisyon:** iki çeşit. Shift deparı kısa süreli enerjiyi (`p.stam`) tüketir, hemen dolar. Maç boyu kondisyon (`p.fit`) koşup depar attıkça yavaşça azalır; kondisyon puanı yüksek olan daha az yorulur. Ortalama oyuncu maçı yaklaşık %70 ile bitirir. Yorgunluk hızı en fazla %12, şutu en fazla %7 düşürür. Devre arasında 12 puan toparlanır. Kontrol edilen oyuncunun kondisyonu alt panelde ve isminin altında gösterilir. Takım kariyerinde maça `readiness` ile başlanır (Codex).
 
 ## Kullanıcının tercihleri
 - Yapay zekâ ileri oynamalı: orta sahada geri pas yok, pas boş alana değil arkadaşa gitmeli, şuttan önce çalım ya da ileri pas denemeli. Ara pas istemiyor; ileride oyunculara özel yetenek eklenecek.
@@ -151,3 +158,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Yeni kariyerde altı mevki kartı ve tek seferlik tasarım adımı var. Ten rengi artık seçilen yüz dokusunu koruyor. Eski editör düğmesini kaldırdım.
 - 2026-12-14, Codex: Oyuncu mağazasına 18 ücretsiz ekipman ekledim. Kayıt, çıkarma ve sekiz kulübün rehberini tarayıcı testine bağladım.
 - 2026-12-14, Codex: İlk 7 sahasını, serbest saha oyuncusu değişimini, kalıcı kondisyonu, sakatlıkları ve sağlık ürünlerini takım kariyerine bağladım.
+- 2026-12-14, Claude: Kaymada faul artık rakip yere düştükten sonra çalınıyor, topa önce değen kayış faul değil. Kendi şutu takım arkadaşına çarpmıyor, her yerden şut kaleye gidebiliyor. Kaleci güçlendi (isabet %28'den %20'ye). Hız, şut, savunma ve çalım puanları oyunda belirgin. Maç boyu kondisyon eklendi.

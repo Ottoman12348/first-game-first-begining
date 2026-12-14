@@ -338,28 +338,36 @@ function shootNow(p, pw, aim, key) {
     b = S.ball,
     gx = oppGoalX(t),
     gk = other(t).pl[0];
+  // Uzaktan şutta otomatik nişan direkten içeri alınır, top kaleyi bulsun. Yön tuşuyla köşe seçilebilir.
+  const far = CL(1.25 - HY(gx - b.x, FH / 2 - b.y) / 40, 0.4, 1);
   let ty = aim
     ? FH / 2 + Math.sign(aim) * (GW / 2 - 0.55)
-    : FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6);
+    : FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6) * far;
   const dist = HY(gx - b.x, ty - b.y),
     aimA = Math.atan2(ty - b.y, gx - b.x);
   // Vuruş kalitesi: kaleye dönük gövde (1) ile ters dönük gövde (0) arası. Koşu hızı topa güç katar.
   const face = CL((Math.cos(aimA - p.ang) + 0.3) / 1.3, 0, 1),
     run = CL((p.vx * Math.cos(aimA) + p.vy * Math.sin(aimA)) / 6, 0, 1),
     qual = 0.8 + 0.2 * face;
+  // Şut puanı isabeti belirler. Uzaktan şut da kaleye yönelir, sapma mesafeyle yavaş büyür.
   const e =
-    ((1.05 - p.sht) * 0.9 +
+    ((1.1 - p.sht) * 1.3 +
       pressure(p) * 0.7 +
-      Math.max(0, pw - 0.8) * 2.5 +
+      Math.max(0, pw - 0.8) * 2.5 * (1.3 - p.sht) +
       (1 - face) * 0.9 +
-      dist / 24 +
-      Math.max(0, dist - 16) ** 2 / 260) *
+      dist / 30 +
+      Math.max(0, dist - 20) ** 2 / 900) *
     (cpuT(t) ? S.D.err : 1);
   // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz.
   ty += gn() * e * (placed ? 0.5 : 0.85);
-  const sp = (13.5 + pw * 12.5 + p.sht * 3.5 + run * 2) * qual * (placed ? 0.8 : low ? 0.93 : 1),
+  // Şut puanı yüksek oyuncunun topu belirgin şekilde daha sert gider. Yorgun oyuncunun şutu biraz zayıflar.
+  const sp =
+      (15.4 + pw * 12.5 + (p.sht - 0.55) * 10 + run * 2) *
+      qual *
+      (0.93 + 0.07 * (p.fit ?? 100) / 100) *
+      (placed ? 0.8 : low ? 0.93 : 1),
     T = flightT(dist, sp);
-  let h = CL(R(0.15, 1.2) + pw * R(0, 1.1) + Math.max(0, gn()) * e * 0.55, 0.1, 4);
+  let h = CL(R(0.15, 1.1) + pw * R(0, 1) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.5, 0.1, 4);
   // Barajlı serbest vuruşta top barajı aşacak şekilde kaldırılır.
   if (S.phase === 'restart' && S.wall && !low) h = CL(h + 0.25, 0.9, 2.4);
   // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
@@ -372,8 +380,10 @@ function shootNow(p, pw, aim, key) {
   b.vx = Math.cos(ang) * sp;
   b.vy = Math.sin(ang) * sp;
   // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer; plase hafif, yerden şut falsosuz.
-  const ts = low ? 0 : placed ? R(0.5, 1.5) : pw * R(1, 4.5) * (0.7 + p.sht * 0.5);
-  b.vz = low ? 0.55 : Math.min(11.5, (h + ((GRAV + ts) * T * T) / 2) / T);
+  // Uzun şutta üstten falso azalır, top kaleye havadan ulaşır ve yolda yere düşüp ölmez.
+  const ts =
+    (low ? 0 : placed ? R(0.5, 1.5) : pw * R(1, 4.5) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
+  b.vz = low ? 0.55 : Math.min(11.5 + Math.max(0, dist - 28) * 0.3, (h + ((GRAV + ts) * T * T) / 2) / T);
   b.ts = ts;
   b.spin = spin;
   b.shotBy = t;
