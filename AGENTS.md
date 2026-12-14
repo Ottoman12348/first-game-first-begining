@@ -8,3 +8,4 @@ Bu projede iki yapay zekâ birlikte çalışıyor: Codex ve Claude.
 - Değişiklik yapmadan önce dosyayı yeniden oku, çünkü Claude onu az önce değiştirmiş olabilir.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
 - Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
+- Commit’ten sonra `git push` ile GitHub’a da gönder. Kullanıcı değişikliklerin GitHub’da görünmesini istiyor. Gönderim başarısız olursa kullanıcıya sade bir dille söyle.
