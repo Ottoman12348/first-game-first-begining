@@ -23,7 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-14)
-- Ayarlar ekranında maç, tuş atamaları, görüntü ve ses, kayıtlar var. Vitrin 5,2 saniyede bir değişir.
+- Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
 - Oyuncular sayfasında 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyeri ilk maçta seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
@@ -135,3 +135,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Oyuncu ve takım kariyerlerinin kayıtları, ekranları, kamera ve kontrolleri ayrıldı. Sınırsız altın ve dolu kadroda paket önizleme eklendi.
 - 2026-12-14, Codex: Tek oyunculu 3D maçta ekran dışındaki topun yönü gösteriliyor. Dolu kadroda paket önizlemesi ve takımda kontrol geçişi testleri eklendi.
 - 2026-12-14, Claude: İki talimat dosyasına commit’ten sonra GitHub’a gönderme (push) kuralı eklendi.
+- 2026-12-14, Codex: Normal maç seçenekleri Santra’ya taşındı. Ayarlar dört sekmeye ayrıldı, kamera açısı ve ses düzeyi eklendi.

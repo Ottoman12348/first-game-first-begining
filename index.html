@@ -27,32 +27,45 @@
 
   <button class="go2" id="toHub">Oyuncu kariyeri<small id="hubSub">Sadece kendi futbolcunu kontrol et</small></button>
   <button class="go2" id="toTeam">Takım kariyeri<small id="teamSub">İlk 7’yi kur, tüm takımı yönet</small></button>
-  <div class="actions"><button id="start" class="go">Hızlı maç</button><button id="practice" class="go">Antrenman</button></div>
+  <div class="actions"><button id="start" class="go">Santra</button><button id="practice" class="go">Antrenman</button></div>
   <button id="clubs"><span>Takım kadroları<small>8 kulüp · Diziliş ve ilk 7</small></span><b>↗</b></button>
-  <button id="preferences"><span>⚙　Ayarlar</span><small>Maç · Tuşlar · Görüntü ve ses</small></button>
+  <button id="preferences"><span>⚙　Ayarlar</span><small>Oyun · Görüntü · Ses · Tuşlar</small></button>
  </div>
 </div>
 <dialog id="settings" aria-labelledby="settingsTitle">
  <header><h2 id="settingsTitle">Ayarlar</h2><button id="closeSettings" class="mini">Geri dön</button></header>
- <nav><button data-page="setup">Maç</button><button data-page="controls">Tuşlar</button><button data-page="options">Görüntü ve ses</button><button data-page="records">Kayıtlar</button></nav>
- <section id="setup">  <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
-  <div><div class="lab">Rakip</div><div class="teams" id="opps"></div></div>
-  <div><div class="lab">Zorluk</div><div class="seg" id="diff"></div></div>
-  <div><div class="lab">Maç süresi</div><div class="seg" id="dur"></div></div>
-  <div><div class="lab">Saha (kariyerde açılır)</div><div class="ths" id="ths"></div></div>
-  <button class="go" id="launch">Maça başla</button></section>
+ <nav><button data-page="options">Oyun</button><button data-page="displayPrefs">Görüntü</button><button data-page="soundPrefs">Ses</button><button data-page="controls">Tuşlar</button></nav>
+ <section id="options">
+  <label><input type="checkbox" id="tips"> Tuş ipuçları</label>
+  <label><input type="checkbox" id="cycle"> Vitrindeki oyuncuyu otomatik değiştir</label>
+  <div class="lab">Kariyer kayıtları</div>
+   <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><select class="mini" aria-label="Yedek türü" id="saveMode"><option value="player">Oyuncu</option><option value="team">Takım</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
+</section>
+ <section id="displayPrefs" hidden>
+  <div class="lab">Kamera açısı</div><div class="seg" id="angle"></div>
+  <div class="lab">Kamera uzaklığı</div><div class="seg" id="zoom"></div>
+ </section>
+ <section id="soundPrefs" hidden>
+  <label><input type="checkbox" id="sound"> Oyun sesleri</label>
+  <label for="volume">Ses düzeyi　<output id="volumeValue"></output></label>
+  <input type="range" id="volume" min="0" max="100" step="5">
+ </section>
  <section id="controls" hidden>
  <p id="keyNote" role="status">Değiştireceğin komutu seç ve yeni tuşa bas.</p>
  <div id="keyGrid"></div><button class="mini" id="defaults">Varsayılan tuşlara dön</button>
  </section>
- <section id="options" hidden>   <div class="lab">Kamera</div><div class="seg" id="zoom"></div>
-   <label><input type="checkbox" id="sound"> Maç sesleri</label>
-   <label><input type="checkbox" id="tips"> Tuş ipuçları</label>
-
- <label><input type="checkbox" id="cycle"> Vitrindeki oyuncuyu otomatik değiştir</label>
+</dialog>
+<dialog id="santra" aria-labelledby="santraTitle">
+ <header><h2 id="santraTitle">Santra</h2><button id="closeSantra" class="mini">Ana menü</button></header>
+ <div class="versus"><strong id="homeName"></strong><em>VS</em><strong id="awayName"></strong></div>
+ <section id="setup">
+  <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
+  <div><div class="lab">Rakip</div><div class="teams" id="opps"></div></div>
+  <div><div class="lab">Zorluk</div><div class="seg" id="diff"></div></div>
+  <div><div class="lab">Maç süresi</div><div class="seg" id="dur"></div></div>
  </section>
- <section id="records" hidden>  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><select class="mini" aria-label="Yedek türü" id="saveMode"><option value="player">Oyuncu</option><option value="team">Takım</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
-</section>
+ <div class="lab">Stadyum</div><div class="ths" id="ths"></div>
+ <button class="go" id="launch">Maça başla　▶</button>
 </dialog>
 <div id="pause" class="ov"><div class="card"><h2>Mola</h2><div id="management"></div><div class="btns"><button class="pri" id="resume">Devam et</button><button id="quit1">Ana menü</button></div></div></div>
 

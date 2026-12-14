@@ -24,6 +24,9 @@ const kitHtml = (k) =>
   `<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
 function drawMenu() {
   if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
+  $('#homeName').innerHTML=kitHtml(KITS[CFG.team]);
+  $('#awayName').innerHTML=kitHtml(KITS[CFG.opp]);
+  chips($('#angle'),['Yayın','Saha kenarı'].map(html=>({html})),CFG.sideline===1?1:0,i=>{CFG.sideline=i;save()});
   chips(
     $('#zoom'),
     ['Geniş', 'Normal', 'Yakın'].map((html) => ({ html })),
@@ -38,6 +41,7 @@ function drawMenu() {
     KITS.map((k) => ({ html: kitHtml(k) })),
     CFG.team,
     (i) => {
+      if(CFG.opp===i)CFG.opp=CFG.team;
       CFG.team = i;
       save();
     },

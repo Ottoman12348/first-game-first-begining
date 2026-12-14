@@ -55,7 +55,7 @@ const SFX = {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       this.ac = ac;
       this.m = ac.createGain();
-      this.m.gain.value = this.mute ? 0 : 0.5;
+      this.m.gain.value = this.mute ? 0 : (CFG.volume??50)/100;
       this.m.connect(ac.destination);
       const n = ac.sampleRate * 2,
         buf = ac.createBuffer(1, n, ac.sampleRate),
@@ -313,6 +313,6 @@ const SFX = {
   },
   setMute(m) {
     this.mute = m;
-    if (this.m) this.m.gain.value = m ? 0 : 0.5;
+    if (this.m) this.m.gain.value = m ? 0 : (CFG.volume??50)/100;
   },
 };
