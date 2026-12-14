@@ -100,7 +100,7 @@ function showEnd() {
   show('#touch', false);
   show('#end', true);
 }
-$('#launch').onclick = startMatch;
+$('#launch').onclick = ()=>{settingsDialog.close();startMatch()};
 $('#start').onclick = startMatch;
 $('#sound').checked = !CFG.mute;
 SFX.setMute(!!CFG.mute);
@@ -136,7 +136,8 @@ $('#quit2').onclick = toMenu;
 $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
-  const c = e.code;
+  if(settingsDialog.open||$('#reward')?.open)return;
+  const c = gameCode(e.code);
   if (cinema) {
     if (c === 'Escape') endFilm();
     if (c === 'KeyV' && !e.repeat) $('#filmAngle').click();
@@ -177,8 +178,10 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => {
-  K[e.code] = false;
-  UP[e.code] = true;
+  if(settingsDialog.open||$('#reward')?.open)return;
+  const c=gameCode(e.code);
+  K[c] = false;
+  UP[c] = true;
 });
 addEventListener('blur', () => {
   for (const k in K) K[k] = false;
@@ -246,7 +249,7 @@ for (const b of document.querySelectorAll('#tb button')) {
 {
   const rail = $('#facesRail'), photo = $('#starPlayer');
   const names = ['Kaleci','Beyaz formalı 10 numara','Çizgili formalı oyuncu','Kıvırcık saçlı 10 numara','Sarı saçlı 8 numara'];
-  for (const id of [3,2,1,4,0]) {
+  for (const id of [2,1,4,0]) {
     const button = document.createElement('button');
     button.setAttribute('aria-label',names[id]);
     const img = new Image();
@@ -257,10 +260,17 @@ for (const b of document.querySelectorAll('#tb button')) {
     button.onclick=()=>{
       photo.src=img.src;
       photo.alt=names[id];
+      if(!quietMotion.matches)photo.animate([{opacity:.2,transform:'translateX(12%) scale(.94)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
       for(const b of rail.children)b.setAttribute('aria-pressed',String(b===button));
     };
   }
   rail.firstChild.click();
+  setInterval(()=>{
+    if(document.hidden||!$('#cycle').checked||quietMotion.matches||!$('#menu').classList.contains('on')||
+       document.querySelector('dialog[open]')||rail.matches(':hover,:focus-within'))return;
+    const current=rail.querySelector('[aria-pressed=true]');
+    (current.nextElementSibling||rail.firstChild).click();
+  },5200);
 }
 let last = performance.now();
 function loop(now) {
