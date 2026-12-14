@@ -31,7 +31,12 @@ for(let id=0;id<3;id++){
  const size=PRO.squad.length;
  document.querySelector('.pk [data-p="'+id+'"]').click();
  if(PRO.coins!==0||PRO.squad.length!==size+1)throw Error('pack '+id);
+ const dialog=document.querySelector('#reward');
+ if(!dialog.open||+dialog.dataset.rarity!==PRO.squad[size].rar)throw Error('reward');
+ document.querySelector('#skipReward').click();
+ if(dialog.querySelector('.prize').hidden||dialog.querySelector('.prizeFace b').textContent!==PRO.squad[size].name||!dialog.querySelector('.attribute'))throw Error('reveal');
  document.querySelector('[data-a=keep]').click();
+ if(PRO.coins!==0||PRO.squad.length!==size+1||document.querySelector('#reward'))throw Error('duplicate');
 }
 G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.

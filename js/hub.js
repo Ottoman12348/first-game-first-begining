@@ -233,22 +233,7 @@ function hubHTML() {
       ? `<div class="desc" style="margin-bottom:12px">İlk 7'de · <b>${ROLE[FORM[slotOf].r]}</b>. Değiştirmek için yedeklerden aynı mevkide bir oyuncu seç ve "İlk 7'ye al" de.</div>`
       : `<div class="skr" style="margin-bottom:12px">${POS[sp.pos].sl.map((k) => `<button class="mini y" data-a="xi" data-k="${k}">İlk 7'ye al · ${ROLE[FORM[k].r]} (${esc(PRO.squad[PRO.xi[k]].name)} yerine)</button>`).join('')}
    <button class="mini" data-a="sell" ${canSell ? '' : 'disabled'} title="${canSell ? '' : 'Kadro en az ' + SQMIN + ' kişi olmalı'}">Sat · ${coinTx(sellOf(sp))}</button></div>`;
-  let rev = '';
-  if (HNEW) {
-    const j = PRO.squad.indexOf(HNEW),
-      s = HNEW,
-      r = RAR[s.rar],
-      cmp = POS[s.pos].sl.map((k) => PRO.squad[PRO.xi[k]]);
-    rev = `<div class="box reveal" style="--rc:${r.c}"><div class="rv"><div class="rcard"><span class="rlab">${r.ad.toLocaleUpperCase('tr')}</span><span class="pf" style="width:70px;height:70px;background:rgba(0,0,0,.18)">${porHTML('r' + j, 70, 70, 'h')}</span><span class="ov2">${ovr(s)}</span><b>${esc(s.name)}</b><small>${POS[s.pos].ad}</small><small>${tyName(s)}</small></div>
-   <div class="rvt"><h3>PAKETTEN ÇIKTI!</h3><div class="desc">${TYPES[s.ty].d}</div><div class="desc">${statKeys(
-     s.pos === 'KL',
-   )
-     .map((k) => STATDEF[k] + ' ' + s.st[k])
-     .join(
-       ' · ',
-     )}</div><div class="desc">İlk 7'deki ${POS[s.pos].ad.toLocaleLowerCase('tr')}: ${cmp.map((c) => `${esc(c.name)} (güç ${ovr(c)})`).join(', ')}</div>
-   <div class="skr"><button class="mini y" data-a="keep">Tamam</button></div></div></div></div>`;
-  }
+  const rev = HNEW ? rewardHTML(HNEW) : '';
   const full = PRO.squad.length >= SQMAX;
   const packs = PACKS.map(
     (p, k) =>
@@ -301,9 +286,10 @@ function renderHub() {
   const el = $('#hubIn'),
     y = $('#hub').scrollTop;
   el.innerHTML = hubHTML();
-  el.querySelectorAll('.foil img').forEach((img,i)=>{img.src=matchSources[[3,4,2][i]]});
+  el.querySelectorAll('.foil img').forEach((img,i)=>{img.src=matchSources[[1,4,2][i]]});
   $('#hub').scrollTop = y;
   drawPortraits();
+  if(HNEW && $('#reward')) presentReward();
 }
 function openHub() {
   show('#menu', false);
@@ -324,6 +310,7 @@ $('#hubIn').onchange = (e) => {
 $('#hubIn').onclick = (e) => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
+  if($('#reward')?.open && b.dataset.a!=='keep')return;
   const a = b.dataset.a,
     sp = PRO && selP();
   SFX.init();
@@ -382,7 +369,7 @@ $('#hubIn').onclick = (e) => {
       PRO.squad.push(np);
       HNEW = np;
       HSEL = PRO.squad.length - 1;
-      SFX.play(np.rar >= 3 ? 'roket' : 'sihir');
+      openingTier = k;
       $('#hub').scrollTop = 0;
     }
   } else if (a === 'xi') {
@@ -399,7 +386,11 @@ $('#hubIn').onclick = (e) => {
       HSEL = PRO.xi[4];
       HNEW = null;
     }
-  } else if (a === 'keep') HNEW = null;
+  } else if (a === 'keep') {
+    HNEW = null;
+    openingTier = 1;
+    $('#reward')?.close();
+  }
   else if (a === 'reset') HCONF = true;
   else if (a === 'reset0') HCONF = false;
   else if (a === 'reset2') {
