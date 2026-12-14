@@ -62,6 +62,9 @@ for(const th of ['ayisigi','kizil']){
  if(__S().th!==THEMES[th]||__S().intro)throw Error('arena');
 }
 if(WANT3D){
+ let crowd=0;
+ world3D.scene.traverse(m=>{if(m.name==='Taraftar')crowd+=m.count});
+ if(crowd<600)throw Error('crowd '+crowd);
  const s=__S(),zoom=CFG.zoom;
  for(const [x,y] of [[0,FH],[FW,FH],[0,0],[FW,0]]){
   CFG.sideline=Number(x>0);CFG.zoom=y===0?2:0;
