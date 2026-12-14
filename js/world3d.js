@@ -249,5 +249,29 @@ function makeWorld3D(canvas) {
     drawBanners();
     hud();
   }
-  return { frame, project, renderer, camera, scene };
+  let studio;
+  function portrait(target,sp,kit,angle=0,close=false){
+    if(!studio){
+      const room=new T.Scene();
+      room.background=new T.Color('#102941');
+      room.add(sky.clone(),sun.clone(),rim.clone());
+      studio={room, model:makeSquad3D({...env,scene:new T.Group()}),
+        camera:new T.PerspectiveCamera(30,1,.1,20)};
+    }
+    const {room,model,camera:cam}=studio;
+    const actor=model.studioModel(sp,kit);
+    room.add(actor);
+    actor.rotation.y=angle;
+    const size=bodyOf(sp).sc;
+    const y=(close?1.84+(visualShape(sp).leg-1)*.62:1.23)*size;
+    cam.position.set(0,y+.17,(close?2.72:5.35)*size);
+    cam.lookAt(0,y,0);
+    cam.aspect=target.width/target.height;
+    cam.updateProjectionMatrix();
+    renderer.setSize(target.width,target.height,false);
+    width=height=0;
+    renderer.render(room,cam);
+    target.getContext('2d').drawImage(canvas,0,0);
+  }
+  return { frame, project, renderer, camera, scene, portrait };
 }

@@ -136,3 +136,34 @@
  .careerNav button{font-size:13px;padding:10px}
  .roster{max-height:255px;overflow:auto}
 }
+
+#edit{background:#041023ee}
+#edit .ed{height:min(680px,96vh);background:linear-gradient(130deg,#142f4b,#06162b);border:1px solid #3f5972;padding:20px}
+#edit .edl{align-items:center}
+#edit #edCv{min-height:0;max-height:calc(100% - 105px);height:auto;width:auto;max-width:100%;object-fit:contain;background:#102941}
+#edit #edViews:not([hidden]),.lookChoices,.palette{display:flex;flex-wrap:wrap;gap:6px}
+#edViews button,.lookChoices .mini{background:#243f5b;color:white;font:750 13px system-ui;border-radius:10px;padding:8px 11px}
+#edViews button:hover,.lookChoices .mini[aria-pressed=true]{background:#56ebc3;color:#07182b}
+#edBody h3,.edr label{font:800 13px system-ui;letter-spacing:.4px;color:#b6d4ed;margin:16px 0 8px}
+#edName{display:block;margin-top:6px;width:100%;background:#04182b;color:white;border:1px solid #496279;border-radius:12px;padding:10px;font:bold 17px system-ui}
+.faceSet{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.palette button{height:30px;width:30px;border-radius:50%;border:2px solid #ffffff45}
+.palette button[aria-pressed=true]{outline:2px solid #ffda51;outline-offset:1px}
+#edInfo{color:#ffdb75}
+#edit .edb button{background:#1d405e;color:white;border-radius:12px}
+#edit .edb .pri{background:#ffdb51;color:#172336}
+.bank .coin{display:inline-block;margin-right:6px}
+@media(max-width:680px){
+ #edit .ed{display:flex;flex-direction:column;padding:12px;gap:10px}
+ #edit #edCv{height:21vh;max-height:none}
+ #edit .edl{flex:none;gap:5px}
+ #edit .edl h2{font-size:20px}
+ #edit .edr{flex:1}
+ #edit .edb{flex:none}
+}
+
+.faceSet button:has(canvas),.offerHead:has(canvas){background:none;overflow:hidden;padding:0}
+.faceSet canvas,.offerHead canvas{width:100%;height:100%;display:block}
+#edit .edl{justify-content:center}
+#edit #edCv{width:100%;height:auto;aspect-ratio:480/520}
+@media(max-width:680px){#edit #edCv{height:21vh;width:auto}}

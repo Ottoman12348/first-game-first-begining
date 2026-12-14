@@ -129,27 +129,19 @@ function porDraw(c, sp, kit) {
     f = c.dataset.m === 'f';
   c.width = Math.round(w * DPR);
   c.height = Math.round(h * DPR);
-  const g = c.getContext('2d'),
-    o = ctx;
-  ctx = g;
-  try {
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const B = bodyOf(sp),
-      top = (1.56 + (B.leg - 1) * 0.45) * B.sc + 0.73 * B.hd * B.sc;
-    if (f) {
-      const u = (h * 0.93) / Math.max(2.05, top);
-      g.translate(w / 2, h * 0.95);
-      g.scale(u, u);
-    } else {
-      const u = h / 1.5 / (B.sc * B.hd),
-        hy = (1.56 + (B.leg - 1) * 0.45) * B.sc;
-      g.translate(w / 2, h * 0.55 + hy * u);
-      g.scale(u, u);
-    }
-    chibi({ ...sp, gk: sp.pos === 'KL' }, kit, 0, false, 0);
-  } finally {
-    ctx = o;
+  const g=c.getContext('2d');
+  if(world3D&&!sp.img){
+    if(f)world3D.portrait(c,sp,kit,-.25);
+    else g.drawImage(miniPortrait(sp,kit),0,0,c.width,c.height);
+    return;
   }
+  const image=sp.img?faceImg(sp.img):headAtlas;
+  if(!image?.naturalWidth)return;
+  const i=sp.img?0:sp.portrait??0,cols=sp.img?1:4;
+  const sw=image.naturalWidth/cols,sh=image.naturalHeight/cols;
+  const scale=Math.min(c.width/sw,c.height/sh);
+  g.drawImage(image,i%cols*sw,Math.floor(i/cols)*sh,sw,sh,
+    (c.width-sw*scale)/2,(c.height-sh*scale)/2,sw*scale,sh*scale);
 }
 function drawPortraits() {
   if (!PRO) return;
@@ -302,6 +294,10 @@ function renderHub() {
   const el = $('#hubIn'),
     y = $('#hub').scrollTop;
   el.innerHTML = hubHTML();
+  if(world3D&&PRO&&careerPage==='market'){
+    const items=offers();
+    el.querySelectorAll('.offerHead').forEach((c,i)=>paintHead(c,items[i].sp,myKit()));
+  }
   el.querySelectorAll('.foil img').forEach((img,i)=>{img.src=matchSources[[1,4,2][i]]});
   $('#hub').scrollTop = y;
   drawPortraits();
