@@ -323,26 +323,48 @@ function throwIn(p, q, pw) {
 }
 /* Şut. Tuş bırakılınca oyuncu bacağını savurur, top ayak değdiği anda çıkar.
    Topa nasıl vurulduğu önemlidir: gövde kaleye dönükse ve oyuncu koşarak vuruyorsa top daha sert ve isabetli gider. */
+/* Şutun hedefi. aim: sayı (-1/1, bilgisayar ve penaltı için köşe) ya da {x,y} (oyuncunun bastığı yön tuşu).
+   Yön kaleye bakıyorsa top kalenin o tarafına gider; kale ağzının çok dışına bakıyorsa top tam basılan yöne gider. */
+function shotTarget(p, aim) {
+  const t = p.t,
+    b = S.ball,
+    gx = oppGoalX(t),
+    gk = other(t).pl[0],
+    post = GW / 2 - 0.55;
+  // Uzaktan şutta otomatik nişan direkten içeri alınır, top kaleyi bulsun.
+  const far = CL(1.25 - HY(gx - b.x, FH / 2 - b.y) / 40, 0.4, 1),
+    auto = { tx: gx, ty: FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6) * far, goal: true };
+  if (aim == null) return auto;
+  if (typeof aim === 'number') return { tx: gx, ty: FH / 2 + Math.sign(aim) * post, goal: true };
+  const fwd = aim.x * t.dir;
+  // Yalnızca kaleye doğru basılıyorsa otomatik nişan kalır.
+  if (fwd > 0.2 && Math.abs(aim.y) < 0.2) return auto;
+  if (fwd > 0.15) {
+    const yHit = b.y + (aim.y * (gx - b.x)) / aim.x;
+    if (Math.abs(yHit - FH / 2) < GW / 2 + 4) return { tx: gx, ty: CL(yHit, FH / 2 - post, FH / 2 + post), goal: true };
+    // Çapraz ileri basış: top kalenin o tarafındaki köşeye. Neredeyse yana basılıyorsa tam o yöne.
+    if (fwd > 0.35) return { tx: gx, ty: FH / 2 + Math.sign(yHit - FH / 2) * post, goal: true };
+    return { tx: gx, ty: yHit, goal: false };
+  }
+  // Kaleye bakmayan yön: top basılan yöne gider.
+  return { tx: b.x + aim.x * 28, ty: b.y + aim.y * 28, goal: false };
+}
 function doShoot(p, pw, aim, key = 'KeyS') {
   if (p.strike) return;
   const t = p.t,
-    gx = oppGoalX(t);
+    g = shotTarget(p, aim);
   t.st.sut++;
   p.ms.sh++;
-  strike(p, Math.atan2(FH / 2 - p.y, gx - p.x), pw, true, () => shootNow(p, pw, aim, key));
+  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, key));
 }
 function shootNow(p, pw, aim, key) {
   const placed = key === 'KeyA',
     low = key === 'KeyC';
   const t = p.t,
     b = S.ball,
-    gx = oppGoalX(t),
-    gk = other(t).pl[0];
-  // Uzaktan şutta otomatik nişan direkten içeri alınır, top kaleyi bulsun. Yön tuşuyla köşe seçilebilir.
-  const far = CL(1.25 - HY(gx - b.x, FH / 2 - b.y) / 40, 0.4, 1);
-  let ty = aim
-    ? FH / 2 + Math.sign(aim) * (GW / 2 - 0.55)
-    : FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6) * far;
+    g = shotTarget(p, aim),
+    gx = g.tx;
+  let ty = g.ty;
   const dist = HY(gx - b.x, ty - b.y),
     aimA = Math.atan2(ty - b.y, gx - b.x);
   // Vuruş kalitesi: kaleye dönük gövde (1) ile ters dönük gövde (0) arası. Koşu hızı topa güç katar.
@@ -358,8 +380,8 @@ function shootNow(p, pw, aim, key) {
       dist / 30 +
       Math.max(0, dist - 20) ** 2 / 900) *
     (cpuT(t) ? S.D.err : 1);
-  // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz.
-  ty += gn() * e * (placed ? 0.5 : 0.85);
+  // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz. Sapma yöne dik uygulanır.
+  const dev = gn() * e * (placed ? 0.5 : 0.85);
   // Şut puanı yüksek oyuncunun topu belirgin şekilde daha sert gider. Yorgun oyuncunun şutu biraz zayıflar.
   const sp =
       (15.4 + pw * 12.5 + (p.sht - 0.55) * 10 + run * 2) *
@@ -372,7 +394,7 @@ function shootNow(p, pw, aim, key) {
   if (S.phase === 'restart' && S.wall && !low) h = CL(h + 0.25, 0.9, 2.4);
   // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
   const spin = placed ? Math.sign(ty - FH / 2) * t.dir * (0.14 + 0.13 * p.sht) : gs() * 0.1;
-  const ang = Math.atan2(ty - b.y, gx - b.x) - spin * Math.min(T, 1.8) * 0.39;
+  const ang = aimA + Math.atan2(dev, dist) - spin * Math.min(T, 1.8) * 0.39;
   release(p);
   p.kickA = ang;
   p.kt = 1;
@@ -380,19 +402,21 @@ function shootNow(p, pw, aim, key) {
   b.vx = Math.cos(ang) * sp;
   b.vy = Math.sin(ang) * sp;
   // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer; plase hafif, yerden şut falsosuz.
-  // Uzun şutta üstten falso azalır, top kaleye havadan ulaşır ve yolda yere düşüp ölmez.
+  // Uzun şutta üstten falso azalır. Top havaya dikilmez: uzaktan şut alçak ve sert gider, gerekirse sekerek ilerler.
   const ts =
     (low ? 0 : placed ? R(0.5, 1.5) : pw * R(1, 4.5) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
-  b.vz = low ? 0.55 : Math.min(11.5 + Math.max(0, dist - 28) * 0.3, (h + ((GRAV + ts) * T * T) / 2) / T);
+  const vzMax = CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5);
+  b.vz = low ? 0.55 : Math.min(vzMax, (h + ((GRAV + ts) * T * T) / 2) / T);
   b.ts = ts;
   b.spin = spin;
   b.shotBy = t;
   // Temas hissi: ses, çim ve toz, güçlü vuruşta kısa bir duraksama ve sarsıntı.
   SFX.play('shot', CL(0.5 + pw * 0.55, 0, 1), b.x);
   dust(b.x, b.y, 6 + Math.round(pw * 10));
+  // Vuruş hissi için çok kısa bir yavaşlama; oyun hemen normal hıza döner (kurtarışa sarkmaz).
   if (pw > 0.55) {
-    slow(0.12, 0.05 + pw * 0.03);
-    shake(2 + pw * 5);
+    slow(0.35, 0.03 + pw * 0.03);
+    shake(2 + pw * 4);
   }
 }
 function doSkill(p) {

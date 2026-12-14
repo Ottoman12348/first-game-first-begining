@@ -732,6 +732,7 @@ function take(p) {
     b.passTeam = null;
   } else if (b.ast && b.ast.t !== p.t) b.ast = null;
   b.owner = p;
+  b.dribbler = null;
   b.last = p;
   b.special = null;
   b.path = null;
@@ -835,7 +836,10 @@ function gkSave(p, sp) {
     }
     SFX.play(b.owner === p ? 'catch' : 'save', 1, b.x);
     SFX.cheer(0.45);
-    shake(4);
+    // Kurtarışta oyun yavaşlamaz ve takılmaz; şutun yavaşlaması varsa bitirilir.
+    S.slowT = 0;
+    S.ts = Math.max(S.ts, 0.9);
+    if (b.owner !== p) shake(2.5);
   } else p.noPick = 0.5;
 }
 function header(p) {
@@ -906,6 +910,78 @@ function loose(vx, vy, vz) {
   b.gkTried = false;
 }
 
+/* Top sürme: oyuncu topa dokunur, top önüne yuvarlanır ve yavaşlar, oyuncu yetişince yeniden dokunur.
+   Oyuncu yön değiştirirse top eski yönünde gider; bir sonraki dokunuşta yeni yöne çevrilir.
+   Dokunuş adımla eşleşir. Çalım puanı düşük oyuncunun dokunuşu daha uzun, top ayağından daha çok uzaklaşır. */
+const DRIB_DECEL = 8;
+function dribble(p, b, sp, dt) {
+  if (b.dribbler !== p) {
+    b.dribbler = p;
+    p.bvx = p.vx;
+    p.bvy = p.vy;
+    p.tch = 0;
+  }
+  p.tch -= dt;
+  const fx = p.fx,
+    fy = p.fy;
+  if (sp < 1.2 && HY(p.dvx, p.dvy) < 1) {
+    // Dururken top tabanla ayağın önünde tutulur.
+    const tx = p.x + fx * 0.5,
+      ty = p.y + fy * 0.5,
+      a = -Math.expm1(-12 * dt);
+    p.bvx = (tx - b.x) * 12;
+    p.bvy = (ty - b.y) * 12;
+    b.x += (tx - b.x) * a;
+    b.y += (ty - b.y) * a;
+    return;
+  }
+  // Yuvarlanan top yavaşlar (oyuncunun ayağından uzaklaşıp geri gelir).
+  const bs = HY(p.bvx, p.bvy);
+  if (bs > 0) {
+    const k = Math.max(0, bs - DRIB_DECEL * dt) / bs;
+    p.bvx *= k;
+    p.bvy *= k;
+  }
+  b.x += p.bvx * dt;
+  b.y += p.bvy * dt;
+  const rx = b.x - p.x,
+    ry = b.y - p.y,
+    along = rx * fx + ry * fy,
+    side = -rx * fy + ry * fx;
+  const step = Math.floor((p.ph + PI * 0.5) / PI),
+    phase = (p.ph + PI * 0.5) / PI - step;
+  // Adım ayağın öne çıktığı ana denk gelirse ya da top kaçmak üzereyse dokunur.
+  const need = along < 0.62 || Math.abs(side) > 0.42 || (p.bvx * fx + p.bvy * fy) < bs * 0.8,
+    urgent = (along < 0.38 || Math.abs(side) > 0.65) && along < 1.4;
+  // Top çok öndeyse dokunulmaz, oyuncu yetişir. Yine de 1,8 m'den uzağa kaçmasına izin verilmez.
+  if (along > 1.8) {
+    const k = 1.8 / along;
+    b.x = p.x + rx * k;
+    b.y = p.y + ry * k;
+    p.bvx = p.vx;
+    p.bvy = p.vy;
+  } else if (p.tch <= 0 && ((need && phase < 0.35 && along < 1.2) || urgent)) {
+    p.tch = 0.14;
+    // Dokunuş gücü: koşu hızı arttıkça top daha uzağa gider. Çalım puanı düşükse dokunuş uzun.
+    const u = (0.8 + 0.3 * sp) * (1.25 - 0.5 * p.drb),
+      err = gs() * (1 - p.drb) * 0.06,
+      c = Math.cos(err),
+      sn = Math.sin(err),
+      dx = fx * c - fy * sn,
+      dy = fx * sn + fy * c,
+      pv = p.vx * dx + p.vy * dy;
+    p.bvx = dx * (Math.max(0, pv) + u);
+    p.bvy = dy * (Math.max(0, pv) + u);
+    // Top ayağın önüne alınır (ayak topa değdi).
+    if (along < 0.45 || Math.abs(side) > 0.3 || along > 1.6) {
+      const d = CL(along, 0.45, 1.2),
+        a = -Math.expm1(-30 * dt);
+      b.x += (p.x + dx * d - b.x) * a;
+      b.y += (p.y + dy * d - b.y) * a;
+    }
+    if (S.phase === 'live' && p === S.ctrl && sp > 2) SFX.play('touch', 0.17 + sp * 0.018, b.x);
+  }
+}
 function possess(dt) {
   const b = S.ball;
   if (b.owner) {
@@ -914,28 +990,17 @@ function possess(dt) {
       hands = p.gk && inBox(p.t, p.x, p.y),
       // taç atan oyuncu topu iki eliyle başının üstünde tutar
       held = S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p;
-    let off = held ? 0 : 0.38,
-      lateral = 0;
-    if (!hands && !held) {
-      const k = CL(sp / 6.5, 0, 1);
-      // Ayak öne çıktığında topu it. Bir sonraki temasa kadar oyuncu topa yetişir.
-      const step = Math.floor((p.ph + PI * 0.5) / PI);
-      const phase = (p.ph + PI * 0.5) / PI - step;
-      const reach = phase < 0.24 ? eOut(phase / 0.24) : 1 - eIO((phase - 0.24) / 0.76);
-      if (p.lastStep != null && step !== p.lastStep && sp > 2.5 && S.phase === 'live' && p === S.ctrl)
-        SFX.play('touch', 0.17 + sp * 0.018, b.x);
-      p.lastStep = step;
-      off = 0.51 + k * (0.14 + (0.76 - 0.28 * p.drb) * reach);
-      lateral = 0.105 * k * Math.sin(p.ph);
-    }
-    b.x = p.x + p.fx * off - p.fy * lateral;
-    b.y = p.y + p.fy * off + p.fx * lateral;
+    if (held || hands) {
+      b.x = p.x + p.fx * (held ? 0 : 0.38);
+      b.y = p.y + p.fy * (held ? 0 : 0.38);
+      b.dribbler = null;
+    } else dribble(p, b, sp, dt);
     // Göğüsle alınan top bir anda yere ışınlanmaz, hızla ayağa iner.
     b.z = held ? 2.2 * (p.tall || 1) : hands ? 0.95 : Math.max(0, b.z - dt * 7);
-    b.vx = p.vx;
-    b.vy = p.vy;
+    b.vx = b.dribbler === p ? p.bvx : p.vx;
+    b.vy = b.dribbler === p ? p.bvy : p.vy;
     b.vz = 0;
-    b.rot += sp * dt * 2.5;
+    b.rot += HY(b.vx, b.vy) * dt * 2.5;
     // topla birlikte çizgiyi geçti: top tamamen dışarıdaysa oyun durur (kaleye sürülürse gol)
     if (S.phase === 'live' && !hands && (b.x < -BR || b.x > FW + BR || b.y < -BR || b.y > FH + BR)) {
       ballOutOwned(p);
@@ -970,6 +1035,7 @@ function possess(dt) {
     }
     return;
   }
+  b.dribbler = null;
   if (S.phase !== 'live') return;
   const sp = HY(b.vx, b.vy);
   if (b.path) {

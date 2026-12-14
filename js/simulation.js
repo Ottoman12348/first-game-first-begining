@@ -115,7 +115,8 @@ function human(p, dt) {
       if (UP[key] || !K[key] || p.charge >= 1.15) {
         const pw = CL(0.25 + p.charge * 0.7, 0.25, 1);
         p.charge = 0;
-        doShoot(p, pw, Math.abs(iy) > 0.3 ? iy : null, key);
+        // Şut basılı yön tuşunun yönüne gider (sola basıyorsa sola, sağa basıyorsa sağa).
+        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null, key);
       }
     }
     if (b.owner === p && ((rest && S.rest.time > 7) || (hands && p.hold > 5))) {
@@ -562,7 +563,7 @@ function update(rdt) {
   if (S.slowT > 0) {
     S.slowT -= rdt;
     S.ts = LE(S.ts, S.slowTo, 0.25);
-  } else S.ts = LE(S.ts, 1, 0.08);
+  } else S.ts = LE(S.ts, 1, -Math.expm1(-(S.phase === 'goal' ? 5 : 22) * rdt));
   const dt = rdt * S.ts;
   S.shk *= Math.pow(0.015, rdt);
   S.net[0] *= Math.pow(0.15, rdt);
