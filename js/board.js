@@ -46,10 +46,10 @@ function boardCard(j, slot = -1) {
   const p = draft.squad[j],
     pos = slot < 0 ? null : shapes[draft.shape][slot];
   const active = draft.selected === j;
-  const match = draft.selected !== null && draft.squad[draft.selected].pos === p.pos;
+  const match = draft.selected !== null && (draft.id==null?eligiblePair(draft.squad[draft.selected],p):draft.squad[draft.selected].pos === p.pos);
   const where = pos ? 'left:' + pos[1] * 100 + '%;top:' + (91 - pos[0] * 120) + '%;' : '';
   return `<button class="footballer ${active ? 'chosen' : match ? 'possible' : ''}" draggable="true" data-player="${j}" style="${where}--rim:${RAR[p.rar].c};--club:${draft.kit.c1}" title="${esc(p.name)} · ${tyName(p)}">
- <span>${p.pos} <strong>${ovr(p)}</strong></span>${porHTML('r' + j, 66, 60, 'h')}<b>${esc(p.name)}</b></button>`;
+ <span>${p.pos} <strong>${ovr(p)}</strong></span>${porHTML('r' + j, 66, 60, 'h')}<b>${esc(p.name)}${draft.id==null?' · '+(unavailable(p)?'✚':readiness(p)+'%'):''}</b></button>`;
 }
 function renderBoard(message = '') {
   const { xi, selected, shape } = draft;
@@ -58,7 +58,7 @@ function renderBoard(message = '') {
   board.innerHTML = tabs+`<header><b>${draft.kit.ad} · İlk 7</b><span>Güç ${rosterOvr(xiOf(draft.squad, xi))}</span><button class="mini" data-cmd="cancel">Vazgeç</button><button class="mini y" data-cmd="save">Kaydet</button></header>
  <div class="squadBody"><section><div class="formationTabs">${['2–3–1', '2–1–3', '3–2–1'].map((n, i) => `<button class="mini ${shape === i ? 'y' : ''}" data-shape="${i}">${n}</button>`).join('')}<button class="mini" data-cmd="auto">En iyi 7</button></div>
  <div class="turf"><i></i>${xi.map((j, k) => boardCard(j, k)).join('')}</div></section>
- <aside><b>YEDEKLER</b><p role="status">${message || (p ? esc(p.name) + ' · ' + tyName(p) + ' · Aynı mevkiden bir kart seç.' : 'İki kart seç veya birini diğerinin üzerine sürükle. Mevkileri aynı olmalı.')}</p>
+ <aside><b>YEDEKLER</b><p role="status">${message || (p ? esc(p.name) + ' · ' + tyName(p) + (draft.id==null?' · '+healthLabel(p):' · Aynı mevkiden bir kart seç.') : 'İki kart seç veya sürükle. '+(draft.id==null?'Kaleciler kendi aralarında değişir.':'Mevkileri aynı olmalı.'))}</p>
  <div class="reserveGrid">${draft.squad.map((_, j) => (xi.includes(j) ? '' : boardCard(j))).join('')}</div>
  ${
    p
@@ -83,9 +83,12 @@ function swapCards(a, b) {
     renderBoard();
     return;
   }
-  if (draft.squad[a].pos !== draft.squad[b].pos || (!xi.includes(a) && !xi.includes(b))) {
+  if(draft.id==null&&((xi.includes(a)&&unavailable(draft.squad[b]))||(xi.includes(b)&&unavailable(draft.squad[a])))){
+    draft.selected=null;renderBoard('Sakat oyuncu sahaya giremez.');return;
+  }
+  if ((draft.id==null?!eligiblePair(draft.squad[a],draft.squad[b]):draft.squad[a].pos !== draft.squad[b].pos) || (!xi.includes(a) && !xi.includes(b))) {
     draft.selected = b;
-    renderBoard('Aynı mevkiden en az bir saha oyuncusu seç.');
+    renderBoard('Kalecileri kendi aralarında değiştir. En az bir kart sahada olmalı.');
     return;
   }
   draft.dirty=true;
@@ -125,7 +128,13 @@ board.onclick = (e) => {
   }
   if(cmd==='auto'||shape!=null)draft.dirty=true;
   if (cmd === 'auto') {
-    draft.xi = autoXI(draft.squad);
+    if(draft.id==null){
+      const fit=draft.squad.map((sp,i)=>i).filter(i=>!unavailable(draft.squad[i])).sort((a,b)=>ovr(draft.squad[b])-ovr(draft.squad[a]));
+      const keeper=fit.find(i=>draft.squad[i].pos==='KL');
+      const field=fit.filter(i=>draft.squad[i].pos!=='KL').slice(0,6);
+      if(keeper==null||field.length<6)return renderBoard('Yeterli sağlıklı oyuncu yok. Marketten tedavi al.');
+      draft.xi=[keeper,...field];
+    }else draft.xi=autoXI(draft.squad);
     draft.selected = null;
   }
   if (shape != null) draft.shape = +shape;
@@ -156,3 +165,55 @@ board.ondrop = (e) => {
   dragging = null;
 };
 board.onclose = () => board.replaceChildren();
+
+let swapFrom=null,teamNotice='';
+function lineupView(){
+ const shape=PRO.shape||0;
+ const locations=[
+  [[50,87],[26,65],[74,65],[16,36],[50,41],[84,36],[50,12]],
+  [[50,87],[24,66],[76,66],[16,20],[50,48],[84,20],[50,12]],
+  [[50,87],[16,61],[84,61],[31,36],[50,63],[69,36],[50,12]]
+ ][shape];
+ function tile(j,i){
+   const sp=PRO.squad[j],pt=locations[i];
+   const role=pt?ROLE[FORM[i].r]:sp.pos;
+   return `<button class="lineCard" data-a="inspect" data-i="${j}" draggable="true" aria-pressed="${HSEL===j}" style="${pt?'left:'+pt[0]+'%;top:'+pt[1]+'%;':''}" title="${esc(sp.name)} · ${role} · ${healthLabel(sp)}">
+   <span><b>${ovr(sp)}</b> ${sp.pos}</span>${porHTML('r'+j,42,39,'h')}<strong>${esc(sp.name)}</strong>
+   <small class="${unavailable(sp)?'hurt':readiness(sp)<60?'tired':''}">${healthLabel(sp)}</small></button>`;
+ }
+ return `<div class="teamSheet"><div class="shapeRow">${['2–3–1','2–1–3','3–2–1'].map((s,i)=>`<button class="mini" data-a="formation" data-i="${i}" aria-pressed="${i===shape}">${s}</button>`).join('')}</div>
+ <div class="lineField">${PRO.xi.map(tile).join('')}</div>
+ <h3>Yedekler · ${PRO.squad.length-7}</h3><div class="benchCards">${PRO.squad.map((sp,j)=>PRO.xi.includes(j)?'':tile(j,-1)).join('')}</div></div>`;
+}
+function swapInCareer(a,b){
+ const {squad,xi}=PRO;
+ swapFrom=null;
+ if(a===b){teamNotice='';return}
+ if(!eligiblePair(squad[a],squad[b]))teamNotice='Kaleci yalnızca başka bir kaleciyle değişebilir.';
+ else if(!xi.includes(a)&&!xi.includes(b))teamNotice='Bir saha oyuncusu seç.';
+ else if((xi.includes(a)&&unavailable(squad[b]))||(xi.includes(b)&&unavailable(squad[a])))teamNotice='Sakat oyuncu sahaya giremez.';
+ else{
+   PRO.xi=xi.map(j=>j===a?b:j===b?a:j);
+   if(!savePro()){PRO.xi=xi;teamNotice='Değişiklik kaydedilemedi.';return}
+   teamNotice=squad[a].name+' ↔ '+squad[b].name+' · Kaydedildi';
+   HSEL=xi.includes(a)?b:a;
+ }
+}
+let dragIndex=null;
+const careerRoot=$('#hubIn');
+careerRoot.addEventListener('dragstart',e=>{
+ const card=e.target.closest('.lineCard');
+ if(!card)return;
+ dragIndex=+card.dataset.i;
+ e.dataTransfer.setData('text/plain',String(dragIndex));
+});
+careerRoot.addEventListener('dragover',e=>{
+ if(dragIndex!=null&&e.target.closest('.lineCard'))e.preventDefault();
+});
+careerRoot.addEventListener('dragend',()=>dragIndex=null);
+careerRoot.addEventListener('drop',e=>{
+ const card=e.target.closest('.lineCard');
+ if(!card||dragIndex==null||!teamCareer)return;
+ e.preventDefault();
+ swapInCareer(dragIndex,+card.dataset.i);dragIndex=null;renderHub();
+});

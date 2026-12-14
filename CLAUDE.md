@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-14)
+- Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette ücretsiz kit ve enerji içeceği bulunur.
 - Kulüp rehberinde sekiz stadyum ve 24 kurgusal personel portresi var.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
@@ -149,3 +150,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Kulüp rehberine sekiz saha, başkan, teknik direktör ve kondisyoner bilgilerini ekledim. Maç zorluğu seçimini düzenledim.
 - 2026-12-14, Codex: Yeni kariyerde altı mevki kartı ve tek seferlik tasarım adımı var. Ten rengi artık seçilen yüz dokusunu koruyor. Eski editör düğmesini kaldırdım.
 - 2026-12-14, Codex: Oyuncu mağazasına 18 ücretsiz ekipman ekledim. Kayıt, çıkarma ve sekiz kulübün rehberini tarayıcı testine bağladım.
+- 2026-12-14, Codex: İlk 7 sahasını, serbest saha oyuncusu değişimini, kalıcı kondisyonu, sakatlıkları ve sağlık ürünlerini takım kariyerine bağladım.

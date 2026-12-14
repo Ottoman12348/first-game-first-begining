@@ -28,13 +28,13 @@ function pausePanel() {
         half && S.mode === 'career' && S.off.length < 3 && !p.sub
           ? PRO.squad
               .map((sp, j) =>
-                sp.pos === p.src.pos && !PRO.xi.includes(j) && !a.pl.some((q) => q.src === sp)
-                  ? `<option value="${j}">${esc(sp.name)} · ${ovr(sp)}</option>`
+                eligiblePair(sp,p.src) && !unavailable(sp) && !PRO.xi.includes(j) && !a.pl.some((q) => q.src === sp)
+                  ? `<option value="${j}">${esc(sp.name)} · ${ovr(sp)} · %${readiness(sp)}</option>`
                   : '',
               )
               .join('')
           : '';
-      return `<div class="lineup"><span>${esc(p.name)} · ${p.ovr}<small>${ROLE[p.f.r]} · Kondisyon %${Math.round(p.stam)}</small></span>
+      return `<div class="lineup"><span>${esc(p.name)} · ${p.ovr}<small>${ROLE[p.f.r]} · Kondisyon %${Math.round(p.fit??100)}</small></span>
    ${options ? `<select class="mini" aria-label="${esc(p.name)} yerine" data-sub="${p.i}"><option value="">Yedek seç</option>${options}</select>` : p.sub ? 'Girdi' : ''}</div>`;
     })
     .join('');
@@ -61,7 +61,7 @@ $('#management').onchange = (e) => {
     !old ||
     old.sub ||
     !sp ||
-    sp.pos !== old.src.pos ||
+    !eligiblePair(sp,old.src) || unavailable(sp) ||
     PRO.xi.includes(j) ||
     t.pl.some((p) => p.src === sp)
   )
@@ -71,7 +71,7 @@ $('#management').onchange = (e) => {
     return;
   }
   S.off.push(old);
-  t.pl[i] = Object.assign(mkPlayer(t, i, sp), { x: old.x, y: old.y, sub: true });
+  t.pl[i] = Object.assign(mkPlayer(t, i, sp), { x: old.x, y: old.y, fit:readiness(sp), sub: true });
   if (S.ctrl === old) S.ctrl = t.pl[i];
   pausePanel();
 };

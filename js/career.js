@@ -295,7 +295,7 @@ function validPro() {
     !Array.isArray(xi) ||
     xi.length !== 7 ||
     new Set(xi).size !== 7 ||
-    !xi.every((j, k) => PRO.squad[j] && PRO.squad[j].pos === SLOTPOS[k])
+    !xi.every((j, k) => PRO.squad[j] && (teamCareer ? (PRO.squad[j].pos==='KL')===(k===0) : PRO.squad[j].pos===SLOTPOS[k]))
   )
     PRO.xi = autoXI(PRO.squad);
   PRO.unlocked = [...new Set([...openVenues,...(Array.isArray(PRO.unlocked)?PRO.unlocked:[])])];
@@ -378,4 +378,29 @@ try {
   if (!ok(CFG.diff, 3)) CFG.diff = 1;
   if (!DURS.some((d) => d[0] === CFG.dur)) CFG.dur = 300;
   if (!THEMES[CFG.th]) CFG.th = 'stadyum';
+}
+
+// Kalıcı maç kondisyonu ile anlık depar enerjisi ayrı tutulur.
+const readiness=sp=>CL(Math.round(sp.fitness??100),30,100);
+const unavailable=sp=>(sp.injury||0)>0;
+const healthLabel=sp=>unavailable(sp)?'Sakat · '+sp.injury+' maç':'%'+readiness(sp);
+function recoverAfterMatch(participants,random=Math.random){
+ const used=new Map(participants.map(p=>[p.src,p]));
+ for(const sp of PRO.squad){
+   const p=used.get(sp);
+   if(!p){
+     sp.injury=Math.max(0,(sp.injury||0)-1);
+     sp.fitness=Math.min(100,readiness(sp)+24);
+     continue;
+   }
+   const start=readiness(sp);
+   const load=Math.max(0,start-(p.fit??start));
+   const loss=Math.round((p.gk?5:11)+load*.37);
+   sp.fitness=Math.max(30,start-((p.sub||S.off.includes(p))?Math.ceil(loss/2):loss));
+   const risk=.018+Math.max(0,75-sp.fitness)*.0025;
+   if(random()<risk)sp.injury=random()<.7?1:2;
+ }
+}
+function eligiblePair(a,b){
+ return (a.pos==='KL')===(b.pos==='KL');
 }
