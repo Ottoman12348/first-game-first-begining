@@ -54,3 +54,30 @@ function recordHTML(c) {
     ? `<p class="desc"><b>${c.games} maç</b> · ${c.g} gol · ${c.a} asist · ${c.sh} şut · ${c.pc} pas · ${c.tk} müdahale · ${c.sv} kurtarış</p>`
     : '';
 }
+
+// Her satır bir kulüp. Portre sırası başkan, teknik direktör ve kondisyoner.
+const clubPeople=[
+ ['Orhan Kaya','Sarp Alkan','Mert Tunç','Altyapı yatırımları','Patlayıcı kuvvet'],
+ ['Levent Ege','Fırat Aksu','Dario Sena','Genç yetenek taraması','Sprint tekniği'],
+ ['Ken Aydın','Deniz Tan','Emir Su','Futbol okulları','Çeviklik'],
+ ['İhsan Ak','Cem Ergin','Aras Kurt','Tesis geliştirme','Yüksek irtifa'],
+ ['Raj Dev','Kerem Gür','Rüzgar Can','Akademi bursları','Dayanıklılık'],
+ ['Kemal Şen','Bora Çelik','Can Sönmez','Spor teknolojisi','Maç sonrası toparlanma'],
+ ['Ferit Demir','Leon Arda','Barış Han','Yerel ortaklıklar','Kas gücü'],
+ ['Samir Nur','Okan Ekin','Tuna Dal','Uluslararası ağ','Denge ve esneklik']
+];
+let viewedClub=null;
+function clubView(){
+ const id=viewedClub??PRO.team,kit=KITS[id],people=clubPeople[id];
+ const roles=['Başkan','Teknik direktör','Kondisyoner'];
+ const skills=[people[3],identity(kit).name,people[4]];
+ const row=Math.floor(id/2)*100/3;
+ const table=PRO.tbl[id];
+ return `<section class="box clubDirectory"><div class="directoryTitle">
+ <h3>KULÜP REHBERİ</h3><select id="viewClub" aria-label="Kulüp seç">${KITS.map((k,i)=>`<option value="${i}" ${i===id?'selected':''}>${k.ad}${PRO.team===i?' • Senin kulübün':''}</option>`).join('')}</select></div>
+ <div class="groundArt" role="img" aria-label="${THEMES[kit.th].ad}" style="background-position:${id%2*100}% ${row}%"><strong>${THEMES[kit.th].ad}</strong></div>
+ <div class="figures"><span><b>${rankTbl().indexOf(id)+1}.</b>Sıra</span><span><b>${ptsOf(table)}</b>Puan</span><span><b>${table.g}</b>Galibiyet</span></div></section>
+ <section class="box staff"><h3>YÖNETİM VE TEKNİK EKİP</h3>${roles.map((role,i)=>`<article>
+ <i role="img" aria-label="${people[i]}" style="background-position:${(id%2*3+i)*20}% ${row}%"></i>
+ <div><small>${role}</small><strong>${people[i]}</strong><span>${skills[i]}</span></div></article>`).join('')}</section>`;
+}
