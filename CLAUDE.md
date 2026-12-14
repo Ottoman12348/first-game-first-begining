@@ -24,7 +24,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-14)
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
-- Oyuncular sayfasında 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
+- Futbolcum sayfasında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyeri ilk maçta seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
@@ -136,3 +136,5 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Tek oyunculu 3D maçta ekran dışındaki topun yönü gösteriliyor. Dolu kadroda paket önizlemesi ve takımda kontrol geçişi testleri eklendi.
 - 2026-12-14, Claude: İki talimat dosyasına commit’ten sonra GitHub’a gönderme (push) kuralı eklendi.
 - 2026-12-14, Codex: Normal maç seçenekleri Santra’ya taşındı. Ayarlar dört sekmeye ayrıldı, kamera açısı ve ses düzeyi eklendi.
+- 2026-12-14, Codex: Beş özgün oyuncu ve 16 portreyi 3D yüz dokularına bağladım. Santra, kadro, kariyer ve tekrarlar aynı yüz seçimini kullanıyor.
+- 2026-12-14, Codex: Yakın planda kaleci sakalını, örgü sıralarını, kıvırcık saçları ve yüz hizasını iyileştirdim.

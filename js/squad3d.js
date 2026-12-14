@@ -167,7 +167,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     }
     const eyes = [];
     if(ref){
-      const surface=faceSurface(T,ref);
+      const surface=faceSurface(T,ref,shared);
       root.add(surface);shirtList.push([surface,head]);
     }else{
     for (const s of [-1, 1]) {
@@ -230,17 +230,18 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     }
     }
     const beard=p.src?.look?.beard??([3,7,10,14].includes(id)||custom&&p.br===2);
+    const fullBeard=ref===matchFaces[0];
     if (beard) {
       for (let i = -9; i <= 9; i++) {
         const a = i / 7;
         round(
           hair,
           Math.sin(a) * 0.349,
-          -0.317 + 0.175 * a * a,
-          0.305 * Math.cos(a),
+          (fullBeard ? -.369 : -.331) + .17 * a * a,
+          (fullBeard ? .29 : .294) * Math.cos(a),
           0.088,
-          0.093,
-          0.075,
+          fullBeard ? .106 : .084,
+          fullBeard ? .098 : .07,
         );
       }
     }
@@ -252,15 +253,38 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     if (style !== 7) {
       go('ball', hair, 0, 0.18, -0.078, 0.492, 0.365, 0.423);
       round(hair, 0, 0.022, -0.205, 0.448, 0.373, 0.289);
-      const curls = [1, 2, 5, 9, 11].includes(style);
-      const count = curls ? 25 : 12;
+      const curls = [2,5,9,15].includes(style);
+      const braided = style===1||style===11;
+      const shortCut = style===8||style===14;
+      const count = braided||shortCut ? 0 : curls ? 24 : 12;
+      if(shortCut) go('ball',hair,0,.245,-.046,.467,.291,.445);
+      if(braided){
+        // Rounded rows follow the scalp and hang behind the ears.
+        for(let row=-3;row<=3;row++){
+          const x=row*.134,r=Math.sqrt(1-(x/.5)**2);
+          for(let j=0;j<8;j++){
+            const a=-.99+j*.4;
+            round(hair,x+.011*(j%2),.119+.416*r*Math.cos(a),-.03-.436*r*Math.sin(a),
+              .078,.085,.093);
+          }
+          for(let j=0;j<5;j++)
+            round(hair,x*(1.05+j*.045),.11-j*.09,-.45*r+.013*j,.07,.077,.066);
+        }
+      }
+      if(curls){
+        for(let i=0;i<18;i++){
+          const a=i*2.4,r=Math.sqrt(i/18);
+          round(hair,.346*r*Math.cos(a),.54-.1*r*r+rand()*.045,.31*r*Math.sin(a),
+            .102,.094,.107);
+        }
+      }
       for (let i = 0; i < count; i++) {
         const a = (2 * PI * i) / count;
         const short = [8, 14, 12].includes(style);
         const x = Math.sin(a),
           z = Math.cos(a);
-        const k = curls ? 0.1 + rand() * 0.075 : short ? 0.074 : 0.142;
-        const y = 0.235 + 0.09 * z + (curls ? rand() * 0.105 : 0);
+        const k = curls ? .075 + rand()*.048 : short ? .074 : .115;
+        const y = .26 + .105*z + (curls ? rand()*.088 : 0);
         go(
           curls ? 'soft' : 'detail',
           hair,
@@ -268,7 +292,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
           y,
           z * 0.335 - 0.02,
           k,
-          k * (curls ? 1 : 1.43),
+          k * (curls ? 1 : 1.26),
           k * 1.17,
           -0.3,
           a,
@@ -285,21 +309,19 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
             x,
             0.482 - 0.48 * x * x,
             mohawk ? i * 0.114 : 0.14,
-            0.124,
-            0.205 + rand() * 0.046,
+            .112,
+            .157 + rand()*.055,
             0.163,
             -0.68,
             0,
-            mohawk ? 0 : -0.69,
+            mohawk ? 0 : style===4 ? -1.02 : -.52,
           );
         }
       }
       if (style === 10) round(hair, 0, 0.47, -0.32, 0.237, 0.217, 0.208);
-      if (style === 11 || style === 1)
-        for (let i = -3; i <= 3; i++)
-          round(hair, i * 0.121, 0.035, -0.409 + 0.021 * i * i, 0.083, 0.322, 0.093);
+
     }
-    if (style === 5 || style === 15 || p.acc === 1)
+    if (style === 5 || style === 15 || (!ref&&p.acc === 1))
       go(
         'tube',
         style === 15 ? '#d21c25' : style === 5 ? '#efb731' : p.accC,
@@ -321,7 +343,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       hips = node(base),
       torso = node(hips),
       head = node(torso, 0, 0.73, 0);
-    const ref=!p.studio && !p.img && (S.mode==='quick'||S.mode==='practice'||S.mode==='demo')?matchFace(showcase?9:p.num,kit):null;
+    const ref=playerFace(p.src);
     const id = p.img ? -1 : ref?.hair??p.portrait??p.num%16,
       skin = p.src?.look?.skin || ref?.skin || headTones[id] || p.skin,
       hair = p.src?.look?.hair || ref?.tone || hairTones[id] || p.hair;

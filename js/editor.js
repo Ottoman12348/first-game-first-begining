@@ -48,23 +48,32 @@ function edClose(){
  $('#hub [data-a="face-ed"]')?.focus();
 }
 function edRender(){
- const p=ED.f,id=p.portrait??0,l=p.look;
+ const p=ED.f,id=p.portrait??0,l=p.look,ref=matchFaces[p.faceId];
  const choices=(field,list,current)=>`<div class="lookChoices">${list.map(([value,name])=>
    `<button class="mini" data-f="${field}" data-v="${value}" aria-pressed="${value===current}">${name}</button>`).join('')}</div>`;
  const colors=(field,palette,current)=>`<div class="palette">${palette.map(c=>
    `<button aria-label="${field} ${c}" data-f="${field}" data-v="${c}" style="background:${c}" aria-pressed="${c===current}"></button>`).join('')}</div>`;
- $('#edBody').innerHTML=`<h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16},(_,i)=>
-  `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&id===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
+ $('#edBody').innerHTML=`<h3>Öne çıkan yüzler</h3><div class="faceSet featuredFaces">${matchFaces.map((ref,i)=>
+  `<button aria-label="Yıldız ${i+1}" data-f="faceId" data-v="${i}" class="pickFace ${p.faceId===i?'active':''}"></button>`).join('')}</div>
+ <h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16},(_,i)=>
+  `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&p.faceId==null&&id===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
  <h3>Vücut</h3>${choices('build',builds.map((b,i)=>[i,b.name]),l.build??defaultBuild(p))}
- <h3>Ten</h3>${colors('skin',[...new Set([headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||headTones[id])}
+ <p class="desc">Ten, sakal veya ifade değiştirildiğinde düzenlenebilir 3D yüze geçilir. Orijinal yüze dönmek için portreyi yeniden seç.</p><h3>Ten</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}
  <h3>Saç modeli</h3>${choices('style',[[0,'Dikenli'],[1,'Örgü'],[2,'Kıvırcık'],[8,'Kısa'],[10,'Topuz'],[7,'Saçsız']],l.style??id)}
- <h3>Saç ve sakal</h3>${colors('hair',[...new Set([hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2'])].filter(Boolean),l.hair||hairTones[id])}
+ <h3>Saç ve sakal</h3>${colors('hair',[...new Set([ref?.tone||hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2'])].filter(Boolean),l.hair||ref?.tone||hairTones[id])}
  ${choices('beard',[[0,'Tıraşlı'],[1,'Sakallı']],l.beard??Number([3,7,10,14].includes(id)))}
  <h3>Gülümseme</h3>${choices('smile',[[0,'Ciddi'],[1,'Hafif'],[2,'Neşeli']],l.smile??Number(id%3!==2))}
  <h3>Göz ve ifade</h3>${colors('eyes',['#503127','#215469','#357551','#897236'],l.eyes||(id%4===0?'#215469':'#503127'))}
  ${choices('brow',[[.11,'Sakin'],[.28,'Kararlı'],[.42,'Hırslı']],l.brow??(id%3===1?.11:.28))}`;
- if(world3D)for(const button of document.querySelectorAll('.faceSet button')){
-   paintHead(button,{...p,img:null,portrait:+button.dataset.v,look:undefined},myKit());
+ for(const button of document.querySelectorAll('.faceSet button')){
+   if(!world3D){
+     if(button.dataset.f==='faceId')button.style.background='url('+matchSources[button.dataset.v]+') top center / 200%';
+     continue;
+   }
+   const value=+button.dataset.v;
+   const sample={...p,img:null,faceId:null,portrait:value,look:undefined};
+   if(button.dataset.f==='faceId')assignReference(sample,value);
+   paintHead(button,sample,myKit());
  }
  $('#edViews').hidden=!world3D;
  $('#edInfo').textContent=!world3D?'3D önizleme için WebGL gerekli.':clubModels.has(modelKey(myKit(),p.no))?'Sahada özel GLB etkin. Bu tasarımı kullanmak için kadrodan GLB’yi kaldır.':'';
@@ -73,7 +82,7 @@ function edRender(){
 // Küçük portreler maçtaki aynı iskeletten üretilir.
 const portraitCache=new Map();
 function miniPortrait(sp,kit){
- const key=JSON.stringify([sp.portrait,sp.look,kit.k,sp.acc,sp.accC,sp.pos==='KL']);
+ const key=JSON.stringify([sp.portrait,sp.faceId,sp.look,kit.k,sp.acc,sp.accC,sp.pos==='KL']);
  if(!portraitCache.has(key)){
    const canvas=document.createElement('canvas');
    canvas.width=canvas.height=100;
@@ -103,8 +112,10 @@ $('#edBody').onclick=e=>{
  const btn=e.target.closest('[data-f]');
  if(!btn||!ED)return;
  const {f,v}=btn.dataset;
- if(f==='portrait'){
+ if(f==='faceId'||f==='portrait'){
+   ED.f.faceId=null;
    ED.f.portrait=+v; ED.f.img=null; ED.f.look={};
+   if(f==='faceId')assignReference(ED.f,+v);
  }else ED.f.look[f]=v.startsWith('#')?v:+v;
  edRender();
 };
@@ -116,6 +127,7 @@ $('#edViews').onclick=e=>{
  edPreview();
 };
 $('#edRnd').onclick=()=>{
+ ED.f.faceId=null;
  ED.f.portrait=Math.floor(Math.random()*16);
  ED.f.img=null;
  ED.f.look={build:Math.floor(Math.random()*4),hair:pick(hairTones)};
