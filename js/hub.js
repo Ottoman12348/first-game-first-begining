@@ -412,9 +412,11 @@ $('#hubIn').onclick = (e) => {
       p = PACKS[k];
     if (p) {
       const np = rollPack(k);
-      if(PRO.squad.length<SQMAX)PRO.squad.push(np);
+      if(PRO.squad.length<SQMAX){
+        PRO.squad.push(np);
+        HSEL = PRO.squad.length - 1;
+      }
       HNEW = np;
-      HSEL = PRO.squad.length - 1;
       openingTier = k;
       $('#hub').scrollTop = 0;
     }

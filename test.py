@@ -49,6 +49,14 @@ for(let id=0;id<3;id++){
  if(PRO.coins!==0||PRO.squad.length!==size+1||document.querySelector('#reward'))throw Error('duplicate');
 }
 G.newPro(0);G.openHub();
+while(PRO.squad.length<SQMAX)PRO.squad.push(rollPack(0));
+goPage('market');
+const beforePreview=JSON.stringify(PRO);
+document.querySelector('[data-p="2"]').click();
+document.querySelector('#skipReward').click();
+if(!document.querySelector('#reward').textContent.includes('ÖNİZLEME')||JSON.stringify(PRO)!==beforePreview)throw Error('full squad');
+document.querySelector('[data-a=keep]').click();
+G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
  G.startCareer();
@@ -152,6 +160,9 @@ goPage('league');if(document.querySelectorAll('.rounds li').length!==14)throw Er
 const level=document.querySelector('#careerDifficulty');
 level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
 G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
+const teamState=__S(),teamPlayers=teamState.T[0].pl;
+teamState.ctrl=teamPlayers[1];switchCtrl();
+if(teamState.solo||teamState.ctrl===teamPlayers[1])throw Error('team switch');
 __S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
 document.querySelector('[data-plan="1"]').click();

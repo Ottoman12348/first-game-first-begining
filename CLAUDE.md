@@ -73,6 +73,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Her değişiklikten sonra aşağıdaki "Son değişiklikler" bölümüne tarih, "Claude" ve kısa açıklama içeren bir satır ekle.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
 - Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
+- Commit’ten sonra `git push` ile GitHub’a da gönder. Kullanıcı değişikliklerin GitHub’da görünmesini istiyor. Gönderim başarısız olursa kullanıcıya sade bir dille söyle.
 
 ## Son değişiklikler
 - 2026-12-13, Claude: Codex ile ortak çalışma için `AGENTS.md` eklendi, bu bölüm oluşturuldu.
@@ -132,3 +133,5 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Yüz seçimleri, market ve oyuncu kartları 3D modelle eşleştirildi. Üç ağız ifadesi eklendi.
 - 2026-12-14, Codex: Kariyer dizilişinde de maç modeli kullanılıyor. WebGL kapalıyken eski çizim gövde yerine yalnızca portre gösteriliyor.
 - 2026-12-14, Codex: Oyuncu ve takım kariyerlerinin kayıtları, ekranları, kamera ve kontrolleri ayrıldı. Sınırsız altın ve dolu kadroda paket önizleme eklendi.
+- 2026-12-14, Codex: Tek oyunculu 3D maçta ekran dışındaki topun yönü gösteriliyor. Dolu kadroda paket önizlemesi ve takımda kontrol geçişi testleri eklendi.
+- 2026-12-14, Claude: İki talimat dosyasına commit’ten sonra GitHub’a gönderme (push) kuralı eklendi.
