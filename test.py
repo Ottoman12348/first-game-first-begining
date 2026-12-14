@@ -8,6 +8,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
 let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
+const rail=document.querySelector('#facesRail');
+if(rail.children.length!==5)throw Error('showcase');
+rail.lastChild.click();
+if(document.querySelector('#starPlayer').src!==matchSources[0])throw Error('keeper');
 document.querySelector('#clubs').click();
 for(let i=0;i<8;i++){
  board.querySelector('[data-team="'+i+'"]').click();
@@ -19,6 +23,17 @@ board.querySelector('[data-shape="1"]').click();
 board.querySelector('[data-cmd="save"]').click();
 if(quickRoster(7).xi[0]!==reserve||quickRoster(7).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
+const packList=document.querySelector('.pks');
+if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
+for(let id=0;id<3;id++){
+ PRO.coins=PACKS[id].cost;
+ renderHub();
+ const size=PRO.squad.length;
+ document.querySelector('.pk [data-p="'+id+'"]').click();
+ if(PRO.coins!==0||PRO.squad.length!==size+1)throw Error('pack '+id);
+ document.querySelector('[data-a=keep]').click();
+}
+G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
  G.startCareer();
