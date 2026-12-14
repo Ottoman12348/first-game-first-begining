@@ -125,29 +125,33 @@ function plan(t, dt) {
         dy = FH / 2 - own.y,
         d = HY(dx, dy) || 1,
         dd = HY(p.x - own.x, p.y - own.y);
-      if (
-        p === presser &&
-        !hum &&
-        dd > 1.7 &&
-        dd < 2.6 &&
-        p.rec <= 0 &&
-        p.slide <= 0 &&
-        p.tcd <= 0 &&
-        !own.gk &&
-        Math.random() < dt * 0.36
-      ) {
-        p.slide = 0.35;
-        p.sdx = (own.x - p.x) / dd;
-        p.sdy = (own.y - p.y) / dd;
-        p.tcd = 2;
+      if (p === presser && !humNear && p.lunge <= 0 && p.slide <= 0 && aiTackle(p, own, dt, hum)) continue;
+      if (p === cover || humNear) {
+        const off = p === cover ? 6 : 3.2;
+        seekTo(p, own.x + (dx / d) * off + own.vx * 0.25, own.y + (dy / d) * off + own.vy * 0.25, dd > 6 ? 1.15 : 1);
         continue;
       }
-      const off =
-        p === cover || humNear ? (p === cover ? 6 : 3.2) : (dd > 3 ? 1.6 : 0.9) - (t.style.press || 0);
+      // Oyalama: kale tarafında 1,15 m mesafede durur, hücumcunun yanal hareketini izler ve küçük yan adımlar atar.
+      const off = (dd > 3 ? 1.5 : 1.15) - (t.style.press || 0) * 0.5,
+        sh = dd < 3 ? Math.sin(S.time * 4.2 + p.i * 1.7) * 0.45 : 0;
+      let ux = dx / d,
+        uy = dy / d;
+      // Hücumcu topu gövdesiyle saklıyorsa savunmacı yanından dolaşıp topun olduğu tarafa geçer.
+      if (dd < 3.2) {
+        const bl = HY(b.x - own.x, b.y - own.y) || 1,
+          bx = (b.x - own.x) / bl,
+          by = (b.y - own.y) / bl;
+        if (ux * bx + uy * by < 0.3) {
+          const L = HY(ux + bx * 1.6, uy + by * 1.6) || 1;
+          ux = (ux + bx * 1.6) / L;
+          uy = (uy + by * 1.6) / L;
+        }
+        p.jkF = S.time + 0.15;
+      }
       seekTo(
         p,
-        own.x + (dx / d) * off + own.vx * 0.25,
-        own.y + (dy / d) * off + own.vy * 0.25,
+        own.x + ux * off + own.vx * 0.3 - uy * sh,
+        own.y + uy * off + own.vy * 0.3 + ux * sh,
         dd > 6 ? 1.15 : 1,
       );
       continue;
@@ -227,6 +231,76 @@ function plan(t, dt) {
   }
 }
 
+/* Pres yapan savunmacı müdahale kararı verir. Hareket başladıysa true döner.
+   Yakın mesafede beklediği süre dolunca ayak uzatır. Hücumcu koşarken yandan ya da önden gelip top ondan
+   önce ulaşılabilir durumdaysa kayar. Bekleme süresi zorluk ve savunma puanına göre değişir. */
+function aiTackle(p, own, dt, hum) {
+  const b = S.ball;
+  if (S.phase !== 'live' || own.gk || own.dash > 0 || p.tcd > 0 || p.rec > 0 || p.stun > 0) {
+    p.jk = 0;
+    return false;
+  }
+  const cpu = cpuT(p.t),
+    dd = HY(p.x - own.x, p.y - own.y),
+    db = HY(p.x - b.x, p.y - b.y),
+    osp = HY(own.vx, own.vy);
+  // Kayarak müdahale (insan takımın oyuncuları kaymaz, faul riski kullanıcıya kalsın).
+  if (!hum && osp > 3 && p.slide <= 0) {
+    const bx = b.x + own.vx * 0.2,
+      by = b.y + own.vy * 0.2,
+      d = HY(bx - p.x, by - p.y),
+      cd = HY(own.x + own.vx * 0.2 - p.x, own.y + own.vy * 0.2 - p.y);
+    // Top hücumcunun gövdesinden önce ayağa gelmeli; arkadan kayış faul olur.
+    if (d > 1.3 && d < 3.3 && cd > d + 0.2) {
+      const box = inBox(p.t, own.x, own.y),
+        rate = (box ? 0.3 : 1.1) * (0.6 + p.def * 0.6) * (cpu ? 1 + S.D.tack * 2 : 1);
+      if (Math.random() < dt * rate) {
+        startSlide(p, (bx - p.x) / d, (by - p.y) / d, false);
+        p.tcd = 2;
+        p.jk = 0;
+        return true;
+      }
+    }
+  }
+  if (dd > 2.3) {
+    p.jk = 0;
+    return false;
+  }
+  p.jk = (p.jk || 0) + dt;
+  if (p.jw == null) p.jw = R(0.25, 0.75) * (cpu ? S.D.react / 0.36 : 1) * (1.2 - p.def * 0.4);
+  // Duran oyuncuya ve kendi kalesine 30 m'den yakın hücumcuya daha çabuk girer.
+  const danger = HY(ownGoalX(p.t) - own.x, FH / 2 - own.y) < 30,
+    wait = p.jw * (osp < 1.5 ? 0.6 : 1) * (danger ? 0.65 : 1);
+  if (p.jk > wait && db < 1.9) {
+    startLunge(p);
+    p.jw = null;
+    return true;
+  }
+  return false;
+}
+/* Top taşıyan bilgisayar oyuncusu rakip ayak uzattığında ya da kaydığında yana çalımla kaçmayı dener. */
+function aiDodge(p) {
+  if (S.phase !== 'live' || S.time < (p.nextCut || 0)) return false;
+  for (const q of other(p.t).pl) {
+    if (!(q.lunge > 0 || q.slide > 0) || HY(q.x - p.x, q.y - p.y) > 2.8) continue;
+    p.nextCut = S.time + 0.6;
+    if (Math.random() > 0.1 + p.drb * 0.3) return false;
+    const ax = p.x - q.x,
+      ay = p.y - q.y,
+      L = HY(ax, ay) || 1,
+      // Rakibin geliş yönüne dik, kaleye yakın tarafa kaç.
+      side = (-ay / L) * p.t.dir >= 0 ? 1 : -1,
+      px = (-ay / L) * side,
+      py = (ax / L) * side;
+    p.vx = (p.t.dir * 0.45 + px * 0.9) * p.spd;
+    p.vy = py * 0.9 * p.spd;
+    p.nextCut = S.time + 1.6 - p.drb * 0.5;
+    p.cutUntil = S.time + 0.22;
+    dust(p.x, p.y, 4);
+    return true;
+  }
+  return false;
+}
 function aiCarrier(p, dt) {
   const t = p.t,
     b = S.ball;
@@ -234,6 +308,9 @@ function aiCarrier(p, dt) {
     aiGK(p, dt);
     return;
   }
+  // Vuruş başladı: ayak topa değene kadar bekle.
+  if (p.strike) return;
+  if (aiDodge(p)) return;
   if (S.phase === 'restart') {
     p.dvx = p.dvy = 0;
     if (S.rest.time > 1 + S.D.react) restartAction(p);
@@ -333,17 +410,30 @@ function aiCarrier(p, dt) {
   // Savunmacı şut yolunu kapatıyorsa önce uygun koşuyu ara.
   const blocked = laneOpen(p.x, p.y, gx, gy, other(t)) < 1.25;
   if (e && e.s > 1.05 && dg > 8 && (blocked || ang > 0.75 || pr > 0.55) && aOf(t, e.q.x) > aOf(t, p.x)) {
-    aiKick(p, e.q.x, e.q.y, () => doPass(p, e.thr ? 'through' : 'short', e.q), e.q);
+    aiKick(p, e.q.x, e.q.y, () => doPass(p, e.kind, e.q), e.q);
     return;
   }
   if (dg < 14 && ang < 1.3) {
-    aiKick(p, gx, gy, () => doShoot(p, R(0.45, 0.8), null));
-    return;
+    // Önü kapalıysa ve kaleye daha yakın, boş bir arkadaş varsa ona çevirir; yoksa vurur.
+    if (blocked && e && e.kind === 'short' && e.s > 0.3) {
+      const qd = HY(gx - e.q.x, gy - e.q.y);
+      if (qd < dg + 2 && laneOpen(e.q.x, e.q.y, gx, gy, other(t)) > 1.6 && nearOppD(e.q) > 2.5) {
+        aiKick(p, e.q.x, e.q.y, () => doPass(p, 'short', e.q), e.q);
+        return;
+      }
+    }
+    // Baskı altında ve açı darken her fırsatta vurmaz, bir an daha topu sürer.
+    if (!(pr > 0.7 && ang > 0.8 && Math.random() < 0.5)) {
+      aiKick(p, gx, gy, () => doShoot(p, R(0.45, 0.8), null));
+      return;
+    }
   }
+  // Uzaktan şut: önce ileri pas ya da çalım düşünülür. Uzak şutçu tipler daha sık dener.
   if (
-    dg < (A.lng ? 33 : 26) &&
-    ang < (A.lng ? 1.1 : 0.9) &&
-    Math.random() < (pr > 0.5 ? 0.35 : 0.55) + (A.lng ? 0.15 : 0)
+    dg < (A.lng ? 30 : 23) &&
+    ang < (A.lng ? 1 : 0.85) &&
+    !(e && e.s > 0.7 && aOf(t, e.q.x) > aOf(t, p.x) + 0.04 && Math.random() < 0.6) &&
+    Math.random() < (dg < 18 ? 0.5 : 0.28) * (pr > 0.5 ? 0.7 : 1) + (A.lng ? 0.15 : 0)
   ) {
     aiKick(p, gx, gy, () => doShoot(p, R(0.6, 0.95), null));
     return;
@@ -372,7 +462,7 @@ function aiCarrier(p, dt) {
     if (A.drb) want *= 0.45;
     if (A.pas) want = Math.min(0.8, want * 1.6 + 0.06);
     if (e.s > (A.drb ? 1.9 : 1.4) || (e.s > 0.2 && Math.random() < want)) {
-      aiKick(p, e.q.x, e.q.y, () => doPass(p, e.thr ? 'through' : 'short', e.q), e.q);
+      aiKick(p, e.q.x, e.q.y, () => doPass(p, e.kind, e.q), e.q);
       return;
     }
   }

@@ -237,7 +237,7 @@ function drawPlayer(p) {
       rr(sx - 25, ty - 23 - 14, Math.max(2, 50 * c), 7, 3);
       ctx.fill();
       txt(
-        ps ? (p.pk === 'KeyD' ? 'PAS' : 'ARA PAS') : 'ŞUT',
+        ps ? (p.pk === 'KeyD' ? 'PAS' : 'ORTA') : 'ŞUT',
         sx,
         ty - 44,
         '900 11px Nunito,sans-serif',
@@ -562,7 +562,7 @@ function hud() {
           : p.pch > 0
             ? p.pk === 'KeyD'
               ? 'Pas'
-              : 'Ara pas'
+              : 'Orta'
             : plans[S.plan + 1] + ' · ' + (p.nextCut > S.time ? 'Çalım beklemede' : 'Çalım hazır'),
         x + 22,
         y + 68,
@@ -595,7 +595,7 @@ function hud() {
     const L = [
       ['Oklar', 'hareket'],
       ['D', 'pas (tut: güç)'],
-      ['E', 'ara pas'],
+      ['E', 'orta'],
       ['S', 'şut / kay'],
       ['A', 'plase'],
       ['C', 'yerden'],

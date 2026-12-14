@@ -45,14 +45,17 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
-- Kayarak müdahalede topa ulaşmadan rakibe temas faul, ceza alanında penaltı.
+- **Müdahale:** bilgisayar savunmacısı kale tarafında yan adımlarla oyalar, sonra ayak uzatır (`aiTackle`, `startLunge`). Kaçırırsa kısa süre dengesiz kalır, hücumcu çalımla kaçabilir (`aiDodge`). Bilgisayar oyuncuları topu yalnızca görünür hamleyle ya da koşan hücumcu gövdelerine çarpınca alır; temasla kapma kullanıcının oyuncusu ve kaleci için kalır. Kullanıcı D ile 2 m'den yakın rakibe ayak uzatır.
+- Kayarak müdahale (`startSlide`) hıza göre uzar, insan oyuncuda topa doğru yön düzeltmesi var. Topa ulaşmadan rakibe temas faul, ceza alanında penaltı.
 - Kaleye 30 m'den yakın serbest vuruşta savunan takım 2-3 kişilik baraj kurar, baraj vuruşta zıplar. Taç iki elle baş üstünden atılır.
 - Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
 - Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
-- **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca vuruş animasyonu başlıyor, oyuncu yavaşlıyor ama durmuyor.
+- **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
+  - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
   - A plase, C yerden şut, Boşluk yönlü çalım. Pas hedefi güç ve pas türüne göre gösterilir.
-  - Ara pas `thrPlan` ile boş alanı arar; `laneRisk` pas yolunun riskini ölçer.
+  - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
+  - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
 - Top sürme adımla eşleşir. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
@@ -63,7 +66,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **Kondisyon** yalnızca Shift ile depar atınca azalır.
 
 ## Kullanıcının tercihleri
-- Yapay zekâ ileri oynamalı: orta sahada geri pas yok, pas boş alana değil arkadaşa gitmeli, şuttan önce çalım ya da ara pas denemeli.
+- Yapay zekâ ileri oynamalı: orta sahada geri pas yok, pas boş alana değil arkadaşa gitmeli, şuttan önce çalım ya da ileri pas denemeli. Ara pas istemiyor; ileride oyunculara özel yetenek eklenecek.
 - Yaptığın her değişikliği tarayıcıda gerçekten test et, sonucu sayılarla anlat.
 - Görselleri ileride kullanıcı başka bir yapay zekâya ürettirip getirecek.
 
@@ -140,3 +143,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Beş özgün oyuncu ve 16 portreyi 3D yüz dokularına bağladım. Santra, kadro, kariyer ve tekrarlar aynı yüz seçimini kullanıyor.
 - 2026-12-14, Codex: Yakın planda kaleci sakalını, örgü sıralarını, kıvırcık saçları ve yüz hizasını iyileştirdim.
 - 2026-12-14, Codex: Her güncellemede oyun dosyasının bağlantısını gösterme kuralını iki talimat dosyasına ekledim.
+- 2026-12-14, Claude: Ara pas kaldırıldı, E orta oldu. Savunmacı artık donmuyor: oyalıyor, ayak uzatıyor, topu saklayan oyuncunun yanından dolaşıyor. Şutta top ayak değdiği anda çıkıyor. Kayma, pas yön düzeltmesi ve havadan pasın göğüsle alınması geliştirildi. İnsan pası %70'ten %80'e çıktı.

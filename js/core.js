@@ -303,7 +303,7 @@ const TYPES = {
     b: { sc: 0.97, leg: 0.97, w: 0.95, hd: 1.03 },
     st: { pas: 10, hiz: -2 },
     ai: { pas: 1 },
-    d: 'Oyunu yönetir, ara pas ustası',
+    d: 'Oyunu yönetir, pas ustası',
     f: { hs: [4, 5, 0] },
   },
   motor: {
