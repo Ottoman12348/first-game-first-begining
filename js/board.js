@@ -27,7 +27,9 @@ function quickRoster(id,off=8){
  const squad=genSquad(rng,shufR(NAMES,rng).slice(0,12),off);
  const saved=CFG.lineups?.[id];
  const valid=saved?.xi?.length===7&&new Set(saved.xi).size===7&&saved.xi.every((n,i)=>squad[n]?.pos===SLOTPOS[i]);
- return {id,squad,kit:KITS[id],xi:valid?[...saved.xi]:autoXI(squad),shape:shapes[saved?.shape]?saved.shape:0,selected:null};
+ const xi=valid?[...saved.xi]:autoXI(squad);
+ dressQuickSquad(squad,autoXI(squad),id);
+ return {id,squad,kit:KITS[id],xi,shape:shapes[saved?.shape]?saved.shape:0,selected:null};
 }
 function openQuick(id){
  draft=quickRoster(id);
@@ -71,11 +73,7 @@ function renderBoard(message = '') {
   modelControls(p);
   for(const c of board.querySelectorAll('canvas.por')){
     const sp=draft.squad[+c.dataset.s.slice(1)];
-    const ref=draft.id==null?null:matchFace(sp.no,draft.kit);
-    if(!ref){porDraw(c,sp,draft.kit);continue}
-    const div=document.createElement('div');
-    div.style.cssText='width:60px;height:56px;border-radius:10px;background:center top / '+(sp.no===1?165:120)+'px auto no-repeat';
-    div.style.backgroundImage='url('+ref.image.src+')';c.replaceWith(div);
+    porDraw(c,sp,draft.kit);
   }
 }
 function swapCards(a, b) {

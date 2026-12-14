@@ -26,6 +26,7 @@ document.querySelector('#closeSettings').click();
 document.querySelector('#clubs').click();
 for(let i=0;i<8;i++){
  board.querySelector('[data-team="'+i+'"]').click();
+ if(new Set(draft.xi.map(j=>draft.squad[j].faceId).filter(n=>n!=null)).size<4)throw Error('faces');
  if(draft.id!==i||board.querySelectorAll('[data-player]').length!==12)throw Error('club '+i);
 }
 const reserve=draft.xi.includes(7)?0:7;
@@ -116,7 +117,10 @@ CFG.th='stadyum';G.openHub();
 let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
 goPage('players');document.querySelector('[data-a=face-ed]').click();
+document.querySelector('[data-f=faceId][data-v="0"]').click();
+if(playerFace(ED.f)!==matchFaces[0])throw Error('keeper face');
 document.querySelector('[data-f=portrait][data-v="11"]').click();
+if(playerFace(ED.f)!==faceTiles[11])throw Error('tile');
 document.querySelector('[data-f=build][data-v="2"]').click();
 document.querySelector('[data-f=beard][data-v="1"]').click();
 document.querySelector('#edSave').click();
