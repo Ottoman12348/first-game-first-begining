@@ -225,3 +225,12 @@
 .staff article span{font-size:13px;color:#b3cee5}
 .historyBox{grid-column:1/-1}
 .historyBox summary{cursor:pointer}
+
+.starterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.starterGrid button{display:block;text-align:left;background:#1d3d5d;min-height:54px;border:2px solid transparent;border-radius:12px;padding:7px 10px;font-size:13px}
+.starterGrid b{margin-right:4px}
+#edit .starterGrid button small{display:block;margin-top:3px;opacity:.82}
+.starterGrid [aria-pressed=true]{background:#65edca;color:#052d37}
+#edit .edl h2{font-size:clamp(19px,3vw,27px)}
+#edit .edb button{font-size:clamp(12px,1.8vw,16px);padding:10px 5px}
+#edit .edr{padding:0 10px 12px 4px}

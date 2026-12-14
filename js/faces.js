@@ -23,9 +23,8 @@ const faceTiles=[
 }));
 function playerFace(sp){
  if(!sp||sp.img)return null;
- // Custom facial features are built from the editable eye, brow and mouth meshes.
- if(['skin','beard','eyes','smile','brow'].some(k=>sp.look?.[k]!=null))return null;
- return matchFaces[sp.faceId]||faceTiles[sp.portrait];
+ return matchFaces[sp.faceId]||faceTiles[sp.portrait]||faceTiles[0];
+
 }
 function assignReference(sp,i){
  sp.faceId=i;
@@ -38,7 +37,7 @@ function dressQuickSquad(squad,xi,id){
  for(let i=0;i<4;i++)assignReference(squad[xi[positions[(i+id)%6]]],1+(i+id)%4);
 }
 const faceMaps=new Map();
-function faceSurface(T,ref,shared){
+function faceSurface(T,ref,shared,skin){
  let map=faceMaps.get(ref);
  if(!map){
    const canvas=document.createElement('canvas');
@@ -75,6 +74,24 @@ function faceSurface(T,ref,shared){
    pos.setXYZ(i,x*.469,y*.488,pos.getZ(i)*.45);
  }
  const m=new T.Mesh(geo,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+ // Recolour only warm skin pixels. Keep the original eyes, teeth, shading and expression.
+ if(skin!==ref.skin){
+   const base=new T.Color(ref.skin),target=new T.Color(skin);
+   m.material.onBeforeCompile=shader=>{
+     shader.uniforms.baseSkin={value:base};
+     shader.uniforms.newSkin={value:target};
+     shader.fragmentShader='uniform vec3 baseSkin, newSkin;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       #include <map_fragment>
+       vec3 c=diffuseColor.rgb;
+       float amount=smoothstep(.025,.13,c.r-c.b)*smoothstep(.015,.075,c.r);
+       amount*=1.-smoothstep(.32,.65,c.b/max(.01,c.r));
+       amount*=smoothstep(-.02,.08,c.g-c.b);
+       float light=dot(c,vec3(.3,.6,.1))/max(.015,dot(baseSkin,vec3(.3,.6,.1)));
+       vec3 tint=newSkin*pow(max(.001,light),.78);
+       diffuseColor.rgb=mix(c,tint,amount*.92);
+     `);
+   };
+ }
  m.matrixAutoUpdate=false;
  return m;
 }

@@ -167,7 +167,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     }
     const eyes = [];
     if(ref){
-      const surface=faceSurface(T,ref,shared);
+      const surface=faceSurface(T,ref,shared,skin);
       root.add(surface);shirtList.push([surface,head]);
     }else{
     for (const s of [-1, 1]) {
