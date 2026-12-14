@@ -1,0 +1,62 @@
+'use strict';
+const settingsDialog=$('#settings'),quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const controls={
+ ArrowUp:'Yukarı',ArrowDown:'Aşağı',ArrowLeft:'Sol',ArrowRight:'Sağ',
+ KeyD:'Pas / pres',KeyE:'Ara pas / orta',KeyS:'Şut / müdahale',KeyA:'Plase',KeyC:'Yerden şut',
+ Space:'Çalım',KeyQ:'Oyuncu değiştir',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
+};
+const assigned=action=>CFG.bindings?.[action]||action;
+function keyLabel(action){
+ const k=assigned(action);
+ return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Boşluk',ShiftLeft:'Shift'})[k]||k.replace(/^(Key|Digit)/,'');
+}
+function gameCode(code){
+ if(code==='ShiftRight')code='ShiftLeft';
+ return Object.keys(controls).find(action=>assigned(action)===code)||
+   (Object.hasOwn(controls,code)?'Unbound':code);
+}
+let waiting=null;
+function renderKeys(note='Değiştireceğin komutu seç ve yeni tuşa bas.'){
+ $('#keyNote').textContent=note;
+ $('#keyGrid').innerHTML=Object.entries(controls).map(([code,label])=>
+   `<button data-bind="${code}">${label}<kbd>${waiting===code?'…':keyLabel(code)}</kbd></button>`).join('');
+}
+$('#keyGrid').onclick=e=>{
+ const button=e.target.closest('[data-bind]');
+ if(!button)return;
+ waiting=button.dataset.bind;
+ renderKeys(controls[waiting]+' için tuşa bas. Esc ile vazgeçebilirsin.');
+};
+window.addEventListener('keydown',e=>{
+ if(!settingsDialog.open||!waiting)return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ if(e.repeat)return;
+ if(e.code==='Escape'){waiting=null;renderKeys();return}
+ const code=e.code==='ShiftRight'?'ShiftLeft':e.code;
+ if(!/^(Key[A-Z]|Digit[0-9]|Space|ShiftLeft|Arrow(Left|Right|Up|Down))$/.test(code)){
+   renderKeys('Harf, sayı, yön tuşu, Shift veya Boşluk seç.');return;
+ }
+ const other=Object.keys(controls).find(k=>assigned(k)===code);
+ CFG.bindings??={};
+ if(other)CFG.bindings[other]=assigned(waiting);
+ CFG.bindings[waiting]=code;
+ const msg=other&&other!==waiting?controls[waiting]+' ile '+controls[other]+' tuşları yer değiştirdi.':'Tuş kaydedildi.';
+ save();waiting=null;renderKeys(msg);
+},true);
+$('#defaults').onclick=()=>{waiting=null;CFG.bindings={};save();renderKeys()};
+function settingsPage(id){
+ waiting=null;
+ for(const b of settingsDialog.querySelectorAll('[data-page]')){
+  const selected=b.dataset.page===id;
+  b.setAttribute('aria-pressed',String(selected));
+  $('#'+b.dataset.page).hidden=!selected;
+ }
+ renderKeys();
+ settingsDialog.scrollTop=0;
+}
+for(const b of settingsDialog.querySelectorAll('[data-page]'))b.onclick=()=>settingsPage(b.dataset.page);
+$('#preferences').onclick=()=>{settingsPage('setup');settingsDialog.showModal()};
+$('#closeSettings').onclick=()=>settingsDialog.close();
+$('#cycle').checked=CFG.cycle!==false&&!quietMotion.matches;
+$('#cycle').onchange=e=>{CFG.cycle=e.target.checked;save()};

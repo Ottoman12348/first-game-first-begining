@@ -26,35 +26,33 @@
   <div class="league">SÜPER LİG &nbsp; / &nbsp; 7 × 7 &nbsp; / &nbsp; 3D</div><h1>Süper <em>Ayak</em></h1>
 
   <button class="go2" id="toHub">Kariyer<small id="hubSub">Takımını kur, oyuncularını geliştir, kupayı kazan</small></button>
-  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
   <div class="actions"><button id="start" class="go">Hızlı maç</button><button id="practice" class="go">Antrenman</button></div>
   <button id="clubs"><span>Takım kadroları<small>8 kulüp · Diziliş ve ilk 7</small></span><b>↗</b></button>
-  <div id="fixture"></div>
-  <details id="setup"><summary>Takımlar ve maç ayarları</summary>
-  <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
+  <button id="preferences"><span>⚙　Ayarlar</span><small>Maç · Tuşlar · Görüntü ve ses</small></button>
+ </div>
+</div>
+<dialog id="settings" aria-labelledby="settingsTitle">
+ <header><h2 id="settingsTitle">Ayarlar</h2><button id="closeSettings" class="mini">Geri dön</button></header>
+ <nav><button data-page="setup">Maç</button><button data-page="controls">Tuşlar</button><button data-page="options">Görüntü ve ses</button><button data-page="records">Kayıtlar</button></nav>
+ <section id="setup">  <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
   <div><div class="lab">Rakip</div><div class="teams" id="opps"></div></div>
   <div><div class="lab">Zorluk</div><div class="seg" id="diff"></div></div>
   <div><div class="lab">Maç süresi</div><div class="seg" id="dur"></div></div>
   <div><div class="lab">Saha (kariyerde açılır)</div><div class="ths" id="ths"></div></div>
-  <button class="go" id="launch">Maça başla</button></details>
-  <details><summary>Görüntü ve ses</summary>
-   <div class="lab">Kamera</div><div class="seg" id="zoom"></div>
+  <button class="go" id="launch">Maça başla</button></section>
+ <section id="controls" hidden>
+ <p id="keyNote" role="status">Değiştireceğin komutu seç ve yeni tuşa bas.</p>
+ <div id="keyGrid"></div><button class="mini" id="defaults">Varsayılan tuşlara dön</button>
+ </section>
+ <section id="options" hidden>   <div class="lab">Kamera</div><div class="seg" id="zoom"></div>
    <label><input type="checkbox" id="sound"> Maç sesleri</label>
    <label><input type="checkbox" id="tips"> Tuş ipuçları</label>
-  </details>
-  <details><summary>Kontroller ve antrenman</summary>
-  <div class="keys">
-   <div class="lab">Kontroller</div>
-   <kbd>←↑↓→</kbd> hareket · <kbd>Shift</kbd> koş<br>
-   <kbd>D</kbd> pas · <kbd>E</kbd> ara pas / orta · <kbd>S</kbd> şut — hepsinde basılı tut, güç dolar<br>
-   <kbd>A</kbd> plase · <kbd>C</kbd> yerden şut · <kbd>Boşluk</kbd> yönlü çalım<br>
-   Topsuzken <kbd>S</kbd> kayarak müdahale, <kbd>D</kbd> basılı pres, <kbd>Q</kbd> oyuncu değiştir<br>
-   <kbd>V</kbd> kamera · <kbd>P</kbd> mola · <kbd>M</kbd> ses
-   <p>Antrenman 90 saniye sürer. 5 pas tamamla, 2 isabetli şut çek ve 1 gol at. Kariyerin etkilenmez.</p>
-  </div></details>
- </div>
-</div>
 
+ <label><input type="checkbox" id="cycle"> Vitrindeki oyuncuyu otomatik değiştir</label>
+ </section>
+ <section id="records" hidden>  <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
+</section>
+</dialog>
 <div id="pause" class="ov"><div class="card"><h2>Mola</h2><div id="management"></div><div class="btns"><button class="pri" id="resume">Devam et</button><button id="quit1">Ana menü</button></div></div></div>
 
 <section id="cinema" hidden aria-label="3D gol tekrarı">
@@ -136,6 +134,7 @@
 <script src="js/stadium3d.js"></script>
 <script src="js/squad3d.js"></script>
 <script src="js/world3d.js"></script>
+<script src="js/preferences.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

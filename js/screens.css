@@ -43,3 +43,41 @@
 @keyframes land{from{opacity:0;transform:perspective(900px) rotateY(65deg) scale(.6)}70%{transform:scale(1.04)}}
 @media(max-width:570px){.prize:not([hidden]){flex-direction:column}.prizeFace canvas{height:135px!important;width:auto!important;margin:3px}.prizeFace{padding:10px}.ability{padding:14px}.rewardStage{padding:52px 10px 16px}}
 @media(prefers-reduced-motion:reduce){#reward *,#reward *:before{animation:none!important}}
+
+#reward [hidden],#settings [hidden]{display:none!important}
+#menu{background:radial-gradient(ellipse at 76% 43%,#126d89,transparent 52%),repeating-linear-gradient(119deg,#ffffff05 0 1px,transparent 1px 23px),linear-gradient(118deg,#041226 42%,#0d3552 42%,#09172e 77%,#051124 77%)}
+#menu .pan{gap:16px;padding:clamp(26px,10vh,106px) 28px 28px}
+#menu h1{margin-bottom:14px;font-size:clamp(40px,7vw,66px)}
+#menu .pan button{border-radius:18px;box-shadow:inset 0 1px #fff4,0 6px 0 #010c2099,0 12px 26px #0003;transition:transform .2s,filter .2s}
+#menu .pan button:hover{transform:translateY(-3px)}
+#menu .pan button:active{transform:translateY(2px)}
+#menu #toHub{background:linear-gradient(112deg,#008d76,#08b79b 73%,#0ab196 73%);padding:21px 24px;font:italic 1000 32px system-ui}
+#menu #toHub:after{content:'★';top:-20px;right:6px;font-size:110px}
+#menu #toHub small{font:750 13px system-ui}
+#menu .actions{gap:14px}
+#menu #start,#menu #practice{font:italic 950 20px system-ui;min-height:78px}
+#menu #start{background:linear-gradient(125deg,#ffe876,#ffab25);color:#25160a}
+#menu #practice{background:linear-gradient(125deg,#9057fb,#5941d0);border:none}
+#menu #clubs{background:linear-gradient(112deg,#155fc1,#207bc8);padding:16px 22px;font-size:20px}
+#clubs small{color:#c7e9ff}
+#clubs b{color:#fff}
+#preferences{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;background:#152d48;border:1px solid #507395;font:850 17px system-ui}
+#preferences small{font:650 12px system-ui;color:#aacae4}
+.collectible{overflow:hidden}
+#settings{color:#fff;background:linear-gradient(140deg,#163c5a,#06162d 69%);border:1px solid #45607e;border-radius:24px;padding:clamp(14px,3vw,32px);width:min(740px,96vw);max-height:94dvh;box-shadow:0 24px 100px #0008}
+#settings::backdrop{background:#020c1bea}
+#settings header,#keyGrid button{display:flex;align-items:center;justify-content:space-between}
+#settings h2{margin:0;font:italic 1000 32px system-ui}
+#settings nav{display:flex;flex-wrap:wrap;gap:6px;padding:18px 0;border-bottom:1px solid #ffffff25;margin-bottom:15px}
+#settings nav button,#keyGrid button,#options label{background:#ffffff0e;border-radius:10px;padding:10px 14px;font:750 14px system-ui}
+#settings nav button[aria-pressed=true]{background:#ffdb46;color:#071a31}
+#settings .lab{margin:12px 0 6px;color:#9fead8}
+#settings .chip{font-size:13px}
+#settings #launch{margin-top:18px}
+#options label{display:block;margin-top:12px}
+#options input{accent-color:#39e9ba}
+#keyGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:16px}
+#keyGrid kbd{color:#ffda46;font:900 15px system-ui}
+#keyGrid button:hover{background:#24638c}
+@media(max-width:730px){#menu .pan{padding:14px;gap:10px}#menu h1{margin:0}#menu #start,#menu #practice{min-height:54px;font-size:17px}#menu #toHub{padding:14px 18px}#preferences small{font-size:10px}}
+@media(max-width:510px){#keyGrid{grid-template-columns:1fr}#settings nav button{padding:8px;font-size:12px}}

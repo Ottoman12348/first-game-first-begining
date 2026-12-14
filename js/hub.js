@@ -24,8 +24,6 @@ const kitHtml = (k) =>
   `<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
 function drawMenu() {
   if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
-  $('#fixture').innerHTML =
-    `<span>${kitHtml(KITS[CFG.team])}</span><b>VS</b><span>${kitHtml(KITS[CFG.opp])}</span><small>${(THEMES[CFG.th]||THEMES.stadyum).ad}　·　${CFG.dur/60} dk　·　${DIFF[CFG.diff].ad}</small>`;
   chips(
     $('#zoom'),
     ['Geniş', 'Normal', 'Yakın'].map((html) => ({ html })),

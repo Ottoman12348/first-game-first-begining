@@ -9,9 +9,16 @@ let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
 const rail=document.querySelector('#facesRail');
-if(rail.children.length!==5)throw Error('showcase');
+if(rail.children.length!==4||document.querySelector('#fixture'))throw Error('showcase');
 rail.lastChild.click();
 if(document.querySelector('#starPlayer').src!==matchSources[0])throw Error('keeper');
+document.querySelector('#preferences').click();
+settingsDialog.querySelector('[data-page=controls]').click();
+document.querySelector('[data-bind=KeyD]').click();
+window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));
+if(gameCode('KeyF')!=='KeyD'||gameCode('KeyD')==='KeyD'||JSON.parse(localStorage.superayak).bindings.KeyD!=='KeyF')throw Error('bind');
+document.querySelector('#defaults').click();
+document.querySelector('#closeSettings').click();
 document.querySelector('#clubs').click();
 for(let i=0;i<8;i++){
  board.querySelector('[data-team="'+i+'"]').click();
