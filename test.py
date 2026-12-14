@@ -30,6 +30,9 @@ board.querySelector('[data-shape="1"]').click();
 board.querySelector('[data-cmd="save"]').click();
 if(quickRoster(7).xi[0]!==reserve||quickRoster(7).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
+function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}
+if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
+goPage('market');
 const packList=document.querySelector('.pks');
 if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
 for(let id=0;id<3;id++){
@@ -100,12 +103,12 @@ for(const fps of [30,60,120]){
 CFG.th='stadyum';G.openHub();
 let pr=G.pro();
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
-document.querySelector('[data-a=face-ed]').click();
+goPage('players');document.querySelector('[data-a=face-ed]').click();
 document.querySelector('[data-f=portrait][data-v="11"]').click();
 document.querySelector('#edSave').click();
 if(pr.squad[HSEL].portrait!==11)throw Error('editor');
 
-document.querySelector('[data-a=board]').click();
+goPage('home');document.querySelector('[data-a=board]').click();
 const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);
 for(const j of [oldKeeper,subKeeper])document.querySelector('[data-player="'+j+'"]').click();
 document.querySelector('[data-shape="2"]').click();
@@ -115,9 +118,10 @@ pr.coins++;G.savePro();
 if(JSON.parse(localStorage.superayak_kariyer_onceki).coins!==150)throw Error('backup');
 out.push([pr.fx.length,new Set(pr.fx.flat().map(String)).size,pr.squad.length]);
 window.confirm=()=>true;
-pr.coins=3000;G.openHub();
+pr.coins=3000;G.openHub();goPage('market');
 document.querySelector('[data-a=buy]').click();
 if(pr.squad.length!==13||pr.coins>=3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
+goPage('league');if(document.querySelectorAll('.rounds li').length!==14)throw Error('fixtures');goPage('home');
 const level=document.querySelector('#careerDifficulty');
 level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
 G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;

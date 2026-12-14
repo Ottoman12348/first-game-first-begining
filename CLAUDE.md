@@ -24,6 +24,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-14)
 - Ayarlar ekranında maç, tuş atamaları, görüntü ve ses, kayıtlar var. Vitrin 5,2 saniyede bir değişir.
+- Oyuncu kariyerinde Maç günü, Oyuncular, Lig, Market ve Kulüp ayrı sayfalardır. Transferler ve paketler Market bölümündedir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Vitrinde 4 oyuncu, paketlerde yazısız görsel ve fiyat bulunur. Çekiliş oranları değişmedi.
@@ -124,3 +125,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Paket animasyonu, nadirlik efektleri, özellik çubukları ve Atla düğmesi eklendi.
 - 2026-12-14, Codex: Üç pakette kartın oyuncuyla eşleşmesi ve tek ücret kesilmesi test edildi.
 - 2026-12-14, Codex: Ana menü yenilendi, hatalı görsel ve maç özeti kaldırıldı. Geçişli vitrin ve kalıcı tuş atamaları eklendi.
+- 2026-12-14, Codex: Kariyer ekranı beş sekmeye ayrıldı, market taşındı, fikstür eklendi ve enderlik tablosu kaldırıldı.
