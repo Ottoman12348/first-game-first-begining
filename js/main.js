@@ -242,6 +242,26 @@ for (const b of document.querySelectorAll('#tb button')) {
   joy.addEventListener('pointercancel', end);
 }
 
+// Menü fotoğrafları maç simülasyonundan bağımsızdır.
+{
+  const rail = $('#facesRail'), photo = $('#starPlayer');
+  const names = ['Kaleci','Beyaz formalı 10 numara','Çizgili formalı oyuncu','Kıvırcık saçlı 10 numara','Sarı saçlı 8 numara'];
+  for (const id of [3,2,1,4,0]) {
+    const button = document.createElement('button');
+    button.setAttribute('aria-label',names[id]);
+    const img = new Image();
+    img.alt='';
+    img.src=matchSources[id];
+    button.append(img);
+    rail.append(button);
+    button.onclick=()=>{
+      photo.src=img.src;
+      photo.alt=names[id];
+      for(const b of rail.children)b.setAttribute('aria-pressed',String(b===button));
+    };
+  }
+  rail.firstChild.click();
+}
 let last = performance.now();
 function loop(now) {
   const rdt = Math.min(0.05, (now - last) / 1000);
@@ -251,7 +271,8 @@ function loop(now) {
     else {
       // Yavaş bilgisayarda büyük adım fiziği bozmasın: kare uzunsa güncelleme eşit küçük adımlara bölünür.
       // Tuş basma ve bırakma olayları yalnızca ilk adımda okunur.
-      if (S && !S.paused) {
+      const inMenu = S?.mode === 'demo';
+      if (S && !inMenu && !S.paused) {
         const n = Math.ceil(rdt / (1 / 55) - 1e-6) || 1;
         for (let i = 0; i < n && S && !S.paused; i++) {
           update(rdt / n);
@@ -261,7 +282,7 @@ function loop(now) {
           }
         }
       }
-      render(rdt);
+      if (!inMenu) render(rdt);
       const boot=$('#boot');
       if(boot&&!boot.classList.contains('ready')){
         boot.classList.add('ready');

@@ -895,35 +895,22 @@ kbd {
     box-shadow: 0 8px 34px color-mix(in srgb, var(--rc) 70%, transparent);
   }
 }
-.pks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
+
+.pks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,16px);padding:10px 0}
+.pk {--metal:#bce8ff;--rim:#4aa5ee;--ink:#163f80;display:grid;justify-items:center;gap:14px;min-width:0}
+.tier1{--metal:#fff4af;--rim:#ffbd32;--ink:#883710}
+.tier2{--metal:#aafffe;--rim:#61e9ff;--ink:#661ccc}
+.foil{
+ position:relative;width:93%;aspect-ratio:.72;max-width:158px;isolation:isolate;
+ background:linear-gradient(118deg,var(--ink),var(--rim) 29%,var(--metal) 39%,var(--ink) 45%,var(--rim) 70%,var(--metal));
+ box-shadow:0 9px 17px #01081796;transition:transform .2s;
 }
-.pk {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-}
-.pk small {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--soft);
-  line-height: 1.35;
-}
-.odds {
-  display: flex;
-  height: 8px;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.odds i {
-  display: block;
-  min-width: 2px;
-}
+.foil:before,.foil:after{content:'';position:absolute;left:0;right:0;height:7%;background:repeating-linear-gradient(90deg,#0005 0 1px,#fff6 2px,transparent 4px),linear-gradient(var(--rim),var(--metal),var(--ink))}
+.foil:after{bottom:0}
+.foil img{position:absolute;top:10%;left:6%;width:88%;height:77%;object-fit:cover;object-position:center top;clip-path:polygon(50% 0,100% 10%,100% 80%,50% 100%,0 80%,0 10%)}
+.foil i{position:absolute;inset:71% 0 7%;clip-path:polygon(0 0,50% 25%,100% 0,100% 100%,0 100%);display:grid;place-items:center;padding-top:5%;color:var(--metal);font:bold clamp(11px,1.5vw,21px) system-ui;background:linear-gradient(105deg,#041129,var(--ink),#041129);letter-spacing:2px}
+.pk button.mini{width:95%;padding:8px 2px;display:flex;justify-content:center;gap:6px;align-items:center}
+.pk:has(button:enabled):hover .foil{transform:translateY(-5px) rotate(-2deg)}
 .lg {
   display: grid;
   gap: 6px;
@@ -1696,3 +1683,21 @@ summary {
 @media(max-width:680px){#menu{background:#041425df}#menu .pan{padding:14px}}
 
 .imports{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.imports small{color:#afe5db}
+
+#menu{background:radial-gradient(ellipse at 78% 48%,#135376,transparent 55%),linear-gradient(116deg,#041426 42%,#092135 42%,#0a2c46 70%,#06172b 70%)}
+#hub{background:#041322}
+#menu .pan{z-index:1;background:linear-gradient(90deg,#041426b0,transparent)}
+#showcase{position:absolute;inset:0 0 0 min(460px,43vw);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3vh}
+.collectible{height:min(74vh,57vw);aspect-ratio:.76;position:relative;padding:5px;clip-path:polygon(12% 0,100% 0,100% 91%,88% 100%,0 100%,0 9%);background:linear-gradient(125deg,#fff,#69ffe4 23%,#236090 47%,#172947 61%,#ffd246 80%,#fff4c0)}
+.collectible img{width:100%;height:100%;object-fit:cover;clip-path:inherit;display:block}
+#facesRail{display:flex;gap:9px}
+#facesRail button{position:relative;overflow:hidden;width:clamp(38px,5vw,64px);aspect-ratio:1;padding:0;border:2px solid #5e819a;border-radius:13px;background:#153451;opacity:.7}
+#facesRail button[aria-pressed=true],#facesRail button:hover{opacity:1;border-color:#ffd447;box-shadow:0 0 0 2px #ffd44745}
+#facesRail img{width:195%;position:absolute;top:0;left:-47%}
+#facesRail button:last-child img{width:258%;left:-79%}
+@media(max-width:920px){#showcase{left:435px}.collectible{height:min(69vh,39vw)}}
+@media(max-width:730px){#menu.on{display:block;overflow:auto}#menu .pan{margin:auto;overflow:visible;height:auto}#showcase{position:relative;inset:auto;gap:10px;padding-top:15px}.collectible{height:min(28vh,230px)}#facesRail button{width:36px}}
+@media(max-height:500px) and (max-width:730px){#showcase{display:none}}
+
+#starPlayer[alt="Kaleci"]{object-fit:contain;background:#fafafa}
+.pk button.mini:disabled{opacity:1;color:#cedbed;background:#273748;cursor:not-allowed}

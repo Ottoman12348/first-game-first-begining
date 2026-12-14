@@ -252,12 +252,11 @@ function hubHTML() {
   const full = PRO.squad.length >= SQMAX;
   const packs = PACKS.map(
     (p, k) =>
-      `<div class="pk"><b>${p.ad}</b><div class="odds">${p.odds.map((x, r) => (x ? `<i style="flex:${x};background:${RAR[r].c}"></i>` : '')).join('')}</div><small>${p.odds
-        .map((x, r) => (x ? `${RAR[r].ad} %${x}` : ''))
-        .filter(Boolean)
-        .join(
-          ' · ',
-        )}</small><button class="mini y" data-a="pack" data-p="${k}" ${PRO.coins < p.cost || full ? 'disabled' : ''}>Aç · ${coinTx(p.cost)}</button></div>`,
+      `<div class="pk tier${k}">
+         <div class="foil"><img alt="${p.ad}"><i aria-hidden="true">${'★'.repeat(k+1)}</i></div>
+         <button class="mini y" data-a="pack" data-p="${k}" aria-label="${p.ad} aç, ${p.cost} altın"
+           ${PRO.coins < p.cost || full ? 'disabled' : ''}>${coinTx(p.cost)}</button>
+       </div>`,
   ).join('');
   const legend = `<div class="lg">${RAR.map((r, k) => `<div>${rarTag(k)}<span>Güç ${r.g[0]}–${r.g[1]}</span><span>Tavan ${r.cap}</span></div>`).join('')}</div>`;
   const weeks = PRO.fx
@@ -302,6 +301,7 @@ function renderHub() {
   const el = $('#hubIn'),
     y = $('#hub').scrollTop;
   el.innerHTML = hubHTML();
+  el.querySelectorAll('.foil img').forEach((img,i)=>{img.src=matchSources[[3,4,2][i]]});
   $('#hub').scrollTop = y;
   drawPortraits();
 }
