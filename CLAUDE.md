@@ -64,10 +64,13 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Takımın kendi şutu arkadaşlarına çarpmaz, aralarından kaleye gider (`possess`, `b.shotBy`).
-  - Her yerden şut çekilebilir. Uzaktan şutta otomatik nişan direkten içeri alınır, top havadan kaleye ulaşır. Orta sahadan şutların çoğunu kaleci kurtarır.
+  - Her yerden şut çekilebilir. Uzaktan şutta otomatik nişan direkten içeri alınır. Top havaya dikilmez: uzak şutun yükselmesi sınırlıdır (`vzMax`), top alçak gider ve gerekirse seker. Orta sahanın gerisinden şut kaleye zor ulaşır, kaleci rahat tutar.
+  - Şut basılı yön tuşunun yönüne gider (`shotTarget`). Kaleye doğru basılıyorsa kalenin o tarafına, çapraz ileri basılıyorsa o köşeye, geri ya da yana basılıyorsa tam o yöne. Yön tuşu yoksa otomatik nişan. Serbest vuruş ve penaltıda eski köşe seçimi kalır.
+  - Sert şuttaki yavaşlama çok kısa (0,35 hız), oyun hemen normale döner. Kurtarışta yavaşlama iptal edilir, kaleci topu tutarken oyun duraksamaz.
   - Kaleci: refleksi iyi olan daha erken ve hızlı uçar, kale önüne düşen ortaları çıkıp alır, gövdeye yakın topu tutar, çeldiği topu kanada gönderir. Uzaktan şutta uçuş süresi kurtarışı kolaylaştırır.
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
-- Top sürme adımla eşleşir. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
+- Top sürme dokunuşlarla olur (`dribble`): oyuncu dokununca top önüne yuvarlanır ve yavaşlar, oyuncu yetişince adımıyla yeniden dokunur. Top ayaktan 0,4-1,0 m açılır, yaklaşık 0,65 sn'de bir dokunulur. Oyuncu yön değiştirirse top bir sonraki dokunuşta döner. Çalım puanı düşük oyuncunun dokunuşu uzun. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
+- 3D'de kaleci topun gittiği yana uçar (sağ kaledeki kaleci ters yöne devriliyordu, düzeltildi).
 - Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
 - Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
 - 8 kulübün forma ve isimleri sabit. js/heads.png ve js/backs.png içinde 16 özgün portrenin ön ve arka görünümleri var.
@@ -159,3 +162,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Oyuncu mağazasına 18 ücretsiz ekipman ekledim. Kayıt, çıkarma ve sekiz kulübün rehberini tarayıcı testine bağladım.
 - 2026-12-14, Codex: İlk 7 sahasını, serbest saha oyuncusu değişimini, kalıcı kondisyonu, sakatlıkları ve sağlık ürünlerini takım kariyerine bağladım.
 - 2026-12-14, Claude: Kaymada faul artık rakip yere düştükten sonra çalınıyor, topa önce değen kayış faul değil. Kendi şutu takım arkadaşına çarpmıyor, her yerden şut kaleye gidebiliyor. Kaleci güçlendi (isabet %28'den %20'ye). Hız, şut, savunma ve çalım puanları oyunda belirgin. Maç boyu kondisyon eklendi.
+- 2026-12-14, Claude: Uzak şut artık havaya dikilmiyor. Şut basılan yön tuşunun yönüne gidiyor. Top sürme dokunuşlarla gerçekçi oldu. 3D'de sağ kalecinin ters uçması ve kurtarışta oyunun duraksaması düzeltildi.
