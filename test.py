@@ -37,31 +37,6 @@ if(quickRoster(7).xi[0]!==reserve||quickRoster(7).shape!==1)throw Error('club sa
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
-goPage('market');
-const packList=document.querySelector('.pks');
-if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
-for(let id=0;id<3;id++){
- PRO.coins=0;
- renderHub();
- const size=PRO.squad.length;
- document.querySelector('.pk [data-p="'+id+'"]').click();
- if(PRO.coins!==0||PRO.squad.length!==size+1)throw Error('pack '+id);
- const dialog=document.querySelector('#reward');
- if(!dialog.open||+dialog.dataset.rarity!==PRO.squad[size].rar)throw Error('reward');
- document.querySelector('#skipReward').click();
- if(dialog.querySelector('.prize').hidden||dialog.querySelector('.prizeFace b').textContent!==PRO.squad[size].name||!dialog.querySelector('.attribute'))throw Error('reveal');
- document.querySelector('[data-a=keep]').click();
- if(PRO.coins!==0||PRO.squad.length!==size+1||document.querySelector('#reward'))throw Error('duplicate');
-}
-G.newPro(0);G.openHub();
-while(PRO.squad.length<SQMAX)PRO.squad.push(rollPack(0));
-goPage('market');
-const beforePreview=JSON.stringify(PRO);
-document.querySelector('[data-p="2"]').click();
-document.querySelector('#skipReward').click();
-if(!document.querySelector('#reward').textContent.includes('ÖNİZLEME')||JSON.stringify(PRO)!==beforePreview)throw Error('full squad');
-document.querySelector('[data-a=keep]').click();
-G.newPro(0);G.openHub();
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
  G.startCareer();
@@ -132,6 +107,20 @@ if(playerFace(ED.f)!==faceTiles[11])throw Error('skin changed face');
 document.querySelector('#edSave').click();
 if(pr.hero!==3||pr.squad[HSEL].look.build!==2||JSON.parse(localStorage.superayak_kariyer).squad[HSEL].look.skin!=='#e0a578')throw Error('appearance');
 goPage('players');if(document.querySelector('[data-a=face-ed],#heroSelect'))throw Error('old editor');
+goPage('market');
+if(document.querySelector('.pks,[data-a=buy]'))throw Error('solo market');
+for(const type of ['boots','wrist','band']){
+ document.querySelector('[data-type="'+type+'"]').click();
+ document.querySelector('[data-a=equip][data-i="2"]').click();
+ if(JSON.parse(localStorage.superayak_kariyer).squad[HSEL].gear[type]!==2)throw Error('equipment '+type);
+}
+document.querySelector('[data-a=equip][data-i="2"]').click();
+if(pr.squad[HSEL].gear.band!=null)throw Error('remove');
+goPage('club');
+for(let i=0;i<8;i++){
+ const select=document.querySelector('#viewClub');select.value=i;select.dispatchEvent(new Event('change',{bubbles:true}));
+ if(document.querySelectorAll('.staff article').length!==3||document.querySelector('.groundArt').textContent!==THEMES[KITS[i].th].ad)throw Error('club staff');
+}
 goPage('home');
 document.querySelector('[data-a=play]').click();
 const solo=__S(),me=solo.T[0].pl[3],friend=solo.T[0].pl[6];
@@ -149,6 +138,32 @@ G.openHub();document.querySelector('[data-a=back]').click();
 document.querySelector('#toTeam').click();
 if(PRO)throw Error('team save');
 document.querySelector('[data-a=new]').click();pr=PRO;
+goPage('market');
+const packList=document.querySelector('.pks');
+if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
+for(let id=0;id<3;id++){
+ PRO.coins=0;
+ renderHub();
+ const size=PRO.squad.length;
+ document.querySelector('.pk [data-p="'+id+'"]').click();
+ if(PRO.coins!==0||PRO.squad.length!==size+1)throw Error('pack '+id);
+ const dialog=document.querySelector('#reward');
+ if(!dialog.open||+dialog.dataset.rarity!==PRO.squad[size].rar)throw Error('reward');
+ document.querySelector('#skipReward').click();
+ if(dialog.querySelector('.prize').hidden||dialog.querySelector('.prizeFace b').textContent!==PRO.squad[size].name||!dialog.querySelector('.attribute'))throw Error('reveal');
+ document.querySelector('[data-a=keep]').click();
+ if(PRO.coins!==0||PRO.squad.length!==size+1||document.querySelector('#reward'))throw Error('duplicate');
+}
+G.newPro(0);G.openHub();
+while(PRO.squad.length<SQMAX)PRO.squad.push(rollPack(0));
+goPage('market');
+const beforePreview=JSON.stringify(PRO);
+document.querySelector('[data-p="2"]').click();
+document.querySelector('#skipReward').click();
+if(!document.querySelector('#reward').textContent.includes('ÖNİZLEME')||JSON.stringify(PRO)!==beforePreview)throw Error('full squad');
+document.querySelector('[data-a=keep]').click();
+G.newPro(0);G.openHub();
+pr=PRO;
 goPage('players');if(document.querySelector('[data-a=face-ed]'))throw Error('team editor');
 goPage('home');document.querySelector('[data-a=board]').click();
 const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);

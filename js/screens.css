@@ -234,3 +234,19 @@
 #edit .edl h2{font-size:clamp(19px,3vw,27px)}
 #edit .edb button{font-size:clamp(12px,1.8vw,16px);padding:10px 5px}
 #edit .edr{padding:0 10px 12px 4px}
+
+.gearModel{text-align:center}
+.gearModel canvas{mask-image:radial-gradient(ellipse,black 56%,transparent 76%);max-width:100%;object-fit:contain}
+.gearModel div{display:flex;justify-content:space-between;border-top:1px solid #ffffff18;padding:8px 0;font-size:14px}
+.gearModel b{color:#6aefcf}
+.gearTabs{display:flex;gap:4px}
+.gearTabs .mini{flex:1;padding:10px 4px;font-size:13px}
+.gearTabs [aria-pressed=true]{background:#6aefcf;color:#0c243d}
+.gearShelf{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.gearShelf button{display:grid;justify-items:center;gap:5px;border:2px solid transparent;border-radius:14px;padding:8px;background:linear-gradient(145deg,#204669,#102742);font-size:15px}
+.gearShelf svg{width:68px;filter:drop-shadow(0 5px 3px #05193288)}
+.gearShelf small{font-weight:700;font-size:12px;color:#ffe17a}
+.gearShelf button:hover{background:#265073}
+.gearShelf [aria-pressed=true]{border-color:#67efce;background:#105252}
+.gearShelf [aria-pressed=true] small{color:#6cfbca}
+@media(min-width:761px){.soloHub .market{grid-template-columns:1fr 1.25fr}}

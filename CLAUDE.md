@@ -27,6 +27,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
+- Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. Krampon, saç bandı ve bileklik kozmetiktir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Vitrinde 4 oyuncu, paketlerde yazısız görsel ve fiyat bulunur. Çekiliş oranları değişmedi.
@@ -147,3 +148,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Claude: Ara pas kaldırıldı, E orta oldu. Savunmacı artık donmuyor: oyalıyor, ayak uzatıyor, topu saklayan oyuncunun yanından dolaşıyor. Şutta top ayak değdiği anda çıkıyor. Kayma, pas yön düzeltmesi ve havadan pasın göğüsle alınması geliştirildi. İnsan pası %70'ten %80'e çıktı.
 - 2026-12-14, Codex: Kulüp rehberine sekiz saha, başkan, teknik direktör ve kondisyoner bilgilerini ekledim. Maç zorluğu seçimini düzenledim.
 - 2026-12-14, Codex: Yeni kariyerde altı mevki kartı ve tek seferlik tasarım adımı var. Ten rengi artık seçilen yüz dokusunu koruyor. Eski editör düğmesini kaldırdım.
+- 2026-12-14, Codex: Oyuncu mağazasına 18 ücretsiz ekipman ekledim. Kayıt, çıkarma ve sekiz kulübün rehberini tarayıcı testine bağladım.

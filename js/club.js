@@ -81,3 +81,32 @@ function clubView(){
  <i role="img" aria-label="${people[i]}" style="background-position:${(id%2*3+i)*20}% ${row}%"></i>
  <div><small>${role}</small><strong>${people[i]}</strong><span>${skills[i]}</span></div></article>`).join('')}</section>`;
 }
+
+const gearCategories={boots:'Krampon',band:'Saç bandı',wrist:'Bileklik'};
+const gearStyles=[
+ ['Alev','#ff491e','#ffd95e'],['Buz','#59dcff','#152b53'],
+ ['Neon','#c1ff31','#1a273b'],['Orkide','#944dff','#ffabed'],
+ ['Gece','#181b30','#efbe55'],['Mercan','#ff3974','#ffffff']
+];
+let gearTab='boots';
+function gearIcon(type,[name,c,a]){
+ const shapes={
+  boots:`<path d="M9 14 21 18 31 9Q38 23 57 27Q67 29 64 37H7Q4 28 9 14" fill="${c}"/><path d="M7 35H65L61 40H9M15 40v4m11-4v4m22-4v4m9-4v4" stroke="${a}" stroke-width="4"/><path d="m19 32 10-9m-1 9 9-8m1 8 7-6" stroke="${a}" stroke-width="3"/>`,
+  band:`<ellipse cx="36" cy="22" rx="29" ry="10" fill="none" stroke="${c}" stroke-width="9"/><path d="M6 22Q36 44 66 22" fill="none" stroke="${a}" stroke-width="3"/>`,
+  wrist:`<g transform="rotate(-20 36 24)"><rect x="19" y="7" width="34" height="34" rx="7" fill="${c}"/><path d="M19 15H53M19 32H53" stroke="${a}" stroke-width="4"/></g>`
+ };
+ return `<svg viewBox="0 0 72 48" aria-hidden="true">${shapes[type]}</svg>`;
+}
+function gearShop(sp){
+ const equipped=sp.gear||{};
+ return `<section class="box gearModel"><h3>${esc(sp.name)} · #${sp.no}</h3>
+ ${porHTML('r'+HSEL,210,238,'f')}
+ <p class="desc">Ekipmanlar yalnızca görünümü değiştirir.</p>
+ ${Object.entries(gearCategories).map(([type,label])=>`<div><span>${label}</span><b>${gearStyles[equipped[type]]?.[0]||'Standart'}</b></div>`).join('')}</section>
+ <section class="box shop"><h3>EKİPMAN MAĞAZASI</h3><div class="gearTabs">
+ ${Object.entries(gearCategories).map(([type,label])=>`<button class="mini" data-a="gearTab" data-type="${type}" aria-pressed="${gearTab===type}">${label}</button>`).join('')}</div>
+ <div class="gearShelf">${gearStyles.map((style,i)=>{
+   const active=equipped[gearTab]===i;
+   return `<button data-a="equip" data-i="${i}" aria-pressed="${active}">${gearIcon(gearTab,style)}<b>${style[0]}</b><small>${active?'✓ Takılı · Çıkar':'Ücretsiz kuşan'}</small></button>`
+ }).join('')}</div></section>`;
+}

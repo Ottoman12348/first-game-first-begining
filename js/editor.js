@@ -93,7 +93,7 @@ function edRender(){
 // Küçük portreler maçtaki aynı iskeletten üretilir.
 const portraitCache=new Map();
 function miniPortrait(sp,kit){
- const key=JSON.stringify([sp.portrait,sp.faceId,sp.look,kit.k,sp.acc,sp.accC,sp.pos==='KL']);
+ const key=JSON.stringify([sp.portrait,sp.faceId,sp.look,sp.gear?.band,kit.k,sp.acc,sp.accC,sp.pos==='KL']);
  if(!portraitCache.has(key)){
    const canvas=document.createElement('canvas');
    canvas.width=canvas.height=100;
