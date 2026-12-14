@@ -23,6 +23,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-14)
+- Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Vitrinde 5 oyuncu, paketlerde yazısız görsel ve fiyat bulunur. Çekiliş oranları değişmedi.
 - Kadroda GLB içe aktarma kulüp ve forma numarasıyla IndexedDB içine kaydedilir. js/models.js önden ayakta duran modele oyun iskeletini uyarlar.
@@ -119,3 +120,5 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Kaleci görselinin kırpılması önlendi. Vitrin ve üç paket için satın alma testleri eklendi.
 - 2026-12-14, Codex: Stadyumun dört tarafına farklı formalarla ve atkılarla golü kutlayan 3D taraftarlar eklendi.
 - 2026-12-14, Codex: Tribünün ön sıralarına basamaklar eklendi ve 3D seyirci sayısı test kapsamına alındı.
+- 2026-12-14, Codex: Paket animasyonu, nadirlik efektleri, özellik çubukları ve Atla düğmesi eklendi.
+- 2026-12-14, Codex: Üç pakette kartın oyuncuyla eşleşmesi ve tek ücret kesilmesi test edildi.
