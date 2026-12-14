@@ -527,7 +527,8 @@ function applyRestart(n) {
   p.vx = p.vy = 0;
   p.fx = Math.cos(p.ang);
   p.fy = Math.sin(p.ang);
-  p.stun = p.slide = p.rec = p.dash = p.dive = 0;
+  p.stun = p.slide = p.rec = p.dash = p.dive = p.lunge = 0;
+  p.strike = null;
   setRestart(n.t, p, n.type);
 }
 
@@ -635,7 +636,8 @@ function kickoff(kt) {
       p.gait = p.sprintBlend = 0;
       p.fx = t.dir;
       p.fy = 0;
-      p.stun = p.slide = p.rec = p.dash = p.dive = p.charge = 0;
+      p.stun = p.slide = p.rec = p.dash = p.dive = p.charge = p.lunge = 0;
+      p.strike = null;
       p.ghosts.length = 0;
       p.cutUntil = p.pch = 0;
       if (S.phase === 'half') p.stam = Math.min(100, p.stam + 35);
@@ -776,7 +778,8 @@ function steal(q, p) {
 function gkSave(p, sp) {
   const b = S.ball,
     cpu = cpuT(p.t);
-  let ps = 0.93 - Math.max(0, sp - 12) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
+  // Şutlar 2026-12-14'ten beri daha sert; kurtarış hesabı yeni hız aralığına göre ayarlandı.
+  let ps = 0.97 - Math.max(0, sp - 18) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
   ps -= HY(p.x - b.x, p.y - b.y) * 0.1;
   // Köşeye ve üst köşeye giden şut daha zor kurtarılır.
   ps -= Math.max(0, Math.abs(b.y - FH / 2) - 1.8) * 0.13 + Math.max(0, b.z - 1.5) * 0.12;
@@ -927,10 +930,14 @@ function possess(dt) {
     }
     if (S.phase !== 'live' || p.dash > 0 || hands) return;
     for (const q of other(p.t).pl) {
-      if (q.stun > 0 || q.slide > 0 || q.rec > 0 || q.dash > 0 || q.tcd > 0) continue;
+      if (q.stun > 0 || q.slide > 0 || q.rec > 0 || q.dash > 0 || q.tcd > 0 || q.lunge > 0) continue;
       // Kaleci yalnızca kendi ceza alanında forvetin ayağından topu alabilir.
       const kp = q.gk;
       if (kp && !inBox(q.t, q.x, q.y)) continue;
+      // Bilgisayarın oyuncuları topu görünür bir hamleyle alır (ayak uzatma ya da kayma; ai.js aiTackle).
+      // Hücumcu onların gövdesine koşarak çarparsa yine topu kaptırabilir. Yakında durmak tek başına topu almaz.
+      const userP = q.t.human && !S.demo && q === S.ctrl;
+      if (!kp && !userP && (HY(q.x - p.x, q.y - p.y) > 0.95 || sp < 2.5)) continue;
       if (HY(q.x - b.x, q.y - b.y) < (kp ? 1.3 : 1.05) || HY(q.x - p.x, q.y - p.y) < 0.95) {
         const cpu = !q.t.human || S.demo;
         q.tcd = cpu ? (S.demo ? 0.9 : S.D.cd) : 0.55;
@@ -1003,7 +1010,7 @@ function possess(dt) {
       const d = segD(p.x, p.y, bx0, by0, b.x, b.y),
         tl = p.tall || 1,
         // Yavaş gelen top göğüs ve uylukla kontrol edilir; yalnızca hızlı top ayak yüksekliğinde alınır.
-        ctl = p === b.intended ? 2 : sp < 14 ? (b.passTeam && b.passTeam !== t ? 1.15 : 1.6) : 0.95,
+        ctl = p === b.intended ? 2.3 : sp < 14 ? (b.passTeam && b.passTeam !== t ? 1.15 : 1.6) : 0.95,
         reach = gkb ? (p.dive > 0 ? 2.1 : 1.55) * (0.55 + 0.45 * tl) : p === b.intended ? 1.2 : 0.95,
         zmax = gkb ? 2.75 * (0.7 + 0.3 * tl) : ctl * (0.8 + 0.2 * tl);
       if (d < reach && b.z < zmax && d < cd) {
@@ -1016,9 +1023,12 @@ function possess(dt) {
         b.vz < 2.5 &&
         !(b.hdTeam === t && S.time - (b.hdT || -9) < 0.9) &&
         (b.hdN || 0) < 3;
+      // Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, topun inmesini bekleyip göğsüyle alır.
+      const waitDrop = p === b.intended && b.passTeam === t && !inBox(other(t), p.x, p.y);
       if (
         !gkb &&
         !b.special &&
+        !waitDrop &&
         hdOk &&
         b.z > zmax &&
         b.z < 2.7 * tl + (p.ai.hdr ? 0.25 : 0) &&

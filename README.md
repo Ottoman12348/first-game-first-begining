@@ -12,8 +12,8 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | --- | --- | --- |
 | Oklar | Hareket ve yön | Hareket |
 | Shift | Depar | Depar |
-| D | Pas | Basılı tutarak pres |
-| E | Ara pas | |
+| D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma |
+| E | Orta: havadan arkadaşa iner | |
 | S | Şut | Kayarak müdahale |
 | A / C | Plase / yerden şut | |
 | Boşluk | Yönlü çalım | |
@@ -22,7 +22,7 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | M | Ses | Ses |
 | V | Yan kamera değiştir | Yan kamera değiştir |
 
-Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
+Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın topa değdiği anda çıkar. Gövden kaleye dönükken ve koşarak vurduğun şut daha sert ve isabetli gider. Paslarda uzun basış daha uzaktaki arkadaşı seçer. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
 
 ## Kamera ve gol tekrarı
 

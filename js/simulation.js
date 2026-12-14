@@ -61,9 +61,11 @@ function human(p, dt) {
     p.dvx = p.dvy = 0;
     p.run = 1;
   }
-  if (p.stun > 0 || p.slide > 0 || p.rec > 0) return;
+  if (p.stun > 0 || p.slide > 0 || p.rec > 0 || p.lunge > 0) return;
   const dx = n > 0.15 ? ix / n : p.fx,
     dy = n > 0.15 ? iy / n : p.fy;
+  // Vuruş başladıysa ayak topa değene kadar yeni komut alınmaz.
+  if (has && p.strike) return;
   if (has) {
     // Yön tuşu çalımın tarafını seçer. Savunmacı yine topu alabilir.
     if (PR.Space && !rest && !hands && S.phase === 'live' && S.time >= (p.nextCut || 0)) {
@@ -101,20 +103,9 @@ function human(p, dt) {
         const pw = CL((p.pch - 0.06) / 0.72, 0, 1),
           kd = p.pk;
         p.pch = 0;
-        const kind = corner
-          ? 'cross'
-          : kd === 'KeyD'
-            ? 'short'
-            : hands && kd === 'KeyS'
-              ? 'long'
-              : 'through';
-        const q = pickReceiver(
-          p,
-          dx,
-          dy,
-          kind === 'short' ? 'short' : kind === 'cross' ? 'cross' : 'through',
-          pw,
-        );
+        // D yerden pas, E orta. Kalecinin elindeki top ve duran topta S uzun toptur.
+        const kind = corner ? 'cross' : kd === 'KeyD' ? 'short' : kd === 'KeyE' ? 'cross' : 'long';
+        const q = pickReceiver(p, dx, dy, kind === 'short' ? 'short' : 'cross', pw);
         if (q) doPass(p, kind, q, pw);
       }
     }
@@ -134,15 +125,10 @@ function human(p, dt) {
   } else {
     p.charge = 0;
     p.pch = 0;
-    if (PR.KeyS) {
-      p.slide = 0.45;
-      p.sdx = dx;
-      p.sdy = dy;
-      p.ang = Math.atan2(dy, dx);
-      p.fx = dx;
-      p.fy = dy;
-      SFX.play('slide', 0.8, p.x);
-    }
+    const own = b.owner && b.owner.t !== p.t && S.phase === 'live' ? b.owner : null;
+    if (PR.KeyS) startSlide(p, dx, dy, true);
+    // D: rakip 2 m'den yakınsa ayağını uzatıp topa müdahale eder.
+    else if (PR.KeyD && own && p.tcd <= 0 && HY(own.x - p.x, own.y - p.y) < 2.2) startLunge(p);
     if (PR.KeyQ) {
       if(!S.solo) switchCtrl();
       else if(S.phase==='live' && b.owner?.t===p.t && !b.owner.stun && !b.owner.slide){
@@ -178,6 +164,85 @@ function autoSwitch(dt) {
   }
 }
 
+/* ---------- müdahaleler ---------- */
+/* Kayarak müdahale. assist: insan oyuncu topa aşağı yukarı doğru kayıyorsa yön topun 0,2 sn sonraki yerine düzeltilir. */
+function startSlide(p, dx, dy, assist) {
+  const b = S.ball;
+  if (assist && (b.owner ? b.owner.t !== p.t : b.z < 0.6)) {
+    const o = b.owner,
+      tx = b.x + (o ? o.vx : b.vx) * 0.2,
+      ty = b.y + (o ? o.vy : b.vy) * 0.2,
+      d = HY(tx - p.x, ty - p.y);
+    if (d > 0.5 && d < 5 && (tx - p.x) * dx + (ty - p.y) * dy > Math.cos(0.9) * d) {
+      dx = (tx - p.x) / d;
+      dy = (ty - p.y) / d;
+    }
+  }
+  // Koşarak giren oyuncu daha uzağa kayar; ıslak zeminde de kayma uzar.
+  p.sv = Math.max(10, HY(p.vx, p.vy) + 4.5) * Math.sqrt(S.th.slip || 1);
+  p.slide = 0.45;
+  p.sdx = dx;
+  p.sdy = dy;
+  p.ang = Math.atan2(dy, dx);
+  p.fx = dx;
+  p.fy = dy;
+  p.lunge = 0;
+  SFX.play('slide', 0.8, p.x);
+}
+/* Ayakta müdahale: savunmacı topa doğru bir adım atıp ayağını uzatır. Ayak topa değerse kapma denemesi olur.
+   Kaçırırsa dengesini kaybeder; hücumcu bu anı çalımla değerlendirebilir. */
+const LUNGE = 0.26;
+function startLunge(p) {
+  const b = S.ball,
+    o = b.owner,
+    // Topun 0,15 sn sonraki yerine uzanır.
+    a = Math.atan2(b.y + (o ? o.vy : b.vy) * 0.15 - p.y, b.x + (o ? o.vx : b.vx) * 0.15 - p.x);
+  p.lunge = LUNGE;
+  p.la = a;
+  p.lungeHit = false;
+  p.jk = 0;
+  p.tcd = cpuT(p.t) ? S.D.cd : 0.55;
+  p.kick = 0.34;
+  p.kickA = a;
+  p.kw = 0.55;
+  p.kp = 0.3;
+  p.kt = 0;
+  SFX.play('touch', 0.25, p.x);
+}
+function lungeHit(p) {
+  if (p.lungeHit) return;
+  const b = S.ball,
+    fx = p.x + Math.cos(p.la) * 0.6,
+    fy = p.y + Math.sin(p.la) * 0.6;
+  if (HY(b.x - fx, b.y - fy) > 0.7 || b.z > 0.7) return;
+  const q = b.owner;
+  if (q && q.t === p.t) return;
+  p.lungeHit = true;
+  if (!q) {
+    // Sahipsiz topa ayak değer: top uzaklaşır.
+    if (S.phase !== 'live' || b.special) return;
+    b.vx = Math.cos(p.la) * 6 + p.vx * 0.3;
+    b.vy = Math.sin(p.la) * 6 + p.vy * 0.3;
+    b.last = p;
+    b.intended = null;
+    b.passTeam = null;
+    SFX.play('touch', 0.6, b.x);
+    return;
+  }
+  if (S.phase !== 'live' || q.dash > 0 || (q.gk && inBox(q.t, q.x, q.y))) return;
+  let ch = 0.66 + (p.def - q.drb) * 0.5 + ((p.str || 1) - (q.str || 1)) * 0.3 + (cpuT(p.t) ? S.D.tack : 0);
+  // Duran ya da sırtı dönük oyuncunun topu daha kolay alınır; koşarak geçen oyuncunun daha zor.
+  ch += HY(q.vx, q.vy) < 1.5 ? 0.12 : -CL((HY(q.vx, q.vy) - 4) * 0.04, 0, 0.12);
+  if (q.t.human && !S.demo && p.t !== q.t && q === S.ctrl) ch -= 0.05;
+  if (Math.random() < CL(ch, 0.15, 0.85)) steal(p, q);
+  else {
+    // Top ayağa değdi ama hücumcu topu korudu: savunmacı dengesini kaybeder.
+    p.lunge = Math.min(p.lunge, 0.08);
+    p.rec = 0.35;
+    SFX.play('touch', 0.45, b.x);
+  }
+}
+
 /* ---------- hareket ---------- */
 function slideHit(p) {
   const b = S.ball;
@@ -204,7 +269,9 @@ function slideHit(p) {
       return;
     }
     if (HY(q.x - p.x, q.y - p.y) < 1.25 || HY(dx, dy) < 1.1) {
-      loose(p.sdx * 6 + R(-1, 1), p.sdy * 6 + R(-1, 1), 1);
+      // Temiz müdahale: top kayış yönünde uzaklaşır, hücumcu yere düşer.
+      p.slideHit = true;
+      loose(p.sdx * R(5, 7.5) + R(-1, 1), p.sdy * R(5, 7.5) + R(-1, 1), R(0.5, 1.8));
       b.last = p;
       q.stun = 0.8;
       q.noPick = 0.6;
@@ -215,6 +282,7 @@ function slideHit(p) {
       dust(b.x, b.y, 10);
     }
   } else if (!b.owner && b.z < 0.6 && HY(dx, dy) < 1.1 && !b.special && S.phase === 'live') {
+    p.slideHit = true;
     b.vx = p.sdx * 8;
     b.vy = p.sdy * 8;
     b.last = p;
@@ -244,6 +312,7 @@ function movePlayer(p, dt) {
     p.vx = p.vy = p.dvx = p.dvy = 0;
     return;
   }
+  tickStrike(p, dt);
   p.tcd -= dt;
   p.noPick -= dt;
   p.boost -= dt;
@@ -259,12 +328,35 @@ function movePlayer(p, dt) {
     p.vy *= Math.pow(0.05, dt);
     fixed = true;
   } else if (p.slide > 0) {
+    if (p.slide >= 0.45) p.slideHit = false;
     p.slide -= dt;
-    const k = 0.35 + (0.65 * Math.max(0, p.slide)) / 0.45;
-    p.vx = p.sdx * 11.5 * k;
-    p.vy = p.sdy * 11.5 * k;
+    // Kayış hızla başlar, çimde sürtünerek yavaşlar.
+    const k = 0.25 + 0.75 * (Math.max(0, p.slide) / 0.45) ** 1.5;
+    p.vx = p.sdx * (p.sv || 11.5) * k;
+    p.vy = p.sdy * (p.sv || 11.5) * k;
     slideHit(p);
-    if (p.slide <= 0) p.rec = 0.45;
+    // Topa değmeyen kayış daha uzun toparlanma ister.
+    if (p.slide <= 0) {
+      p.rec = p.slideHit ? 0.4 : 0.7;
+      dust(p.x, p.y, 3);
+    }
+    fixed = true;
+  } else if (p.lunge > 0) {
+    p.lunge -= dt;
+    // Ayak uzatma: kısa ve hızlı bir adım, sonra fren.
+    const k = Math.max(0, p.lunge) / LUNGE,
+      s = 1.5 + 6 * k;
+    // Hamlenin ilk yarısında ayak topu biraz takip eder.
+    if (k > 0.5 && !p.lungeHit) {
+      const b = S.ball,
+        da = Math.atan2(b.y - p.y, b.x - p.x) - p.la;
+      p.la += CL(Math.atan2(Math.sin(da), Math.cos(da)), -3.5 * dt, 3.5 * dt);
+      p.kickA = p.la;
+    }
+    p.vx = Math.cos(p.la) * s;
+    p.vy = Math.sin(p.la) * s;
+    lungeHit(p);
+    if (p.lunge <= 0 && !p.lungeHit) p.rec = Math.max(p.rec, 0.22);
     fixed = true;
   } else if (p.rec > 0) {
     p.rec -= dt;
@@ -341,6 +433,8 @@ function movePlayer(p, dt) {
     (S.phase === 'restart' && S.rest.p === p)
   ) {
   } else if (p.kick > 0 && p.kickA != null) ta = p.kickA;
+  // Oyalayan savunmacı yan adım atarken yüzünü topa dönük tutar.
+  else if (p.jkF > S.time) ta = Math.atan2(S.ball.y - p.y, S.ball.x - p.x);
   else if (sp < 1.1 && HY(p.dvx, p.dvy) > 2) ta = Math.atan2(p.dvy, p.dvx);
   else if (sp > 0.6) ta = Math.atan2(p.vy, p.vx);
   else if (S.ball.owner !== p) ta = Math.atan2(S.ball.y - p.y, S.ball.x - p.x);
@@ -475,6 +569,7 @@ function update(rdt) {
   for (const t of S.T) for (const p of t.pl) movePlayer(p, dt);
   separate();
   if (S.ball.owner) possess(dt);
+  passAssist(dt);
   ballUpdate(dt);
   if (!S.ball.owner) possess(dt);
   if (ph === 'live') autoSwitch(dt);
@@ -489,7 +584,7 @@ function update(rdt) {
       S.phase === 'restart' && S.rest.type === 'korner'
         ? 'cross'
         : p.pch && p.pk !== 'KeyD'
-          ? 'through'
+          ? 'cross'
           : 'short';
     S.passHi = pickReceiver(p, l[0], l[1], kind, CL(((p.pch || 0) - 0.06) / 0.72, 0, 1));
   }

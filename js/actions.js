@@ -39,6 +39,7 @@ function frontOpp(p) {
   }
   return false;
 }
+/* En iyi pas seçeneği. kind: 'short' yerden pas, 'cross' araya rakip girdiğinde arkadaşa havadan orta. */
 function evalPass(p) {
   const t = p.t,
     o = other(t);
@@ -52,18 +53,23 @@ function evalPass(p) {
       lane = laneOpen(p.x, p.y, q.x, q.y, o),
       sp = Math.min(8, nearOppD(q));
     if (gain < 0 && aOf(t, p.x) >= 0.32 && aOf(t, p.x) <= 0.68) continue;
-    let s = gain / 14 + lane / 3 + sp / 8 - d / 45;
-    if (lane < 1.3) s -= 2;
-    if (gain < -3 && aOf(t, p.x) > 0.35) s -= 1;
-    if (gain < 2) s -= 0.4;
-    // 30 metreden uzun pas havadan gider ve kolay kesilir; yerden pas tercih edilir.
-    if (d > 30) s -= 0.5 + (d - 30) / 12;
+    const base = gain / 14 + sp / 8 - d / 45 - (gain < 2 ? 0.4 : 0) - (gain < -3 && aOf(t, p.x) > 0.35 ? 1 : 0);
     // Sırtı dönük oyuncu topu arkasına atmak için önce dönmek zorunda; bu pas biraz daha zayıf.
-    {
-      const fa = Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - p.ang);
-      if (fa < 0 && !p.gk) s += fa * 0.35;
+    const fa = Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - p.ang),
+      turn = fa < 0 && !p.gk ? fa * 0.35 : 0;
+    // Yerden pas: yol açık olmalı. 30 metreden uzun pas havadan gider ve kolay kesilir.
+    let s = base + lane / 3 + turn - (lane < 1.3 ? 2 : 0) - (d > 30 ? 0.5 + (d - 30) / 12 : 0);
+    let kind = 'short';
+    // Orta: araya rakip girdiyse ama arkadaş boştaysa top rakibin üstünden aşırtılır.
+    // Uzun ve kalabalık bölgeye orta kolay kesilir: alıcı en az 4,5 m boş olmalı.
+    if (lane < 1.3 && sp > 4.5 && d > 12 && d < 32) {
+      const so = base + turn - 0.1 - d / 60 + (inBox(o, q.x, q.y) ? 0.4 : 0);
+      if (so > s + 0.25) {
+        s = so;
+        kind = 'cross';
+      }
     }
-    if (!best || s > best.s) best = { q, s, thr: gain > 8 && sp > 4 && !!(q.f.fw || q.f.wing) };
+    if (!best || s > best.s) best = { q, s, kind };
   }
   return best;
 }
@@ -72,7 +78,8 @@ function pickReceiver(p, dx, dy, kind, pw) {
     o = other(t);
   let best = null,
     bs = -1e9;
-  const want = pw == null ? null : 6 + pw * 36;
+  // Kısa basış yakındaki, uzun basış uzaktaki arkadaşı seçer. Orta daha uzun mesafeye gider.
+  const want = pw == null ? null : kind === 'cross' ? 12 + pw * 28 : 6 + pw * 36;
   for (const q of t.pl) {
     if (q === p) continue;
     const vx = q.x - p.x,
@@ -83,19 +90,20 @@ function pickReceiver(p, dx, dy, kind, pw) {
     const ln = laneOpen(p.x, p.y, q.x, q.y, o),
       fr = Math.min(6, nearOppD(q));
     let s = c * 3 - d / 22 + ln / 3 + fr / 4;
-    if (kind === 'short') {
-      const ve = 6 + (pw == null ? 0.5 : pw) * 5,
+    if (kind === 'cross') {
+      // Orta havadan gider: yolun kapalı olması önemli değil. İleri ve ceza alanındaki arkadaş tercih edilir.
+      s += (aOf(t, q.x) - aOf(t, p.x)) * 1.5;
+      if (inBox(o, q.x, q.y)) s += 2;
+      if (d < 8) s -= 2;
+    } else {
+      const ve = 5 + (pw == null ? 0.5 : pw) * 4,
         rk = laneRisk(p.x, p.y, q.x, q.y, passSpeed(d, ve), ve, o);
       if (rk > 0) s -= d > 9 ? 1 + rk : 2.5 + rk * 3;
-    } else if (ln < 1.3) s -= 2.5;
+      if (ln < 1.3 && kind !== 'short') s -= 2.5;
+    }
     if (fr < 1.5) s -= 1.5;
     if (want !== null) s -= Math.abs(d - want) / 16;
     if (q.gk) s -= 2;
-    if (kind === 'through') {
-      s += (aOf(t, q.x) - aOf(t, p.x)) * 2;
-      s += CL(thrPlan(p, q, pw == null ? 0.5 : pw).s, -3, 3) * 0.6;
-    }
-    if (kind === 'cross' && inBox(o, q.x, q.y)) s += 2;
     if (c < 0.2) s -= 4;
     if (s > bs) {
       bs = s;
@@ -139,114 +147,92 @@ function laneRisk(x0, y0, x1, y1, v0, ve, o) {
     if (m > worst) worst = m;
   }
   return worst;
-} /* ara pas planı: alıcının önünde birkaç yön ve uzaklık denenir. İyi nokta: top ve alıcı aynı anda varır,
-   rakipler oraya daha geç yetişir, top yolu kapalı değildir. Basılı tutma süresi ne kadar ileri atılacağını belirler. */
-function thrPlan(p, q, pw) {
-  const t = p.t,
-    o = other(t),
-    b = S.ball,
-    rs = q.spd * 0.95,
-    Lw = 2.5 + pw * 6.5;
-  let bx = t.dir,
-    by = (FH / 2 - q.y) * 0.015;
-  const qs = HY(q.vx, q.vy);
-  if (qs > 2) {
-    bx = bx * 0.6 + (q.vx / qs) * 0.4;
-    by = by * 0.6 + (q.vy / qs) * 0.4;
-  }
-  const ba = Math.atan2(by, bx);
-  let best = null;
-  for (const da of [-0.7, -0.35, 0, 0.35, 0.7])
-    for (let L = 2; L <= 13; L += 1) {
-      const a = ba + da,
-        x = q.x + Math.cos(a) * L,
-        y = q.y + Math.sin(a) * L;
-      if (x < 2 || x > FW - 2 || y < 2 || y > FH - 2) continue;
-      const dd = HY(x - b.x, y - b.y);
-      if (dd < 5) continue;
-      const tr = Math.max(0, HY(x - q.x, y - q.y) - 0.6) / rs + 0.15;
-      let to = 1e9;
-      for (const r of o.pl) {
-        const tt = Math.max(0, HY(x - r.x, y - r.y) - 0.9) / (r.spd * (r.gk ? 1.1 : 1));
-        if (tt < to) to = tt;
-      }
-      const lane = laneOpen(b.x, b.y, x, y, o);
-      for (const ve of [2.5, 4, 5.5]) {
-        const v = passSpeed(dd, ve),
-          tb = rollT(v, ve),
-          arr = Math.max(tb, tr);
-        let s =
-          CL(to - arr, -2, 1.5) * 2.6 -
-          Math.abs(tb - tr) * 1.2 -
-          Math.abs(L - Lw) * 0.2 +
-          (aOf(t, x) - aOf(t, q.x)) * FW * 0.04;
-        if (lane < 1.2) s -= 3;
-        {
-          const rk = laneRisk(b.x, b.y, x, y, v, ve, o);
-          if (rk > 0) s -= 1.5 + rk * 2.5;
-        }
-        if (!best || s > best.s) best = { x, y, ve, s };
-      }
-    }
-  return best || { x: CL(q.x + t.dir * 4, 1.5, FW - 1.5), y: q.y, ve: 3.5, s: -9 };
-} /* yerdeki topun v hızından ve hızına inmesi için geçen süre (yuvarlanma modeli: v' = -(a + k v)) */
+}
+/* yerdeki topun v hızından ve hızına inmesi için geçen süre (yuvarlanma modeli: v' = -(a + k v)) */
 const rollT = (v, ve) => {
   const k = RK * FRIC,
     a = RA * FRIC;
   return Math.log((v + a / k) / (Math.max(0, ve) + a / k)) / k;
 };
-/* pas: kısa pas (D) her zaman alıcıya ulaşır, basılı tutmak yalnızca sertliğini (varış hızını) ve kime gideceğini belirler.
-   ara pas (E): top, alıcının koşarak yetişeceği noktaya atılır; basılı tutmak ne kadar öne atılacağını belirler. */
+/* Vuruş ayağın topa değdiği anda olur. Tuş bırakılınca bacak savrulur, top yaklaşık 0,065 sn sonra ayaktan çıkar.
+   Bu sırada top hâlâ oyuncudadır; rakip araya girerse vuruş yarıda kalır. */
+const CONTACT = 0.065;
+function strike(p, ang, pw, shot, go) {
+  p.kw = Math.max(0.5, p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : p.charge > 0 ? CL(p.charge / 1.15, 0, 1) : 0.6);
+  p.strike = { t: CONTACT, go, ph: S.phase };
+  p.kick = 0.34;
+  p.kickA = ang;
+  p.kp = pw;
+  p.kt = shot ? 1 : 0;
+  p.charge = p.pch = 0;
+  p.pend = null;
+}
+function tickStrike(p, dt) {
+  const s = p.strike;
+  if (!s) return;
+  if (S.ball.owner !== p || S.phase !== s.ph) {
+    p.strike = null;
+    return;
+  }
+  s.t -= dt;
+  if (s.t > 0) return;
+  p.strike = null;
+  const k = p.kick,
+    kw = p.kw;
+  s.go();
+  p.kick = k;
+  p.kw = kw;
+}
+/* pas (D): yerden, her zaman arkadaşa gider. Basılı tutmak sertliğini ve ne kadar uzaktaki arkadaşa gideceğini belirler.
+   orta (E): havadan arkadaşın koşarak varacağı yere iner. Köşe vuruşu, uzun top ve aşırtma pas da ortadır. */
 function doPass(p, kind, q, pw) {
+  if (!q || p.strike) return;
+  if (S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p) return throwIn(p, q, pw);
+  // Pas kararı verildi: alıcı topa doğru hareketlenmeye başlar.
+  S.ball.intended = q;
+  strike(p, Math.atan2(q.y - p.y, q.x - p.x), pw == null ? 0.5 : pw, false, () => passNow(p, kind, q, pw));
+}
+function passNow(p, kind, q, pw) {
   const t = p.t,
     b = S.ball;
-  if (!q) return;
-  if (S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p) return throwIn(p, q, pw);
   const hp = pw != null,
-    hum = t.human && !S.demo && (!S.solo || S.ctrl===p);
-  const d0 = HY(q.x - p.x, q.y - p.y);
-  let tx,
-    ty,
-    thrV = 0;
-  if (kind === 'through') {
-    const pl = thrPlan(p, q, hp ? pw : 0.5);
-    tx = pl.x;
-    ty = pl.y;
-    thrV = pl.ve;
-  } else if (kind === 'cross') {
-    tx = q.x + R(-1, 1);
-    ty = q.y + R(-1, 1);
-  } else {
-    const lt = d0 / 17;
-    tx = q.x + q.vx * lt * 0.8;
-    ty = q.y + q.vy * lt * 0.8;
+    hum = t.human && !S.demo && (!S.solo || S.ctrl === p);
+  const lof = kind === 'cross' || kind === 'long' || HY(q.x - b.x, q.y - b.y) > 30;
+  const vh0 = (d) => CL(8 + d * 0.33, 10, 19) * (hp ? 0.95 + pw * 0.1 : 1),
+    ve = hp ? 5 + pw * 4 : 6.5;
+  // Alıcının koştuğu yöne göre topun varacağı yer: iki kez tahmin edilir.
+  let tx = q.x,
+    ty = q.y;
+  for (let i = 0; i < 2; i++) {
+    const d = HY(tx - b.x, ty - b.y),
+      T = lof ? Math.max(flightT(d, vh0(d)), Math.sqrt((8 * CL(1.4 + d * 0.11, 2.6, 4.6)) / (GRAV - 2.6))) : rollT(passSpeed(d, ve), ve);
+    tx = q.x + q.vx * T * 0.85;
+    ty = q.y + q.vy * T * 0.85;
   }
   tx = CL(tx, 1.5, FW - 1.5);
   ty = CL(ty, 1.5, FH - 1.5);
   const d = HY(tx - b.x, ty - b.y),
-    err = (0.05 * (1.1 - p.pas) + 0.035 * pressure(p)) * (cpuT(t) ? S.D.err : hum ? 0.5 : 1);
+    err = (0.035 * (1.1 - p.pas) + 0.025 * pressure(p)) * (cpuT(t) ? S.D.err : hum ? 0.5 : 1);
   const ang = Math.atan2(ty - b.y, tx - b.x) + gs() * err;
-  const lof =
-    kind === 'cross' ||
-    kind === 'long' ||
-    d > 30 ||
-    (kind === 'through' && laneOpen(b.x, b.y, tx, ty, other(t)) < 1.2);
   release(p);
   p.kickA = ang;
   p.kp = hp ? pw : CL(d / 40, 0.2, 0.8);
-  if (kind === 'long' || kind === 'cross') p.kp = Math.max(p.kp, 0.6);
+  if (lof) p.kp = Math.max(p.kp, 0.6);
   if (lof) {
     // Havadan pas alttan falsolu gider: süzülür ve indiği yerde fazla kaçmaz.
-    const vh = CL(8 + d * 0.33, 10, 19) * (hp ? 0.95 + pw * 0.1 : 1),
-      T = flightT(d, vh),
-      ts = -R(1.5, 3) * (0.8 + p.pas * 0.4);
+    // Aradaki oyuncuların kafasının üstünden geçmesi için en yüksek noktası en az 2,6 m olur.
+    const ts = -R(1.5, 3) * (0.8 + p.pas * 0.4),
+      g = GRAV + ts,
+      hMin = CL(1.4 + d * 0.11, 2.6, 4.6);
+    let T = Math.max(flightT(d, vh0(d)), Math.sqrt((8 * hMin) / g));
+    const vh = ((d * KD) / (1 - Math.exp(-KD * T))) * (1 + gs() * err * 0.6);
+    T = flightT(d, vh);
     b.vx = Math.cos(ang) * vh;
     b.vy = Math.sin(ang) * vh;
-    b.vz = ((GRAV + ts) * T) / 2;
+    b.vz = (g * T) / 2;
     b.ts = ts;
   } else {
-    const ve = kind === 'through' ? thrV || 3.5 : hp ? 6 + pw * 5 : 7,
-      v = passSpeed(d * (1 + gs() * err * (hum ? 0.5 : 1.5)), ve);
+    const v = passSpeed(d * (1 + gs() * err * (hum ? 0.5 : 1.2)), ve);
     b.vx = Math.cos(ang) * v;
     b.vy = Math.sin(ang) * v;
     b.vz = 0;
@@ -265,6 +251,28 @@ function doPass(p, kind, q, pw) {
     }
   }
   SFX.play('pass', hp ? 0.35 + pw * 0.6 : lof ? 0.85 : 0.6, b.x);
+  dust(b.x, b.y, lof ? 4 : 2);
+}
+/* Yerden pas alıcıya doğru hafifçe yön değiştirir: alıcı koşu yönünü değiştirse de top onu bulur.
+   Yalnızca küçük sapmaları düzeltir, rakibin içinden geçirmez. */
+function passAssist(dt) {
+  const b = S.ball,
+    q = b.intended;
+  if (!q || b.owner || b.path || b.special || b.passTeam !== q.t || b.z > 0.3 || b.relT > 2.5) return;
+  const sp = HY(b.vx, b.vy),
+    d = HY(q.x - b.x, q.y - b.y);
+  if (sp < 2 || d < 1.2) return;
+  const T = d / sp,
+    want = Math.atan2(q.y + q.vy * T * 0.6 - b.y, q.x + q.vx * T * 0.6 - b.x),
+    cur = Math.atan2(b.vy, b.vx),
+    da = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+  if (Math.abs(da) > 0.6) return;
+  const a = CL(da, -0.4 * dt, 0.4 * dt),
+    c = Math.cos(a),
+    s = Math.sin(a),
+    vx = b.vx;
+  b.vx = vx * c - b.vy * s;
+  b.vy = vx * s + b.vy * c;
 }
 /* Taç: top iki elle baş üstünden atılır. Çizginin hemen içinden başlar, en az 3 m içeri,
    en fazla 22 m uzağa düşer. Basılı tutma süresi atışı uzatır. */
@@ -313,7 +321,17 @@ function throwIn(p, q, pw) {
   if (hum && !S.solo && !q.gk) S.ctrl = q;
   SFX.play('pass', 0.3, b.x);
 }
+/* Şut. Tuş bırakılınca oyuncu bacağını savurur, top ayak değdiği anda çıkar.
+   Topa nasıl vurulduğu önemlidir: gövde kaleye dönükse ve oyuncu koşarak vuruyorsa top daha sert ve isabetli gider. */
 function doShoot(p, pw, aim, key = 'KeyS') {
+  if (p.strike) return;
+  const t = p.t,
+    gx = oppGoalX(t);
+  t.st.sut++;
+  p.ms.sh++;
+  strike(p, Math.atan2(FH / 2 - p.y, gx - p.x), pw, true, () => shootNow(p, pw, aim, key));
+}
+function shootNow(p, pw, aim, key) {
   const placed = key === 'KeyA',
     low = key === 'KeyC';
   const t = p.t,
@@ -323,17 +341,23 @@ function doShoot(p, pw, aim, key = 'KeyS') {
   let ty = aim
     ? FH / 2 + Math.sign(aim) * (GW / 2 - 0.55)
     : FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.6);
-  const dist = HY(gx - b.x, ty - b.y);
+  const dist = HY(gx - b.x, ty - b.y),
+    aimA = Math.atan2(ty - b.y, gx - b.x);
+  // Vuruş kalitesi: kaleye dönük gövde (1) ile ters dönük gövde (0) arası. Koşu hızı topa güç katar.
+  const face = CL((Math.cos(aimA - p.ang) + 0.3) / 1.3, 0, 1),
+    run = CL((p.vx * Math.cos(aimA) + p.vy * Math.sin(aimA)) / 6, 0, 1),
+    qual = 0.8 + 0.2 * face;
   const e =
     ((1.05 - p.sht) * 0.9 +
       pressure(p) * 0.7 +
       Math.max(0, pw - 0.8) * 2.5 +
+      (1 - face) * 0.9 +
       dist / 24 +
       Math.max(0, dist - 16) ** 2 / 260) *
     (cpuT(t) ? S.D.err : 1);
   // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz.
   ty += gn() * e * (placed ? 0.5 : 0.85);
-  const sp = (12.5 + pw * 11 + p.sht * 3) * (placed ? 0.82 : 1),
+  const sp = (13.5 + pw * 12.5 + p.sht * 3.5 + run * 2) * qual * (placed ? 0.8 : low ? 0.93 : 1),
     T = flightT(dist, sp);
   let h = CL(R(0.15, 1.2) + pw * R(0, 1.1) + Math.max(0, gn()) * e * 0.55, 0.1, 4);
   // Barajlı serbest vuruşta top barajı aşacak şekilde kaldırılır.
@@ -353,11 +377,13 @@ function doShoot(p, pw, aim, key = 'KeyS') {
   b.ts = ts;
   b.spin = spin;
   b.shotBy = t;
-  t.st.sut++;
-  p.ms.sh++;
-  SFX.play('shot', 0.55 + pw * 0.45, b.x);
-  dust(b.x, b.y, 8);
-  if (pw > 0.75) shake(5);
+  // Temas hissi: ses, çim ve toz, güçlü vuruşta kısa bir duraksama ve sarsıntı.
+  SFX.play('shot', CL(0.5 + pw * 0.55, 0, 1), b.x);
+  dust(b.x, b.y, 6 + Math.round(pw * 10));
+  if (pw > 0.55) {
+    slow(0.12, 0.05 + pw * 0.03);
+    shake(2 + pw * 5);
+  }
 }
 function doSkill(p) {
   if (!SKILLS_ON) return false;
