@@ -161,17 +161,25 @@ function falsoNow(p, aim) {
     g = ozelGoal(p, aim, 0.5),
     dist = HY(g.tx - b.x, g.ty - b.y),
     a0 = Math.atan2(g.ty - b.y, g.tx - b.x),
-    sp = ozelSpeed(p, a0) * 0.9;
+    sp0 = ozelSpeed(p, a0) * 0.95;
   ozelUse(p, 'falso');
   // Top kaleden dışarı doğru çıkar, içeri kıvrılır: dönüş yönü hedefin kale ortasına göre hangi tarafta olduğuna bağlı.
   // out: hedef, kale ortasına göre topun gidiş yönünün solunda (+1) mı sağında (-1) mı?
   const out = Math.sign(Math.cos(a0) * (g.ty - FH / 2)) || g.side,
-    T0 = flightT(dist, sp),
-    bend = CL(0.2 + dist * 0.02, 0.3, 0.75),
-    spin = (-out * bend * Math.LN2) / (1 - Math.pow(0.5, T0));
-  let tz = R(0.55, 1.75),
-    ts = 0,
+    T0 = flightT(dist, sp0),
+    // 2026-12-15: kavis yandan ve daha büyük (25 m'de yaklaşık 1 radyan dönüş), top alçak ve düz gider.
+    bend = CL(0.35 + dist * 0.028, 0.5, 1.05);
+  let sp = sp0,
+    spin = (-out * bend * Math.LN2) / (1 - Math.pow(0.5, T0)),
+    tz = R(0.35, 1.25),
+    ts = 2.5,
     sol = flyTo(b, g.tx, g.ty, tz, sp, { spin, ts });
+  // Top havaya dikilmez: en yüksek nokta mesafeye göre en fazla 1,9-2,5 m; gerekirse top biraz daha sert gider.
+  for (let i = 0; i < 4 && !S.wall && sol.top > 1.9 + dist * 0.02; i++) {
+    sp += 2;
+    spin = (-out * bend * Math.LN2) / (1 - Math.pow(0.5, flightT(dist, sp)));
+    sol = flyTo(b, g.tx, g.ty, tz, sp, { spin, ts });
+  }
   // Baraj: top barajın olduğu yerde 2,4 m'den alçaksa hedef yükseltilir ve üstten falso eklenir.
   if (S.phase === 'restart' && S.wall)
     for (let i = 0; i < 4 && wallZ(b, sol, sp, { spin, ts }) < 2.45; i++) {
@@ -182,25 +190,34 @@ function falsoNow(p, aim) {
   const err = ozelErr(p, dist);
   ozelLaunch(p, sol.a + gs() * err, sp, sol.vz + gs() * err * 6, { spin, ts }, 'falso');
 }
-/* Ölü yaprak: neredeyse falsosuz vurulur. Top yükselir, en yüksek noktadan sonra yerçekiminden çok daha hızlı
-   aşağı düşer (dl) ve hafifçe sağa sola titrer (kn). Kaleci düşüşü geç okur. */
+/* Ölü yaprak: neredeyse falsosuz vurulur. Top alçak bir yayla yükselir (en yüksek nokta 2,4-3 m), tepede bir an
+   asılı kalır (ts eksi), sonra yerçekiminin yaklaşık 2,8 katı hızla bir anda aşağı düşer (dl) ve hafifçe titrer (kn).
+   Uzaktan daha etkili: top daha sert gider ve kaleci düşüşü daha geç okur (ball.js gkSave, b.ozelD). */
 function yaprakNow(p, aim) {
   const t = p.t,
     b = S.ball,
     g = ozelGoal(p, aim, 0.85),
     dist = HY(g.tx - b.x, g.ty - b.y),
-    tz = R(1.75, GH - 0.4),
-    fx = { ts: -1, dl: 13, kn: 0.45 };
+    fx = { ts: -2.5, dl: 22, kn: 0.45 },
+    // İstenen en yüksek nokta: yakından 2,5 m, uzaktan en fazla 3,1 m. Top kaleye tepeden 1,2-1,6 m aşağıda varır:
+    // düşüş uçuşun son çeyreğinde bir anda olur.
+    want = CL(2.5 + (dist - 14) * 0.035, 2.5, 3.1),
+    tz = Math.max(1, want - R(1.2, 1.6));
   ozelUse(p, 'yaprak');
-  // Yatay hız mesafeye göre: yakından daha yavaş (top yükselip düşebilsin), uzaktan daha sert.
-  let sp = (CL(12 + dist * 0.45, 16, 25) + p.sht * 2) * (0.93 + (0.07 * (p.fit ?? 100)) / 100),
+  // Yatay hız, top istenen yüksekliğe çıkacak şekilde aranır: hız arttıkça yay alçalır.
+  let lo = 14,
+    hi = 36,
+    sp = 24,
+    sol = null;
+  for (let i = 0; i < 9; i++) {
+    sp = (lo + hi) / 2;
     sol = flyTo(b, g.tx, g.ty, tz, sp, fx);
-  // Top en az 3,2 m yükselmeli; düşüş görünsün.
-  for (let i = 0; i < 4 && sol.top < 3.2 && sp > 14; i++) {
-    sp -= 1.5;
-    sol = flyTo(b, g.tx, g.ty, tz, sp, fx);
+    if (sol.top > want) lo = sp;
+    else hi = sp;
   }
-  const err = ozelErr(p, dist);
+  sp *= 0.95 + 0.1 * p.sht * (0.93 + (0.07 * (p.fit ?? 100)) / 100);
+  sol = flyTo(b, g.tx, g.ty, tz, sp, fx);
+  const err = ozelErr(p, Math.min(dist, 24));
   ozelLaunch(p, sol.a + gs() * err, sp, sol.vz + gs() * err * 5, fx, 'yaprak');
 }
 /* Barajın olduğu mesafede topun yüksekliği. */
@@ -232,6 +249,7 @@ function ozelLaunch(p, a, sp, vz, fx, id) {
   b.shotBy = t;
   b.ozel = id;
   b.ozelAt = S.time;
+  b.ozelD = HY(oppGoalX(t) - b.x, FH / 2 - b.y);
   SFX.play('shot', 0.95, b.x);
   dust(b.x, b.y, 14);
   slow(0.35, 0.05);
