@@ -196,7 +196,7 @@ function ballUpdate(dt) {
     netPhys(px, py, pz);
   }
   b.rot += HY(b.vx, b.vy) * dt * 2.5;
-  if (b.special === 'roket' || (!b.owner && superBall(b))) {
+  if (b.special === 'roket') {
     for (let i = 0; i < 3; i++) fireP(b.x, b.y, b.z);
   }
   trailPush();
@@ -656,6 +656,11 @@ function kickoff(kt) {
   tk.y = FH / 2;
   S.goalBy = null;
   setRestart(kt, tk, 'kickoff');
+  // Rakip oyuncular orta yuvarlağın dışında başlar (koOut, match.js).
+  for (const p of other(kt).pl) {
+    const o = koOut(p, p.x, p.y);
+    if (o) [p.x, p.y] = o;
+  }
   if (!S.demo && !kt.human) S.ctrl = S.T[0].pl[6];
 }
 
@@ -760,7 +765,11 @@ function take(p) {
   if (S.demo) return;
   if (p.t.human) {
     S.ctrl = p;
-  } else if (changed && S.ctrl && HY(S.ctrl.x - b.x, S.ctrl.y - b.y) > 6) switchCtrl();
+  } else if (changed && S.ctrl && !S.solo) {
+    // Top rakibe geçti: kontrol hemen topa en yakın oyuncuya geçer.
+    S.ctrl = nearestMate(S.ctrl, true) || S.ctrl;
+    S.swT = 0.6;
+  }
 }
 function steal(q, p) {
   const b = S.ball;
@@ -1236,7 +1245,8 @@ function segD(x, y, x0, y0, x1, y1) {
 /* topu alamayan (sersemlemiş, yeni topu kaçırmış) oyuncunun gövdesine çarpan top seker */
 function bodyHit(p, x0, y0) {
   const b = S.ball;
-  if (b.special || b.path || b.z > 1.4 || p.gk || p.slide > 0 || (b.last === p && b.relT < 0.3))
+  // Kayan ayağın sürüklediği top (slideDrag) gövdelere çarpmaz.
+  if (b.special || b.path || b.z > 1.4 || p.gk || p.slide > 0 || (b.last === p && b.relT < 0.3) || b.last?.dragT > 0)
     return false;
   if (segD(p.x, p.y, x0, y0, b.x, b.y) > 0.42 * Math.sqrt(p.str || 1)) return false;
   let nx = b.x - p.x,

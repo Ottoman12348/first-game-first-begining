@@ -81,6 +81,9 @@ function plan(t, dt) {
       const ic = intercept(p);
       // Kaleci yalnızca topa ceza alanında ya da hemen önünde yetişecekse çıkar.
       if (p.gk && !inBox(t, ic.x, ic.y) && HY(ic.x - ownGoalX(t), ic.y - FH / 2) > BOXD + 3) continue;
+      // Rakip şutu gelirken kaleci topa koşmaz, çizgisinde bekleyip kurtarışa uçar (aiGK). Eskiden uzaktan şutta
+      // öne koşup topu 5 m önde karşılamaya çalışıyordu (2026-12-15).
+      if (p.gk && b.shotBy && b.shotBy !== t) continue;
       let tt = ic.t;
       if (p === b.intended) tt *= 0.4;
       if (tt < best) {
@@ -265,7 +268,7 @@ function plan(t, dt) {
         ty += (dy / d) * (5 - d) * 0.5;
       }
     }
-    const ko2 = autOut(p, tx, ty);
+    const ko2 = autOut(p, tx, ty) || koOut(p, tx, ty);
     if (ko2) [tx, ty] = ko2;
     seekTo(p, CL(tx, 1, FW - 1), CL(ty, 1, FH - 1), HY(tx - p.x, ty - p.y) > 10 ? 1.1 : 0.85);
   }
@@ -627,14 +630,30 @@ function aiGK(p, dt) {
   if (!b.owner && S.phase === 'live' && b.last && b.last.t !== t && !b.path) {
     const c = crossPt(t);
     if (c && Math.abs(c.y - FH / 2) < GW / 2 + 1.2 && c.z < GH + 0.4) {
-      const ty = CL(c.y, GY1 - 0.6, GY2 + 0.6),
+      let ty = CL(c.y, GY1 - 0.6, GY2 + 0.6),
         tx = gx + dir * 0.7,
-        d = HY(tx - p.x, ty - p.y);
+        tz = c.z,
+        tt = c.t;
+      // Kaleci çizginin önündeyse topu geri koşup çizgide değil, durduğu derinlikte karşılar (yana uçar).
+      // Top o noktada başının üstünden geçecekse çizgiye geri çekilir (2026-12-15).
+      const depth = Math.abs(p.x - gx);
+      if (depth > 1.2 && S.pred)
+        for (const q of S.pred) {
+          if (Math.abs(q.x - gx) > depth) continue;
+          if (q.z < 2.3 && q.t > 0.05) {
+            tx = gx + dir * Math.max(0.7, Math.abs(q.x - gx));
+            ty = CL(q.y, GY1 - 0.6, GY2 + 0.6);
+            tz = q.z;
+            tt = q.t;
+          }
+          break;
+        }
+      const d = HY(tx - p.x, ty - p.y);
       // Refleksi iyi kaleci topu daha erken okur ve daha hızlı uçar (2026-12-15: daha hızlı şutlara göre güçlendi).
-      if (c.t < 0.58 + 0.3 * p.ref && d > 1.1 && p.dive <= 0 && !(p.rec > 0)) {
+      if (tt < 0.58 + 0.3 * p.ref && d > 1.1 && p.dive <= 0 && !(p.rec > 0)) {
         p.dive = p.diveT = 0.72;
-        p.divZ = c.z;
-        const s = Math.min(10 + 3.5 * p.ref, d / Math.max(0.2, c.t - 0.05));
+        p.divZ = tz;
+        const s = Math.min(10 + 3.5 * p.ref, d / Math.max(0.2, tt - 0.05));
         p.vx = ((tx - p.x) / d) * s;
         p.vy = ((ty - p.y) / d) * s;
         p.divDir = Math.sign(ty - p.y) || 1;
@@ -688,6 +707,8 @@ function aiGK(p, dt) {
   let r = LE(CL(d * 0.1, 0.8, 4.2), CL(d * 0.42, 1.1, 5.2), duelK);
   // Top uzaktayken kaleci çizgiden ayrılıp ceza alanının içinde süpürücü gibi bekler.
   r = LE(r, 8.5, CL((d - 34) / 26, 0, 1) * (1 - duelK));
+  // Rakip şut menzilindeyken (45 m'ye kadar) kaleci çizgiye yakın durur: uzaktan şut başının üstünden aşmasın.
+  if (opp) r = Math.min(r, LE(2, r, Math.max(duelK, CL((d - 45) / 8, 0, 1))));
   // Bire bir: forvet yaklaştıkça kaleci adım adım öne çıkıp açıyı daraltır, hiç geri dönmez.
   // Aradaki mesafe 2,4 m'ye inince forvetin ayağına atılır (aşağıda "near").
   const rush = CL(Math.min((24 - d) * 0.55 + 1.5, d - 2.4), 1.1, 9),

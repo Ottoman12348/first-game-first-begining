@@ -161,8 +161,15 @@ function moveStep(p, dt) {
   p.mLean = (M.dip ? M.dip(u) : 0) * m.s * 0.55;
   p.mCrouch = M.crouch ? M.crouch(u) : 0;
   // Gövde yönü: dönüşlü çalımda dönüşü izler, değilse hız yönüne bakar.
-  if (M.spin) p.ang = m.a0 + m.s * M.spin(u);
-  else if (HY(p.vx, p.vy) > 0.5) {
+  if (M.spin) {
+    // Dönüşün sonunda gövde çıkış yönüne yumuşakça döner (çalım bitince bir anda dönmesin).
+    const a = m.a0 + m.s * M.spin(u),
+      w = ease(win(u, 0.78, 1));
+    if (w > 0 && HY(p.vx, p.vy) > 0.5) {
+      const d = Math.atan2(p.vy, p.vx) - a;
+      p.ang = a + Math.atan2(Math.sin(d), Math.cos(d)) * w;
+    } else p.ang = a;
+  } else if (HY(p.vx, p.vy) > 0.5) {
     const d = Math.atan2(p.vy, p.vx) - p.ang;
     p.ang += Math.atan2(Math.sin(d), Math.cos(d)) * -Math.expm1(-12 * dt);
   }
@@ -231,7 +238,7 @@ function endMove(p) {
   // Çıkış: top koşu yönüne doğru öne itilir, oyuncu peşinden hızlanır (top sürme dokunuşla devam eder).
   if (b.owner === p && M.push) {
     const v = HY(p.vx, p.vy) || 1;
-    p.ang = Math.atan2(p.vy, p.vx);
+    // Gövde yönü burada bir anda değiştirilmez; normal koşu dönüşü yumuşakça çevirir.
     p.fx = p.vx / v;
     p.fy = p.vy / v;
     b.dribbler = p;

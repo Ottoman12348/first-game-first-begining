@@ -472,12 +472,21 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       }
       // Çalım (moves.js): çalımı yapan bacak topun üstünden döner (makas) ya da tabanla topu çeker.
       if (!hero && p.move && MOVES[p.move.id]?.leg) {
-        const L = MOVES[p.move.id].leg(p.move.u);
+        const L = MOVES[p.move.id].leg(p.move.u),
+          u = p.move.u,
+          // Çalım duruşuna yumuşak giriş ve çıkış: bacak koşu adımından bir anda sıçramaz (2026-12-15).
+          env = CL(Math.min(u / 0.14, (1 - u) / 0.18), 0, 1),
+          e = env * env * (3 - 2 * env);
         if (s === (L.side * p.move.s > 0 ? 1 : -1)) {
-          thigh.rotation.x = -0.35 - L.lift * 0.85 + (L.heel || 0) * 0.7;
-          thigh.rotation.z += L.sweep * 0.55 * s;
+          thigh.rotation.x = LE(thigh.rotation.x, -0.35 - L.lift * 0.85 + (L.heel || 0) * 0.7, e);
+          thigh.rotation.z += L.sweep * 0.55 * s * e;
           // Gökkuşağı: topuk geriye ve yukarı savrulur, diz sert kırılır.
-          shin.rotation.x = 0.25 + L.lift * 0.55 + (L.heel || 0) * 1.9;
+          shin.rotation.x = LE(shin.rotation.x, 0.25 + L.lift * 0.55 + (L.heel || 0) * 1.9, e);
+          shoe.rotation.x = LE(shoe.rotation.x, -0.2 + L.lift * 0.3, e);
+        } else {
+          // Destek bacağı: ağırlık üstünde, diz hafif kırık; koşu adımının yarısı kadar sallanır.
+          thigh.rotation.x = LE(thigh.rotation.x, thigh.rotation.x * 0.5 - 0.12, e);
+          shin.rotation.x = LE(shin.rotation.x, Math.max(0.3, shin.rotation.x * 0.6), e);
         }
       }
       if (slide) {

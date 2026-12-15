@@ -152,7 +152,7 @@ function makeWorld3D(canvas) {
       if (speed > 13 && speed < 90 && !b.owner) trailPts.unshift([b.x, 0.254 + b.z, b.y]);
       else trailPts.pop();
       // Özel şutta iz turuncu ve daha belirgin.
-      const sup = superBall(b);
+      const sup = false; // Özel şutun turuncu izi kapalı (kullanıcı sonra ayarlayacak).
       trail.material.color.setHex(sup ? 0xff7a1a : 0xffffff);
       trail.material.opacity = sup ? 0.5 : 0.16;
       if (trailPts.length > TRAIL) trailPts.length = TRAIL;
