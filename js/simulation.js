@@ -113,8 +113,7 @@ function human(p, dt) {
         p.pch = 0.001;
         p.pk = PR.KeyE ? 'KeyE' : 'KeyS';
       } else if (PR.KeyW && !rest && !hands) doSkill(p);
-      else if ((PR.KeyS || PR.KeyA || PR.KeyC) && (!rest || direct) && !hands) {
-        p.shotKey = PR.KeyA ? 'KeyA' : PR.KeyC ? 'KeyC' : 'KeyS';
+      else if (PR.KeyS && (!rest || direct) && !hands) {
         p.charge = 0.001;
       }
     }
@@ -131,13 +130,13 @@ function human(p, dt) {
       }
     }
     if (p.charge > 0 && b.owner === p) {
-      const key = p.shotKey || 'KeyS';
+      const key = 'KeyS';
       if (K[key]) p.charge += dt;
       if (UP[key] || !K[key] || p.charge >= 1.15) {
         const pw = CL(0.25 + p.charge * 0.7, 0.25, 1);
         p.charge = 0;
         // Şut basılı yön tuşunun yönüne gider (sola basıyorsa sola, sağa basıyorsa sağa).
-        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null, key);
+        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null);
       }
     }
     if (b.owner === p && ((rest && S.rest.time > 7) || (hands && p.hold > 5))) {

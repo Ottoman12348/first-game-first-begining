@@ -156,7 +156,9 @@ const rollT = (v, ve) => {
 };
 /* Vuruş ayağın topa değdiği anda olur. Tuş bırakılınca bacak savrulur, top yaklaşık 0,065 sn sonra ayaktan çıkar.
    Bu sırada top hâlâ oyuncudadır; rakip araya girerse vuruş yarıda kalır. */
-const CONTACT = 0.065;
+const CONTACT = 0.065,
+  // Şut hızı çarpanı (2026-12-15'te 1'den 1,07'ye çıkarıldı).
+  SHOT_K = 1.07;
 function strike(p, ang, pw, shot, go) {
   p.kw = Math.max(0.5, p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : p.charge > 0 ? CL(p.charge / 1.15, 0, 1) : 0.6);
   // Top ayaktan açıksa oyuncu önce topa yetişir, vuruş bir an gecikir.
@@ -227,6 +229,9 @@ function passNow(p, kind, q, pw) {
     err = (0.035 * (1.1 - p.pas) + 0.025 * pressure(p)) * (cpuT(t) ? S.D.err : hum ? 0.5 : 1);
   const ang = Math.atan2(ty - b.y, tx - b.x) + gs() * err;
   release(p);
+  // Kaleci elindeki topu ayağına bırakıp vurur: top bel hizasından değil ayak hizasından çıkar.
+  // Böylece yerden pas sekmeden yuvarlanır, havadan pas hesaplanan yere iner.
+  if (p.gk) b.z = Math.min(b.z, 0.12);
   p.kickA = ang;
   p.kp = hp ? pw : CL(d / 40, 0.2, 0.8);
   if (lof) p.kp = Math.max(p.kp, 0.6);
@@ -360,17 +365,16 @@ function shotTarget(p, aim) {
   // Kaleye bakmayan yön: top basılan yöne gider.
   return { tx: b.x + aim.x * 28, ty: b.y + aim.y * 28, goal: false };
 }
-function doShoot(p, pw, aim, key = 'KeyS') {
+/* Tek şut çeşidi var (S). Plase (A) ve yerden şut (C) kullanıcı isteğiyle 2026-12-15'te kaldırıldı. */
+function doShoot(p, pw, aim) {
   if (p.strike) return;
   const t = p.t,
     g = shotTarget(p, aim);
   t.st.sut++;
   p.ms.sh++;
-  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, key));
+  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim));
 }
-function shootNow(p, pw, aim, key) {
-  const placed = key === 'KeyA',
-    low = key === 'KeyC';
+function shootNow(p, pw, aim) {
   const t = p.t,
     b = S.ball,
     g = shotTarget(p, aim),
@@ -392,23 +396,23 @@ function shootNow(p, pw, aim, key) {
       Math.max(0, dist - 20) ** 2 / 900) *
     (cpuT(t) ? S.D.err : 1);
   // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz. Sapma yöne dik uygulanır.
-  const dev = gn() * e * (placed ? 0.5 : 0.85);
+  const dev = gn() * e * 0.85;
   // Şut puanı yüksek oyuncunun topu belirgin şekilde daha sert gider. Yorgun oyuncunun şutu biraz zayıflar.
   // Uzaktan (24 m'den, orta sahada en çok) sert vurulan şut daha hızlı çıkar ve havadan kaleye kadar gider.
-  const longK = low || placed ? 0 : CL((dist - 24) / 22, 0, 1);
+  // 2026-12-15: bütün şutlar %7 daha hızlı (SHOT_K).
+  const longK = CL((dist - 24) / 22, 0, 1);
   const sp =
       (15.4 + pw * 12.5 + (p.sht - 0.55) * 10 + run * 2) *
+      SHOT_K *
       qual *
       (0.93 + 0.07 * (p.fit ?? 100) / 100) *
-      (placed ? 0.8 : low ? 0.93 : 1) *
       (1 + 0.2 * longK * (0.4 + 0.6 * pw)),
     T = flightT(dist, sp);
   // Kaleye varış yüksekliği: çoğu şut bel ile omuz arasında gelir, kötü vuruş üst direğe ya da üstüne kaçar.
   let h = CL(R(0.15, 0.85) + pw * R(0, 0.7) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.45, 0.1, 3.6);
   // Barajlı serbest vuruşta top barajı aşacak şekilde kaldırılır.
-  if (S.phase === 'restart' && S.wall && !low) h = CL(h + 0.25, 0.9, 2.4);
-  // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
-  const spin = placed ? Math.sign(ty - FH / 2) * t.dir * (0.14 + 0.13 * p.sht) : gs() * 0.1;
+  if (S.phase === 'restart' && S.wall) h = CL(h + 0.25, 0.9, 2.4);
+  const spin = gs() * 0.1;
   const ang = aimA + Math.atan2(dev, dist) - spin * Math.min(T, 1.8) * 0.39;
   release(p);
   p.kickA = ang;
@@ -416,17 +420,16 @@ function shootNow(p, pw, aim, key) {
   p.kp = pw;
   b.vx = Math.cos(ang) * sp;
   b.vy = Math.sin(ang) * sp;
-  // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer; plase hafif, yerden şut falsosuz.
+  // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer.
   // Uzun şutta üstten falso azalır. Top havaya dikilmez: uzaktan şut alçak ve sert gider, gerekirse sekerek ilerler.
   // Top düz bir çizgiyle kaleye süzülür, sonda hafifçe düşer: kalkış açısı düşük tutulur (sert şutta yaklaşık 8-12°).
-  const ts =
-    (low ? 0 : placed ? R(0.4, 1.1) : pw * R(0.8, 2.6) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
+  const ts = pw * R(0.8, 2.6) * (0.7 + p.sht * 0.5) * CL(1.5 - dist / 40, 0.3, 1);
   // Yakın şutta kalkış en fazla yaklaşık 19°. Uzak şut kaleye havadan ulaşacak kadar (en fazla yaklaşık 23°) yükselir.
   const vzMax = Math.min(
     LE(CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5), 13.5, longK),
     sp * Math.tan(0.33 + 0.07 * longK),
   );
-  b.vz = low ? 0.55 : Math.min(vzMax, (h + ((GRAV + ts) * T * T) / 2) / T);
+  b.vz = Math.min(vzMax, (h + ((GRAV + ts) * T * T) / 2) / T);
   b.ts = ts;
   b.spin = spin;
   b.shotBy = t;
@@ -556,9 +559,11 @@ function doSkill(p) {
   banner(sk.ad.toLocaleUpperCase('tr') + '!', sk.c, p.name, 1);
   return true;
 }
+/* Kalecinin oyunu başlatması. 20 m'ye kadar yerden pas, daha uzağa havadan pas (alıcının önüne iner).
+   Eskiden 30 m'ye kadar yerden ve çok sert gidiyordu, alıcı topu kaçırıyordu (2026-12-15). */
 function gkDistribute(p) {
   const e = evalPass(p);
-  if (e && e.s > -0.5) doPass(p, HY(e.q.x - p.x, e.q.y - p.y) > 30 ? 'long' : 'short', e.q);
+  if (e && e.s > -0.5) doPass(p, HY(e.q.x - p.x, e.q.y - p.y) > 20 ? 'long' : 'short', e.q);
   else doPass(p, 'long', p.t.pl[6]);
 }
 function switchCtrl() {

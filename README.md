@@ -15,8 +15,8 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma |
 | E | Orta: havadan arkadaşa iner | |
 | S | Şut | Kayarak müdahale |
-| A / C | Plase / yerden şut | |
 | Boşluk | Yönlü çalım | |
+| Z / X / R | Makas / rulet / ters köşe çalımı (basılı yan tuş çıkış tarafını seçer) | |
 | Q | | Oyuncu değiştir |
 | P / Esc | Mola ve taktik | Mola ve taktik |
 | M | Ses | Ses |

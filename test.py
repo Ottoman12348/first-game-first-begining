@@ -286,7 +286,7 @@ $('#teams [data-i="3"]').click();$('#opps [data-i="5"]').click();
 $('#launch').click();
 if(santra.open||__S().T[0].kit.k!==KITS[3].k||__S().T[1].kit.k!==KITS[5].k)throw Error('fixture');
 __sim(60);G.render(0);out.push(__S().mode);
-for(const key of ['KeyA','KeyC','Space']){
+for(const key of ['KeyS','Space','KeyZ']){
  const s=__S();
  s.demo=true;s.T[0].human=false;
  for(let j=0;j<6000;j++){
@@ -296,7 +296,7 @@ for(const key of ['KeyA','KeyC','Space']){
    const count=owner.ms.sh;
    window.dispatchEvent(new KeyboardEvent('keydown',{code:key}));__sim(1);
    window.dispatchEvent(new KeyboardEvent('keyup',{code:key}));__sim(1);
-   if(key==='Space'?owner.nextCut>s.time:owner.ms.sh>count)break;
+   if(key==='Space'?owner.nextCut>s.time:key==='KeyZ'?!!owner.move:owner.ms.sh>count)break;
    s.demo=true;s.T[0].human=false;
   }
   __sim(1);

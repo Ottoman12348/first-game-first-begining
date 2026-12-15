@@ -63,7 +63,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
   - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
-  - A plase, C yerden şut, Boşluk yönlü çalım. Pas hedefi güç ve pas türüne göre gösterilir.
+  - **Plase ve yerden şut kaldırıldı (kullanıcı isteği).** Tek şut tuşu S. Boşluk yönlü çalım. Z/X/R çalımları test için klavyede ve dokunmatik düğmelerde açık; kullanıcı ileride düzeltecek. Pas hedefi güç ve pas türüne göre gösterilir.
+  - Şut hızı `SHOT_K` (1,07) ile çarpılır.
   - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Uzun topun en yüksek noktası mesafeye göre en fazla 5,6 m, gerekirse top 29 m/s'ye kadar daha sert gider (`loftT`). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
   - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
@@ -73,6 +74,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Şut basılı yön tuşunun yönüne gider (`shotTarget`). Kaleye doğru basılıyorsa kalenin o tarafına, çapraz ileri basılıyorsa o köşeye, geri ya da yana basılıyorsa tam o yöne. Yön tuşu yoksa otomatik nişan. Serbest vuruş ve penaltıda eski köşe seçimi kalır.
   - Sert şuttaki yavaşlama çok kısa (0,35 hız), oyun hemen normale döner. Kurtarışta yavaşlama iptal edilir, kaleci topu tutarken oyun duraksamaz.
   - Kaleci: refleksi iyi olan daha erken ve hızlı uçar, kale önüne düşen ortaları çıkıp alır, gövdeye yakın topu tutar, çeldiği topu kanada gönderir. Uzaktan şutta uçuş süresi kurtarışı kolaylaştırır.
+  - Kaleci konumu (`aiGK`): bire bir payı `p.gkA` yavaşça değişir, hedef yumuşatılır (`p.gtx`), yerindeyken yüzü topa dönük yan adım atar. Forvet yaklaştıkça öne çıkar, geri kaçmaz; 2,4 m kala ayağa atılır. Ölçüm: forvet kaleye top sürerken ileri-geri yön değişimi dakikada 35'ten 16'ya indi.
+  - Kale vuruşu ayakla: top kale önünde yere konur (`gkHands` false). Kaleci 20 m'ye kadar yerden, uzağa havadan pas verir. Elden bırakılan top ayak hizasından çıkar.
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
 - Top sürme dokunuşlarla olur (`dribble`): topun yeri oyuncuya göre ileri (hızı `p.dva`) ve yan uzaklıkla tutulur. Dokunulan top 0,3-1,1 m arası açılıp geri gelir (koşarken ortalama 0,73 m). Oyuncu dönünce yan sapmayı ayak hızla kapatır, top yana açılmaz. Vuruş başlarken oyuncu topa yetişir, top ayağın 0,6 m önünden çıkar. Çalım puanı düşük oyuncunun dokunuşu biraz uzun. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
 - Kamera top sürülürken titreyen topu değil top süreni izler, koşu yönünü yumuşatarak öne bakar (`cam.lvx`). 3D'de hızlı giden topun arkasında ince, solan bir iz var (`updateTrail`, world3d.js). Şutun kalkış açısı en fazla yaklaşık 19°.
@@ -174,3 +177,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Orta sahadan sert şut hızlı (123 km/s) ve havadan gidiyor, kaleye 1,9 yerine 1,45 sn'de varıyor. Pas alan oyuncu topu alınca donmuyor: basılı yön tuşu hemen geçerli, tuş yoksa koşusunu sürdürüyor.
 - 2026-12-15, Codex: Alın ve yanak geçişini, göz kırpmayı düzelttim. Kadro sahası, sakatlık, dinlenme ve sağlık ürünleri için otomatik test ekledim.
 - 2026-12-15, Claude: Bölgesel savunma eklendi: savunmacılar topa koşmuyor, yön kapatıp pas yollarını tutuyor. Defanstan uzun top 19 m yerine en fazla 6 m yükseliyor. Makas (Z), rulet (X) ve ters köşe (R) çalımları için `js/moves.js` altyapısı kuruldu.
+- 2026-12-15, Claude: Kalecinin forvet karşısında ileri geri gidip gelmesi giderildi, kaleci güçlendi ve bire birde ayağa atılıyor. Kale vuruşu ayakla. Kaleci paslarının %97'si alıcıya ulaşıyor (önce %72). Şutlar %7 hızlı, maç başına gol 3,8. Plase ve yerden şut kaldırıldı, çalımlar dokunmatik düğmelere ve tuş ipuçlarına eklendi.

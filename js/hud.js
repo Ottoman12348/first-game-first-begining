@@ -148,7 +148,7 @@ function drawPlayer(p) {
       po.crouch = 0.07;
       po.armUp = 0.22;
       po.bob = Math.abs(Math.sin(p.ph * 1.6)) * 0.03 * mv;
-    } else if (b.owner === p && inBox(p.t, p.x, p.y)) po.hold = 1;
+    } else if (b.owner === p && gkHands(p)) po.hold = 1;
     if (p.parT > 0 && !(p.dive > 0)) po.armUp = Math.max(po.armUp || 0, 0.95);
   }
   const dsg = p.divX >= 0 ? 1 : -1,
@@ -575,11 +575,9 @@ function hud() {
     } else if (!SKILLS_ON)
       txt(
         p.charge > 0
-          ? p.shotKey === 'KeyA'
-            ? 'Plase'
-            : p.shotKey === 'KeyC'
-              ? 'Yerden şut'
-              : 'Şut'
+          ? 'Şut'
+          : p.move
+            ? MOVES[p.move.id].ad
           : p.pch > 0
             ? p.pk === 'KeyD'
               ? 'Pas'
@@ -618,8 +616,6 @@ function hud() {
       ['D', 'pas (tut: güç)'],
       ['E', 'orta'],
       ['S', 'şut / kay'],
-      ['A', 'plase'],
-      ['C', 'yerden'],
       ['␣', 'çalım'],
       ['Z', 'makas'],
       ['X', 'rulet'],
@@ -635,7 +631,7 @@ function hud() {
     rr(x, y, 136, L.length * 19 + 12, 10);
     ctx.fill();
     L.forEach((l, i) => {
-      const actions=['','KeyD','KeyE','KeyS','KeyA','KeyC','Space','KeyZ','KeyX','KeyR','KeyQ','ShiftLeft','KeyV','KeyP'];
+      const actions=['','KeyD','KeyE','KeyS','Space','KeyZ','KeyX','KeyR','KeyQ','ShiftLeft','KeyV','KeyP'];
       const label=i?keyLabel(actions[i]):['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(keyLabel).join('');
       txt(label==='Boşluk'?'␣':label, x + 12, y + 16 + i * 19, '900 12px Nunito,sans-serif', '#ffd23f');
       txt(l[1], x + 56, y + 16 + i * 19, '700 12px Nunito,sans-serif', '#e5f3ea');

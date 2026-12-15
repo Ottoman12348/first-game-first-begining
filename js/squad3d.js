@@ -408,7 +408,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
     const lean=hero?0:p.lean||0, sprint=hero?0:p.sprintBlend||0;
     const strike=Math.sin(PI*Math.sqrt(CL(kick,0,1)));
-    const save = !hero && p.gk && S.ball.owner === p;
+    const save = !hero && p.gk && S.ball.owner === p && gkHands(p);
     // taç: top baş üstünde, sonra kollar öne savrulur
     const holdThrow = !hero && S.phase === 'restart' && S.rest?.type === 'tac' && S.rest.p === p;
     const throwing = !hero && p.thr > 0 ? 1 - p.thr / 0.45 : 0;
