@@ -74,7 +74,19 @@ function makeWorld3D(canvas) {
     c.width = w;
     c.height = h;
     fn(c.getContext('2d'), w, h);
-    const tx = new T.CanvasTexture(c);
+    // 2'nin kuvveti olmayan dokunun küçük mip seviyeleri bazı ekran kartlarında (Intel, ANGLE) siyah çıkıyordu:
+    // uzaktaki çim siyah görünüyordu. Doku en yakın üst 2'nin kuvveti boyuta büyütülüp kopyalanır (2026-12-15).
+    const pot = (n) => 2 ** Math.ceil(Math.log2(n));
+    let src = c;
+    if (pot(w) !== w || pot(h) !== h) {
+      src = document.createElement('canvas');
+      src.width = pot(w);
+      src.height = pot(h);
+      const g = src.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(c, 0, 0, src.width, src.height);
+    }
+    const tx = new T.CanvasTexture(src);
     tx.colorSpace = T.SRGBColorSpace;
     tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     return tx;
@@ -174,12 +186,47 @@ function makeWorld3D(canvas) {
     trail.count = n;
     trail.instanceMatrix.needsUpdate = true;
   }
+  /* Otomatik çözünürlük (2026-12-15): zayıf ekran kartında (ör. dahili Intel) sahne kare başına 30 ms'yi aşıp
+     oyun kasıyordu. Kareler 1 sn boyunca ortalama 24 ms'den uzun sürerse 3D çizim çözünürlüğü %10 düşer (en az %60).
+     5 sn boyunca akıcıysa %5 artar. Artırınca yine kasarsa o seviyeye bir daha çıkılmaz (ceil). */
+  let quality = 1,
+    ceil = 1,
+    qAvg = 1 / 60,
+    qT = 0,
+    qGood = 0,
+    qRaised = -1;
+  function autoQuality(dt) {
+    // Test kancası: window.__q sabit kalite verir.
+    if (window.__q) {
+      quality = window.__q;
+      return;
+    }
+    if (!dt || dt >= 0.05 || document.hidden) return;
+    qAvg += (dt - qAvg) * 0.06;
+    qT += dt;
+    if (qT < 1) return;
+    qT = 0;
+    if (qAvg > 0.024 && quality > 0.6) {
+      if (qRaised >= 0 && qRaised < 4) ceil = Math.max(0.6, quality - 0.05);
+      quality = Math.max(0.6, +(quality - 0.1).toFixed(2));
+      qGood = 0;
+      qRaised = -1;
+    } else if (qAvg < 0.0185) {
+      if (++qGood >= 5 && quality < ceil) {
+        quality = Math.min(ceil, +(quality + 0.05).toFixed(2));
+        qGood = 0;
+        qRaised = 0;
+      }
+    } else qGood = 0;
+    if (qRaised >= 0) qRaised++;
+  }
   function project(x, y, z) {
     pin.set(x, z, y).project(camera);
     return [((pin.x + 1) * W) / 2, ((1 - pin.y) * H) / 2, pin.z];
   }
   function frame(dt, S, film = null) {
-    const scale = Math.min(DPR, 1.5, Math.sqrt(2200000 / (W * H)));
+    autoQuality(dt);
+    const scale = Math.min(DPR, 1.5, Math.sqrt(2200000 / (W * H))) * quality;
     const w = Math.round(scale * W),
       h = Math.round(scale * H);
     if (!w || !h) return;
@@ -344,5 +391,5 @@ function makeWorld3D(canvas) {
     renderer.render(room,cam);
     target.getContext('2d').drawImage(canvas,0,0);
   }
-  return { frame, project, renderer, camera, scene, portrait };
+  return { frame, project, renderer, camera, scene, portrait, quality: () => quality };
 }
