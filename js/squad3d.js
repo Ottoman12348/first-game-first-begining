@@ -143,7 +143,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const round = (...a) => go('soft', ...a);
     const black = '#1d1620';
     const rand = rngOf(745 + id);
-    go('ball', skin, 0, 0, 0, 0.461, 0.48, 0.441);
+    if(!ref)go('ball', skin, 0, 0, 0, 0.461, 0.48, 0.441);
     for (const s of [-1, 1]) {
       round(skin, s * 0.45, -0.048, 0.015, 0.091, 0.118, 0.079);
       round(new T.Color(skin).multiplyScalar(0.68), s * 0.475, -0.05, 0.077, 0.04, 0.061, 0.026);
@@ -169,7 +169,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     if(ref){
       const surface=faceSurface(T,ref,shared,skin);
       root.add(surface);shirtList.push([surface,head]);
-    }else{
+      eyes.blink=surface.userData.blink;
+    }else if(!p.img){
     for (const s of [-1, 1]) {
       const eye = node(head, s * 0.172, 0.003, 0.391);
       eye.rotation.y = s * 0.32;
@@ -250,25 +251,28 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       round(hair,0,-.373,.246,.224,.108,.115);
     }
     const style = p.src?.look?.style ?? (custom ? ([0, 8, 5, 12, 6, 10, 0][p.hs] ?? 0) : id);
+    const band=gearStyles[p.src?.gear?.band]?.[1] || (style===5?'#efb731':style===15?'#ce1d36':null);
+    if(style!==7||band){
+      const cap=hairShell(T,hair,style,band);
+      root.add(cap);shirtList.push([cap,head]);
+    }
     if (style !== 7) {
-      go('ball', hair, 0, 0.18, -0.078, 0.492, 0.365, 0.423);
-      round(hair, 0, 0.022, -0.205, 0.448, 0.373, 0.289);
       const curls = [2,5,9,15].includes(style);
       const braided = style===1||style===11;
       const shortCut = style===8||style===14;
       const count = braided||shortCut ? 0 : curls ? 24 : 12;
-      if(shortCut) go('ball',hair,0,.245,-.046,.467,.291,.445);
+
       if(braided){
         // Rounded rows follow the scalp and hang behind the ears.
         for(let row=-3;row<=3;row++){
           const x=row*.134,r=Math.sqrt(1-(x/.5)**2);
           for(let j=0;j<8;j++){
-            const a=-.99+j*.4;
+            const a=(band?-.75:-.92)+j*.39;
             round(hair,x+.011*(j%2),.119+.416*r*Math.cos(a),-.03-.436*r*Math.sin(a),
               .078,.085,.093);
           }
           for(let j=0;j<5;j++)
-            round(hair,x*(1.05+j*.045),.11-j*.09,-.45*r+.013*j,.07,.077,.066);
+            round(hair,x*(1.05+j*.045),.108-j*.09,-.47*r+.013*j,.07,.077,.066);
         }
       }
       if(curls){
@@ -284,13 +288,13 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         const x = Math.sin(a),
           z = Math.cos(a);
         const k = curls ? .075 + rand()*.048 : short ? .074 : .115;
-        const y = .26 + .105*z + (curls ? rand()*.088 : 0);
+        const y = (band?.387:.311)+.061*z + (curls ? rand()*.063 : 0);
         go(
           curls ? 'soft' : 'detail',
           hair,
-          x * 0.38,
+          x * (band?.323:.355),
           y,
-          z * 0.335 - 0.02,
+          z * (band?.28:.32) - 0.02,
           k,
           k * (curls ? 1 : 1.26),
           k * 1.17,
@@ -321,18 +325,6 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       if (style === 10) round(hair, 0, 0.47, -0.32, 0.237, 0.217, 0.208);
 
     }
-    const band=gearStyles[p.src?.gear?.band];
-    if (band || style === 5 || style === 15 || (!ref&&p.acc === 1))
-      go(
-        'tube',
-        band ? band[1] : style === 15 ? '#d21c25' : style === 5 ? '#efb731' : p.accC,
-        0,
-        0.21,
-        -0.025,
-        0.494,
-        0.083,
-        0.469,
-      );
     if (custom && p.acc === 2)
       for (const s of [-1, 1]) go('brim', p.accC, s * 0.17, 0, 0.439, 0.134, 0.126, 0.13, 0, 0.28 * s);
     return eyes;
@@ -448,6 +440,10 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         : CL(Math.sin(p.bodyAngle - p.ang), -0.5, 0.5) + cycle * mv * 0.12,
       hero ? -0.064 : 0,
     );
+    if(eyes.blink){
+      const t=(time+p.i*.61)%4.2;
+      eyes.blink.value=p.studio?0:Math.max(0,1-Math.abs(t-.16)/.085);
+    }
     for (const e of eyes)
       e.scale.y = Math.max(0.09, Math.min(1, Math.abs(((time + p.i * 0.53) % 3.7) - 0.09) * 16));
     for (const l of limbs) {
