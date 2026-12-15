@@ -486,6 +486,8 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
       scoreText = score;
       const map = scoreboard.material.map,
         c = map.image.getContext('2d');
+      // Doku 2'nin kuvveti boyuta büyütülmüş olabilir (world3d.js paint): 768x192 düzenine ölçekle.
+      c.setTransform(map.image.width / 768, 0, 0, map.image.height / 192, 0, 0);
       c.fillStyle = '#091a38';
       c.fillRect(0, 0, 768, 192);
       c.fillStyle = '#7ff5dc';
@@ -497,25 +499,49 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
       c.fillText(score, 384, 149, 720);
       map.needsUpdate = true;
     }
+    // File (2026-12-15): top arka fileye bastıkça file tam topun olduğu yerde çukurlaşır (topun konumundan hesaplanır,
+    // tekrarda da aynı görünür). Top ayrılınca çukur sönerek birkaç kez dalgalanır. Direkler ve yer gergin (netPin).
+    const b = S.ball;
     for (const n of nets) {
-      const hit = S.netHits?.[n.i],
-        age = hit ? S.time - hit.at : 9;
-      if (age > 1.4 && !n.active) continue;
-      n.active = age <= 1.4;
-      const a = n.active
-        ? n.dir * CL(hit.imp / 23, 0, 1) * Math.exp(-3.8 * age) * Math.sin(age * 19)
-        : 0;
+      const gx = n.i ? FW : 0,
+        pen = (b.x - gx) * n.dir - (NET - BR),
+        live = pen > 0 && Math.abs(b.y - FH / 2) < GW / 2 && b.z < GH;
+      let A = 0,
+        cy = 0,
+        cz = 0;
+      if (live) {
+        // Topun bastığı yerde file tam top kadar içeri gider.
+        A = pen / Math.max(0.25, netPin(b.y, b.z));
+        cy = b.y;
+        cz = b.z;
+        n.last = { A, cy, cz, at: S.time };
+      } else {
+        const hit = S.netHits?.[n.i],
+          l = n.last && (!hit || n.last.at >= hit.at - 0.05) ? n.last : null;
+        // Top ayrıldı: çukur sönerek dalgalanır. Fileye dokunup geçen top (dış ya da yan file) küçük bir dalga yapar.
+        if (l && S.time - l.at < 1.6) {
+          const age = Math.max(0, S.time - l.at);
+          A = l.A * Math.exp(-4.2 * age) * Math.cos(age * 17);
+          cy = l.cy;
+          cz = l.cz;
+        } else if (hit && S.time - hit.at < 1.4) {
+          const age = Math.max(0, S.time - hit.at);
+          A = CL(hit.imp / 23, 0, 1) * 0.35 * Math.exp(-3.8 * age) * Math.sin(age * 19);
+          cy = hit.y;
+          cz = hit.z;
+        }
+      }
+      if (!A && !n.active) continue;
+      n.active = !!A;
+      // Çukurun genişliği esnemeyle büyür: sert şutta file geniş bir alanda içeri çekilir.
+      const w = 0.5 / (0.8 + Math.abs(A)) ** 2,
+        wz = w * 1.3;
       for (let j = 0; j < n.points.length; j += 3) {
         const x = n.points[j],
           y = n.points[j + 1],
           z = n.points[j + 2];
         n.attr.array[j] =
-          x +
-          (a && x === n.bx
-            ? a *
-              Math.exp(-0.46 * (z - hit.y) ** 2 - 0.66 * (y - hit.z) ** 2) *
-              Math.sin((PI * (z - GY1)) / GW)
-            : 0);
+          x + (A && x === n.bx ? n.dir * A * netPin(z, y) * Math.exp(-w * (z - cy) ** 2 - wz * (y - cz) ** 2) : 0);
       }
       n.attr.needsUpdate = true;
     }

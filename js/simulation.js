@@ -412,8 +412,8 @@ function slideDrag(p, dt) {
   if (Math.random() < dt * 40) dust(b.x, b.y, 1);
   if (p.dragT <= 0) {
     p.dragT = 0;
-    // Yakında arkadaş yoksa top kısa yuvarlanır (2-3 m), kayan oyuncu kalkıp topu alabilir.
-    let s = R(3.4, 4.4),
+    // Yakında arkadaş yoksa top ayaktan yavaşça 1,5-2 m öne çıkar; kayan oyuncu hemen kalkıp topu alır (2026-12-15).
+    let s = R(2.3, 2.8),
       side = R(-0.2, 0.2),
       ux = p.dragX ?? p.sdx,
       uy = p.dragY ?? p.sdy;
@@ -426,7 +426,7 @@ function slideDrag(p, dt) {
         dy = q.y - b.y,
         d = HY(dx, dy);
       // Rakiplerden biri o arkadaştan topa daha yakınsa ona gönderilmez.
-      if (other(p.t).pl.some((o) => !o.gk && !(o.stun > 0) && HY(o.x - b.x, o.y - b.y) < d * 0.8)) continue;
+      if (other(p.t).pl.some((o) => !o.gk && !(o.stun > 0) && HY(o.x - b.x, o.y - b.y) < d * 0.6)) continue;
       if (d > 3 && d < md && (dx * ux + dy * uy) / d > Math.cos(1.9)) {
         md = d;
         mate = q;
@@ -444,14 +444,16 @@ function slideDrag(p, dt) {
       }
       side = R(-0.06, 0.06);
       b.intended = mate;
-      b.passTeam = p.t;
-    }
+    } else b.intended = p;
+    // Top bizim takımın sayılır: rakip bilgisayar topa geç tepki verir (lateRead, ai.js).
+    b.passTeam = p.t;
+    b.passer = p;
     b.vx = (ux - uy * side) * s;
     b.vy = (uy + ux * side) * s;
     b.relT = 0;
     p.noPick = 0.12;
     // Yakındaki rakipler müdahaleye şaşırır, topa bir an geç tepki verir.
-    for (const q of other(p.t).pl) if (!q.gk && HY(q.x - b.x, q.y - b.y) < 5) q.noPick = Math.max(q.noPick, 0.4);
+    for (const q of other(p.t).pl) if (!q.gk && HY(q.x - b.x, q.y - b.y) < 5) q.noPick = Math.max(q.noPick, 0.65);
     SFX.play('touch', 0.5, b.x);
     dust(b.x, b.y, 5);
   }
@@ -529,7 +531,8 @@ function movePlayer(p, dt) {
     slideHit(p);
     // Topa değmeyen kayış daha uzun toparlanma ister.
     if (p.slide <= 0) {
-      p.rec = p.slideHit ? 0.4 : 0.7;
+      // Topu temiz alan oyuncu çabuk kalkar (top önünde bekliyor).
+      p.rec = p.slideHit ? 0.15 : 0.7;
       dust(p.x, p.y, 3);
     }
     fixed = true;
@@ -623,10 +626,25 @@ function movePlayer(p, dt) {
   p.y = CL(p.y + p.vy * dt, -2.5, FH + 2.5);
   // Kale vuruşunda rakip ceza alanına giremez: kullanıcının oyuncusu da kenarda durur, içerideki oyuncu dışarı yürür.
   if (S.phase === 'restart' && S.rest.type === 'aut' && p.t !== S.rest.t && inBox(S.rest.t, p.x, p.y)) {
-    const wasIn = inBox(S.rest.t, p.x - p.vx * dt, p.y - p.vy * dt);
-    if (!wasIn) {
-      p.x -= p.vx * dt;
-      p.y -= p.vy * dt;
+    const px = p.x - p.vx * dt,
+      py = p.y - p.vy * dt;
+    if (!inBox(S.rest.t, px, py)) {
+      p.x = px;
+      p.y = py;
+    } else {
+      // Zaten içerideyse (kullanıcının oyuncusu da) en yakın kenardan dışarı yürür, daha derine giremez (2026-12-15).
+      const o = autOut(p, px, py),
+        dx = o[0] - px,
+        dy = o[1] - py,
+        d = HY(dx, dy) || 1,
+        out = ((p.x - px) * dx + (p.y - py) * dy) / d;
+      if (out < 0) {
+        p.x = px;
+        p.y = py;
+      }
+      const step = Math.min(d, 4.5 * dt);
+      p.x += (dx / d) * step;
+      p.y += (dy / d) * step;
     }
   }
   // Santrada rakip orta yuvarlağa ve rakip yarı sahaya giremez (kullanıcının oyuncusu da).

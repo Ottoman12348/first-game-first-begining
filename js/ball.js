@@ -193,7 +193,7 @@ function ballUpdate(dt) {
     }
     if (frameHit(px, py, pz)) continue;
     if (S.phase === 'live') lines(px, py, pz);
-    netPhys(px, py, pz);
+    netPhys(px, py, pz, dt / n);
   }
   b.rot += HY(b.vx, b.vy) * dt * 2.5;
   if (b.special === 'roket') {
@@ -317,7 +317,14 @@ function onFrame(gx, imp, msg) {
   }
 }
 /* file: içeride kalan top duvarlardan emilerek seker; dışarıdan gelen top yan/arka/üst fileden geçemez */
-function netPhys(px, py, pz) {
+/* Arka filenin bir noktasının ne kadar serbest olduğu (0 gergin, 1 serbest): direklerde ve yerde sabit,
+   ortada ve yukarıda daha esnek. Fizik (netPhys) ve 3D çizim (stadium3d.js) aynı değeri kullanır. */
+function netPin(y, z) {
+  const u = CL((y - GY1) / GW, 0, 1),
+    v = CL(z / (GH * 0.8), 0, 1);
+  return Math.sin(PI * u) * (0.3 + 0.7 * Math.sin(PI * Math.min(1, v * 0.85 + 0.08)));
+}
+function netPhys(px, py, pz, dt) {
   const b = S.ball;
   for (const gx of [0, FW]) {
     const s = gx ? 1 : -1,
@@ -328,20 +335,37 @@ function netPhys(px, py, pz) {
     if (b.inNet === gx) {
       if (depth(b.x) <= 0) {
         b.inNet = null;
+        b.netC = null;
         continue;
       }
       let hit = 0;
-      const back = x1 - s * BR;
-      if (depth(b.x) > NET - BR) {
-        hit = Math.abs(b.vx);
-        b.x = back;
-        // Direğe yakın gergin bölgelerde geri sekme daha belirgin.
-        const edge = CL(Math.abs(b.y - FH / 2) / (GW / 2), 0, 1);
-        b.vx = -s * hit * (0.075 + 0.095 * edge);
-        b.spin *= 0.2;
-        b.vy *= 0.55;
-        b.vz *= 0.55;
-      }
+      // Arka file yay gibi esner (2026-12-15): top fileyi içeri iter, sert şut yaklaşık 0,8 m'de durur, file topu
+      // yavaşça geri verir, top fileden aşağı süzülür. Direklere ve yere yakın yerde file gergindir, az esner (netPin).
+      const pen = depth(b.x) - (NET - BR);
+      if (pen > 0 && dt) {
+        const vin = b.vx * s,
+          pin = Math.max(0.25, netPin(b.y, b.z));
+        if (!b.netC) {
+          b.netC = { imp: Math.max(0, vin), max: 0 };
+          hit = Math.max(0, vin);
+          b.spin *= 0.2;
+        }
+        b.netC.max = Math.max(b.netC.max, pen);
+        const k = 1300 / (pin * pin);
+        let v = vin - k * pen * dt;
+        // Geri dönüşte file enerjiyi emer: top fileden yavaşça ayrılır.
+        if (v < 0) v = Math.max(v, -(0.1 * b.netC.imp + 0.5));
+        b.vx = v * s;
+        // File topu tutar: yanal ve dikey hız sürtünmeyle azalır, top aşağı süzülür.
+        const f = Math.exp(-5 * dt);
+        b.vy *= f;
+        if (b.vz > 0) b.vz *= f;
+        // Ne kadar sert olursa olsun file 1,1 m'den fazla esnemez.
+        if (pen > 1.1 * pin) {
+          b.x = x1 - s * BR + s * 1.1 * pin;
+          if (b.vx * s > 0) b.vx = 0;
+        }
+      } else if (b.netC && pen < -0.05) b.netC = null;
       if (b.y < GY1 + BR) {
         hit = Math.max(hit, Math.abs(b.vy));
         b.y = GY1 + BR;
@@ -621,6 +645,7 @@ function kickoff(kt) {
     ts: 0,
     ast: null,
     inNet: null,
+    netC: null,
   });
   b.trail.length = 0;
   for (const t of S.T)
