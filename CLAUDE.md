@@ -63,8 +63,9 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
   - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
+  - Kullanıcının pas attığı alıcı topu alınca donmaz: pas sırasında yok sayılan yön tuşu (`p.ign`) top alınınca hemen geçerli olur. Tuşa basılmıyorsa alıcı 0,45 sn koşusunu sürdürür (`p.carryT`).
   - Takımın kendi şutu arkadaşlarına çarpmaz, aralarından kaleye gider (`possess`, `b.shotBy`).
-  - Her yerden şut çekilebilir. Uzaktan şutta otomatik nişan direkten içeri alınır. Top havaya dikilmez: uzak şutun yükselmesi sınırlıdır (`vzMax`), top alçak gider ve gerekirse seker. Orta sahanın gerisinden şut kaleye zor ulaşır, kaleci rahat tutar.
+  - Her yerden şut çekilebilir. Uzaktan şutta otomatik nişan direkten içeri alınır. Top havaya dikilmez (`vzMax`). 24 m'den uzak sert şut daha hızlı çıkar (`longK`, orta sahadan tam güçte yaklaşık 34 m/s) ve kaleye havadan, sekmeden ulaşır. Orta sahanın gerisinden şut kaleciye zaman tanır.
   - Şut basılı yön tuşunun yönüne gider (`shotTarget`). Kaleye doğru basılıyorsa kalenin o tarafına, çapraz ileri basılıyorsa o köşeye, geri ya da yana basılıyorsa tam o yöne. Yön tuşu yoksa otomatik nişan. Serbest vuruş ve penaltıda eski köşe seçimi kalır.
   - Sert şuttaki yavaşlama çok kısa (0,35 hız), oyun hemen normale döner. Kurtarışta yavaşlama iptal edilir, kaleci topu tutarken oyun duraksamaz.
   - Kaleci: refleksi iyi olan daha erken ve hızlı uçar, kale önüne düşen ortaları çıkıp alır, gövdeye yakın topu tutar, çeldiği topu kanada gönderir. Uzaktan şutta uçuş süresi kurtarışı kolaylaştırır.
@@ -165,3 +166,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Claude: Kaymada faul artık rakip yere düştükten sonra çalınıyor, topa önce değen kayış faul değil. Kendi şutu takım arkadaşına çarpmıyor, her yerden şut kaleye gidebiliyor. Kaleci güçlendi (isabet %28'den %20'ye). Hız, şut, savunma ve çalım puanları oyunda belirgin. Maç boyu kondisyon eklendi.
 - 2026-12-14, Claude: Uzak şut artık havaya dikilmiyor. Şut basılan yön tuşunun yönüne gidiyor. Top sürme dokunuşlarla gerçekçi oldu. 3D'de sağ kalecinin ters uçması ve kurtarışta oyunun duraksaması düzeltildi.
 - 2026-12-15, Claude: Top sürmede top ayağa yakın kalıyor (1,2 m'den uzak kare %25'ten %0,1'e), dönüşte yana açılmıyor. Kamera dönüşlerde titremiyor. Şut ayağın önünden çıkıyor, daha alçak ve düz gidiyor, 3D'de topun arkasında iz var.
+- 2026-12-15, Claude: Orta sahadan sert şut hızlı (123 km/s) ve havadan gidiyor, kaleye 1,9 yerine 1,45 sn'de varıyor. Pas alan oyuncu topu alınca donmuyor: basılı yön tuşu hemen geçerli, tuş yoksa koşusunu sürdürüyor.
