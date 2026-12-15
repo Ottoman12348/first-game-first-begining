@@ -501,10 +501,13 @@ function applyRestart(n) {
     if (!pen) makeWall(n.t, p);
     if (n.t.human && !S.demo && (!S.solo||S.ctrl===p)) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
   } else if (n.type === 'aut') {
+    // Kale vuruşu: top kale önünde yere konur, kaleci topun arkasından ayakla vurur.
     p = n.t.pl[0];
-    p.x = ownGoalX(n.t) + n.t.dir * 4;
+    p.x = ownGoalX(n.t) + n.t.dir * 4.5;
     p.y = FH / 2;
     p.ang = n.t.dir > 0 ? 0 : PI;
+    b.x = p.x + n.t.dir * 0.5;
+    b.y = p.y;
   } else {
     let bd = 1e9;
     for (const q of n.t.pl) {
@@ -790,7 +793,8 @@ function gkSave(p, sp) {
     cpu = cpuT(p.t);
   // Şutlar 2026-12-14'ten beri daha sert; kurtarış hesabı yeni hız aralığına göre ayarlandı.
   // Takım arkadaşları artık kendi şutlarını kesmediği için kaleci biraz güçlendirildi (2026-12-14).
-  let ps = 1.04 - Math.max(0, sp - 18) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
+  // 2026-12-15: şutlar %7 hızlandı, kaleci de aynı oranda güçlendi (taban 1,04'ten 1,12'ye).
+  let ps = 1.12 - Math.max(0, sp - 18) * 0.03 + (cpu ? S.D.gk : 0) + (p.ref - 0.6) * 0.6;
   ps -= HY(p.x - b.x, p.y - b.y) * 0.085;
   // Uzaktan gelen şutu kaleci uzun süre görür: uçuş süresi uzadıkça kurtarış kolaylaşır.
   if (b.relT != null) ps += CL((b.relT - 0.7) * 0.3, 0, 0.35) * (0.7 + 0.6 * p.ref);
@@ -976,12 +980,16 @@ function dribble(p, b, sp, dt) {
   b.x = p.x + fx * along - fy * side;
   b.y = p.y + fy * along + fx * side;
 }
+/* Kaleci topu elinde mi tutuyor? Ceza alanında evet; kale vuruşunda top yerdedir, ayakla vurulur (2026-12-15). */
+function gkHands(p) {
+  return p.gk && inBox(p.t, p.x, p.y) && !(S.phase === 'restart' && S.rest && S.rest.type === 'aut' && S.rest.p === p);
+}
 function possess(dt) {
   const b = S.ball;
   if (b.owner) {
     const p = b.owner,
       sp = HY(p.vx, p.vy),
-      hands = p.gk && inBox(p.t, p.x, p.y),
+      hands = gkHands(p),
       // taç atan oyuncu topu iki eliyle başının üstünde tutar
       held = S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p;
     if (held || hands) {
@@ -1013,8 +1021,9 @@ function possess(dt) {
       if (HY(q.x - b.x, q.y - b.y) < (kp ? 1.3 : 1.05) || HY(q.x - p.x, q.y - p.y) < 0.95) {
         const cpu = !q.t.human || S.demo;
         q.tcd = cpu ? (S.demo ? 0.9 : S.D.cd) : 0.55;
+        // Kaleci forvetin ayağına atıldığında topu daha sık alır (2026-12-15: 0,3'ten 0,4'e).
         let ch = kp
-          ? 0.3 + (q.ref - 0.6) * 0.5 - p.drb * 0.15 + (cpuT(q.t) ? S.D.gk : 0)
+          ? 0.4 + (q.ref - 0.6) * 0.5 - p.drb * 0.15 + (cpuT(q.t) ? S.D.gk : 0)
           : 0.28 +
             (q.def - p.drb) * 0.45 +
             ((q.str || 1) - (p.str || 1)) * 0.3 +
@@ -1088,7 +1097,7 @@ function possess(dt) {
         tl = p.tall || 1,
         // Yavaş gelen top göğüs ve uylukla kontrol edilir; yalnızca hızlı top ayak yüksekliğinde alınır.
         ctl = p === b.intended ? 2.3 : sp < 14 ? (b.passTeam && b.passTeam !== t ? 1.15 : 1.6) : 0.95,
-        reach = gkb ? (p.dive > 0 ? 2.1 : 1.55) * (0.55 + 0.45 * tl) : p === b.intended ? 1.2 : 0.95,
+        reach = gkb ? (p.dive > 0 ? 2.25 : 1.6) * (0.55 + 0.45 * tl) : p === b.intended ? 1.2 : 0.95,
         zmax = gkb ? 2.75 * (0.7 + 0.3 * tl) : ctl * (0.8 + 0.2 * tl);
       if (d < reach && b.z < zmax && d < cd) {
         cand = p;
