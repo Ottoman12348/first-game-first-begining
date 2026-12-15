@@ -129,10 +129,12 @@ function plan(t, dt) {
         dd = HY(p.x - own.x, p.y - own.y);
       if (p === presser && !humNear && p.lunge <= 0 && p.slide <= 0 && aiTackle(p, own, dt, hum)) continue;
       // Savunmacı hücumcunun hareketini gecikmeyle okur (savunma puanı düşükse daha geç): ani yön değişikliği ve çalım onu geçer.
-      const lag = -Math.expm1(-dt / (0.14 + 0.24 * (1 - p.def)));
-      // Çalımdaki sahte hareket (fakeVx) savunmacıyı o tarafa çeker.
-      const seenX = own.vx + (own.fakeVx || 0),
-        seenY = own.vy + (own.fakeVy || 0);
+      // Çalıma kanıp ters ayakta kalan savunmacı hücumcunun yeni yönünü çok geç okur.
+      const lag = -Math.expm1(-dt / ((0.14 + 0.24 * (1 - p.def)) * (p.wrongT > 0 && !own.move ? 3 : 1)));
+      // Çalımdaki sahte hareket (fakeVx) savunmacıyı o tarafa çeker; kanan savunmacı tamamen o tarafa gider.
+      const fk = own.move && p.bitM === own.move ? (p.bitten ? 1.6 : 0.35) : 1;
+      const seenX = own.vx + (own.fakeVx || 0) * fk,
+        seenY = own.vy + (own.fakeVy || 0) * fk;
       p.rvx = (p.rvx ?? seenX) + (seenX - (p.rvx ?? seenX)) * lag;
       p.rvy = (p.rvy ?? seenY) + (seenY - (p.rvy ?? seenY)) * lag;
       // İç taraf (sahanın ortasına bakan yan): savunmacı burayı kapatır, hücumcuyu çizgiye yönlendirir.
@@ -277,6 +279,24 @@ function aiTackle(p, own, dt, hum) {
     dd = HY(p.x - own.x, p.y - own.y),
     db = HY(p.x - b.x, p.y - b.y),
     osp = HY(own.vx, own.vy);
+  // Çalıma kanmak: her çalımda bir kez karar verilir. Savunma puanı düşük, çalımcının puanı yüksekse daha sık kanar.
+  // Kanan savunmacı çalım sürerken ayak uzatmaz, çalım bitince kısa süre ters ayakta kalır (p.wrongT).
+  if (own.move && dd < 4.5) {
+    if (p.bitM !== own.move) {
+      p.bitM = own.move;
+      p.bitten = Math.random() < CL(0.72 - 0.45 * p.def + 0.35 * own.drb, 0.25, 0.85);
+      if (p.bitten) p.wrongT = MOVES[own.move.id].dur * (1 - own.move.u) + 0.5 + 0.3 * (1 - p.def);
+    }
+    if (p.bitten) {
+      p.jk = 0;
+      return false;
+    }
+  }
+  if (p.wrongT > 0) {
+    p.wrongT -= dt;
+    p.jk = 0;
+    return false;
+  }
   // Kayarak müdahale (insan takımın oyuncuları kaymaz, faul riski kullanıcıya kalsın).
   if (!hum && osp > 3 && p.slide <= 0) {
     const bx = b.x + own.vx * 0.2,

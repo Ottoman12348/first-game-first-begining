@@ -575,14 +575,18 @@ function hud() {
     } else if (!SKILLS_ON)
       txt(
         p.charge > 0
-          ? 'Şut'
+          ? p.shotKey === 'KeyA'
+            ? 'Özel şut!'
+            : 'Şut'
           : p.move
             ? MOVES[p.move.id].ad
           : p.pch > 0
             ? p.pk === 'KeyD'
               ? 'Pas'
               : 'Orta'
-            : plans[S.plan + 1] + ' · ' + (p.nextCut > S.time ? 'Çalım beklemede' : 'Çalım hazır'),
+            : plans[S.plan + 1] +
+              ' · ' +
+              (superReady(p) ? 'Özel şut hazır' : 'Özel şut ' + Math.ceil(p.superCd - S.time) + ' sn'),
         x + 22,
         y + 68,
         '800 14px Nunito,sans-serif',
@@ -616,6 +620,7 @@ function hud() {
       ['D', 'pas (tut: güç)'],
       ['E', 'orta'],
       ['S', 'şut / kay'],
+      ['A', 'özel şut'],
       ['␣', 'çalım'],
       ['Z', 'makas'],
       ['X', 'rulet'],
@@ -631,7 +636,7 @@ function hud() {
     rr(x, y, 136, L.length * 19 + 12, 10);
     ctx.fill();
     L.forEach((l, i) => {
-      const actions=['','KeyD','KeyE','KeyS','Space','KeyZ','KeyX','KeyR','KeyQ','ShiftLeft','KeyV','KeyP'];
+      const actions=['','KeyD','KeyE','KeyS','KeyA','Space','KeyZ','KeyX','KeyR','KeyQ','ShiftLeft','KeyV','KeyP'];
       const label=i?keyLabel(actions[i]):['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(keyLabel).join('');
       txt(label==='Boşluk'?'␣':label, x + 12, y + 16 + i * 19, '900 12px Nunito,sans-serif', '#ffd23f');
       txt(l[1], x + 56, y + 16 + i * 19, '700 12px Nunito,sans-serif', '#e5f3ea');
