@@ -13,7 +13,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 ## Çalıştırma ve test
 - Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
 - Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
-- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --webgl (3D kameralar ve tekrar), python test.py --season (14 tam maç), python test.py --balance (24 eşit kadrolu maç).
+- Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --webgl (3D kameralar ve tekrar), python test.py --season (18 tam maç), python test.py --balance (24 eşit kadrolu maç).
 - Test kancaları:
   - `window.__S()` oyunun durumunu verir.
   - `window.__sim(n)` oyunu n kare ilerletir.
@@ -24,9 +24,11 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-15)
 
+- Eski sekizli ligde başlamış sezonlar puan kaybetmeden biter. Yeni sezonlar 10 takımlı olur. Model bağlantıları önceki kodlarla korunur.
+
 - 3D oyuncularda yüz, göz kırpma, saç ve bant aynı kafa hareketini takip eder. Takım kariyerinde ilk 7 ve yedekler kadro sahasından yönetilir. Maç sonrası kondisyon ve sakatlıklar kaydedilir.
 - Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette ücretsiz kit ve enerji içeceği bulunur.
-- Kulüp rehberinde sekiz stadyum ve 24 kurgusal personel portresi var.
+- Kulüp sekmesi kaldırıldı. Kariyer özeti ve sıfırlama Lig sekmesinde.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
@@ -35,7 +37,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Vitrinde 4 oyuncu, paketlerde yazısız görsel ve fiyat bulunur. Çekiliş oranları değişmedi.
 - Kadroda GLB içe aktarma kulüp ve forma numarasıyla IndexedDB içine kaydedilir. js/models.js önden ayakta duran modele oyun iskeletini uyarlar.
-- Ana menüde sekiz kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
+- Ana menüde 10 kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
@@ -43,7 +45,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - Kariyer → Kadroyu düzenle ekranında kartlarla değişim, otomatik 7 ve üç diziliş var.
-- **Kariyer:** 8 takımlı lig, 14 hafta, çift devre.
+- **Kariyer:** 10 takımlı lig, 18 hafta, çift devre.
   - Her takımda 12 kişi (7 as + 5 yedek): 10 Sıradan + 2 Normal. Aynı takımda en az 10 farklı oyuncu tipi olur.
   - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
   - Haftalık pazar ve hedefler, oyuncu istatistikleri ve son 10 sezonun sıralaması var.
@@ -101,8 +103,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **File:** arka file yay gibi esner (`netPhys`, `netPin`, ball.js): sert şut yaklaşık 0,85 m içeri iter, file topu yavaşça geri verir. Direkte ve yerde file gergindir. 3D'de file topun konumundan hesaplanan çukurla esner, sonra sönerek dalgalanır (stadium3d.js).
 - **Otomatik çözünürlük (world3d.js `autoQuality`):** kareler ortalama 24 ms'yi aşarsa 3D çözünürlük %60'a kadar iner, akıcıysa geri çıkar. `window.__q` test için sabit kalite verir. 2'nin kuvveti olmayan dokular POT boyuta büyütülür (`paint`); yoksa Intel grafikte uzak çim siyah çıkıyordu.
 - Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
-- Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
-- 8 kulübün forma ve isimleri sabit. js/heads.png ve js/backs.png içinde 16 özgün portrenin ön ve arka görünümleri var.
+- Sunrise Park ve Nova Arena iki açık stadyumdur. Tribünlü sahalarda maç geniş açıyla başlar.
+- 10 kulübün formaları, hayvan armaları ve İngilizce adları sabit. js/heads.png ve js/backs.png içinde 16 özgün portrenin ön ve arka görünümleri var.
 - **Görseller:** yüz editöründe "Görsel yükle" ile yapay zekâ yüz görseli eklenebiliyor. Gövde ve animasyonlar kodla çiziliyor (`chibi`, `drawPlayer`).
 - **Statlar oyunda hissedilir:** hız puanı en yüksek hızı (40 hız ≈ 6,7 m/s, 76 hız ≈ 8,1 m/s) ve ivmeyi belirler. Şut puanı şutun sertliğini ve isabetini, savunma puanı kaymanın hızını ve topa ulaşmayı, çalım puanı top sürerken yavaşlamayı belirler.
 - **Kondisyon:** iki çeşit. Shift deparı kısa süreli enerjiyi (`p.stam`) tüketir, hemen dolar. Maç boyu kondisyon (`p.fit`) koşup depar attıkça yavaşça azalır; kondisyon puanı yüksek olan daha az yorulur. Ortalama oyuncu maçı yaklaşık %70 ile bitirir. Yorgunluk hızı en fazla %12, şutu en fazla %7 düşürür. Devre arasında 12 puan toparlanır. Kontrol edilen oyuncunun kondisyonu alt panelde ve isminin altında gösterilir. Takım kariyerinde maça `readiness` ile başlanır (Codex).
@@ -204,3 +206,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Kayıştan sonra top %91 bizde kalıyor (önce %37). Kasma ekran kartından: otomatik çözünürlük eklendi (33-37 FPS'ten 45-52'ye), uzak çimin siyah görünmesi düzeltildi. Rakip kale vuruşunda kullanıcının oyuncusu ceza alanına giremiyor, içerideyse çıkıyor. File yay gibi esneyip topu geri veriyor, 3D'de topun bastığı yerde çukurlaşıyor.
 - 2026-12-15, Claude: Oyuncuya özel hareket altyapısı (`js/specials.js`) eklendi. F ver-kaç, T kesme orta, G falsolu şut ve H ölü yaprak geldi. Vole tam yukarıdan düşen topta S ile vuruluyor. Top havadayken S ile kafa, D ile kafayla pas atılabiliyor. 3D'de vole ve kafa duruşu eklendi.
 - 2026-12-15, Claude: Ölü yaprak alçaldı (en yüksek nokta 3,6 m'den 2,6-2,9 m'ye), tepeden sonra birden düşüyor ve uzaktan daha etkili. Falsolu şut alçak gidiyor (2,6 m'den 1,9 m'ye) ve yandan daha çok kıvrılıyor (2,7 m'den 3,9 m'ye).
+- 2026-12-15, Codex: 10 özgün hayvan arması, iki stadyum ve 18 haftalık lig ekledim. Kulüp rehberini kaldırdım.

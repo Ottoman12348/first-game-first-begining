@@ -53,7 +53,7 @@ function careerEnd() {
   const A = S.T[0],
     B = S.T[1],
     res = A.score > B.score ? 'w' : A.score < B.score ? 'l' : 'd',
-    lg = S.lg;
+    week = PRO.week;
   const achieved = mission()[1](A, B);
   const gold =
     (achieved ? 60 : 0) + 80 + (res === 'w' ? 120 : res === 'd' ? 50 : 0) + A.score * 15 + PRO.week * 6;
@@ -100,7 +100,7 @@ function careerEnd() {
   if (res === 'd') PRO.drawn++;
   // haftanın bütün maçları: bizimki oynandı, diğerleri hesaplanır
   const lines = [];
-  for (const [h, a] of PRO.fx[PRO.week]) {
+  for (const [h, a] of PRO.fx[week]) {
     let gh, ga;
     if (h === PRO.team || a === PRO.team) {
       gh = h === PRO.team ? A.score : B.score;
@@ -119,17 +119,10 @@ function careerEnd() {
         ? 'Berabere. +1 puan'
         : 'Kaybettin. Oyuncularını geliştirip sonraki haftaya hazırlan';
   let bonus = 0;
-  if (res === 'w' && lg && !lg.home) {
-    const th = KITS[lg.h].th;
-    if (!PRO.unlocked.includes(th)) {
-      PRO.unlocked.push(th);
-      msg += ' · Yeni saha: ' + THEMES[th].ad;
-    }
-  }
   const rk = rankTbl(),
     pos = rk.indexOf(PRO.team) + 1;
   if (PRO.week >= PRO.fx.length) {
-    bonus = [600, 380, 260, 180, 140, 110, 90, 70][pos - 1];
+    bonus = [600, 380, 260, 180, 140, 110, 90, 70, 60, 50][pos - 1];
     PRO.coins += bonus;
     msg =
       pos === 1

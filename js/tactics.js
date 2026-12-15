@@ -78,6 +78,8 @@ $('#management').onchange = (e) => {
 
 // Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.
 const identities = {
+  EGL: { name: 'Dikey oyun', pass: 1.1, runs: .17, width: .91 },
+  LYN: { name: 'Önde baskı', press: .23, runs: .12, depth: .02 },
   KIZ: { name: 'Dengeli' },
   MLM: { name: 'Kısa pas', pass: 1.4 },
   ALT: { name: 'Yüksek pres', press: 0.28 },
@@ -88,5 +90,5 @@ const identities = {
   POY: { name: 'Hızlı kanatlar', runs: 0.22, width: 1.14 },
 };
 function identity(kit) {
-  return identities[kit.k] || identities.KIZ;
+  return identities[kit.modelId || kit.k] || identities.KIZ;
 }

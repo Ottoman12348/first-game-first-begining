@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- kariyer: 8 takımlı lig ---------- */
+/* ---------- kariyer: çift devreli lig ---------- */
 const xpNeed = (l) => 60 + l * 30,
   trainCost = (v) => Math.round(10 + v * 0.8),
   SKUP = [0, 250, 600],
@@ -93,10 +93,9 @@ try {
 }
 }
 readCareer();
-/* çift devreli fikstür (çember yöntemi): 7 hafta, ikinci yarıda ev sahibi ve deplasman yer değiştirir = 14 hafta */
-function mkFixtures(rng) {
-  const n = KITS.length,
-    ids = shufR([...Array(n).keys()], rng),
+/* çift devreli fikstür (çember yöntemi): ikinci yarıda ev sahibi ve deplasman yer değiştirir */
+function mkFixtures(rng, n = KITS.length) {
+  const ids = shufR([...Array(n).keys()], rng),
     R1 = [];
   for (let r = 0; r < n - 1; r++) {
     const w = [];
@@ -114,7 +113,7 @@ function mkFixtures(rng) {
 const newTbl = () => KITS.map(() => ({ o: 0, g: 0, b: 0, m: 0, a: 0, y: 0 }));
 const ptsOf = (r) => r.g * 3 + r.b;
 function rankTbl() {
-  return KITS.map((k, i) => i).sort((x, y) => {
+  return PRO.tbl.map((k, i) => i).sort((x, y) => {
     const a = PRO.tbl[x],
       b = PRO.tbl[y];
     return ptsOf(b) - ptsOf(a) || b.a - b.y - (a.a - a.y) || b.a - a.a || x - y;
@@ -193,7 +192,6 @@ function newPro(ti, draftOnly=false) {
     drawn: 0,
     goals: 0,
     cups: 0,
-    unlocked: [...new Set([...openVenues, KITS[ti].th])],
     squad,
     xi: autoXI(squad),
   };
@@ -265,7 +263,6 @@ function migrate3() {
     drawn: PRO.drawn || 0,
     goals: PRO.goals || 0,
     cups: PRO.cups || 0,
-    unlocked: Array.isArray(PRO.unlocked) ? PRO.unlocked : ['mahalle', 'stadyum'],
     squad: sq,
     xi: [0, 1, 2, 3, 4, 5, 6],
   };
@@ -298,26 +295,26 @@ function validPro() {
     !xi.every((j, k) => PRO.squad[j] && (teamCareer ? (PRO.squad[j].pos==='KL')===(k===0) : PRO.squad[j].pos===SLOTPOS[k]))
   )
     PRO.xi = autoXI(PRO.squad);
-  PRO.unlocked = [...new Set([...openVenues,...(Array.isArray(PRO.unlocked)?PRO.unlocked:[])])];
+  delete PRO.unlocked;
   if (!(PRO.team >= 0 && PRO.team < KITS.length)) PRO.team = 0;
   if (PRO.kitC && (typeof PRO.kitC !== 'object' || !PRO.kitC.c1)) PRO.kitC = null;
   for (const k of ['coins', 'season', 'week', 'played', 'won', 'drawn', 'goals', 'cups', 'seed'])
     if (typeof PRO[k] !== 'number' || !isFinite(PRO[k])) PRO[k] = k === 'season' ? 1 : 0;
-  if (
-    !Array.isArray(PRO.fx) ||
-    PRO.fx.length !== (KITS.length - 1) * 2 ||
-    !PRO.fx.every((w) => Array.isArray(w) && w.some((m) => m[0] === PRO.team || m[1] === PRO.team))
-  ) {
-    PRO.fx = mkFixtures(Math.random);
-    PRO.week = 0;
-    PRO.tbl = newTbl();
+  // Devam eden 8 takımlı sezonda maç sonuçları yeniden üretilemez.
+  // Bu fikstürü tamamla, sezon sonunda normal 10 takımlı lige geç.
+  const old = PRO.week>0 && PRO.team<8 && PRO.tbl?.length===8 && PRO.fx?.length===14;
+  const n = old?8:KITS.length;
+  const scheduleOK=Array.isArray(PRO.fx) && PRO.fx.length===(n-1)*2 &&
+    PRO.fx.every(round=>Array.isArray(round) && round.length===n/2 &&
+      round.every(pair=>Array.isArray(pair) && pair.length===2 &&
+        pair.every(i=>Number.isInteger(i) && i>=0 && i<n)) &&
+      new Set(round.flat()).size===n) && new Set(PRO.fx.flat().map(String)).size===n*(n-1);
+  if(!scheduleOK || !Array.isArray(PRO.tbl) || PRO.tbl.length!==n ||
+     !PRO.tbl.every(r=>r && typeof r.o==='number')){
+    PRO.fx=mkFixtures(rngOf(PRO.seed+PRO.season*7919));
+    PRO.week=0;
+    PRO.tbl=newTbl();
   }
-  if (
-    !Array.isArray(PRO.tbl) ||
-    PRO.tbl.length !== KITS.length ||
-    !PRO.tbl.every((r) => r && typeof r.o === 'number')
-  )
-    PRO.tbl = newTbl();
   PRO.week = CL(Math.floor(PRO.week), 0, PRO.fx.length - 1);
   return true;
 }

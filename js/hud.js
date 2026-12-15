@@ -409,15 +409,7 @@ function drawBanners() {
 }
 
 function kitChip(x, y, kit) {
-  ctx.fillStyle = kit.c1;
-  rr(x, y, 18, 22, 5);
-  ctx.fill();
-  ctx.fillStyle = kit.c2;
-  ctx.fillRect(x + 7, y + 2, 4, 18);
-  ctx.strokeStyle = 'rgba(0,0,0,.4)';
-  ctx.lineWidth = 1;
-  rr(x, y, 18, 22, 5);
-  ctx.stroke();
+  printCrest(ctx,kit,x-4,y-3,27);
 }
 function txt(s, x, y, font, c, al = 'left') {
   ctx.font = font;
