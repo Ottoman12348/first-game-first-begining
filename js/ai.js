@@ -128,14 +128,37 @@ function plan(t, dt) {
         d = HY(dx, dy) || 1,
         dd = HY(p.x - own.x, p.y - own.y);
       if (p === presser && !humNear && p.lunge <= 0 && p.slide <= 0 && aiTackle(p, own, dt, hum)) continue;
+      // Savunmacı hücumcunun hareketini gecikmeyle okur (savunma puanı düşükse daha geç): ani yön değişikliği ve çalım onu geçer.
+      const lag = -Math.expm1(-dt / (0.14 + 0.24 * (1 - p.def)));
+      // Çalımdaki sahte hareket (fakeVx) savunmacıyı o tarafa çeker.
+      const seenX = own.vx + (own.fakeVx || 0),
+        seenY = own.vy + (own.fakeVy || 0);
+      p.rvx = (p.rvx ?? seenX) + (seenX - (p.rvx ?? seenX)) * lag;
+      p.rvy = (p.rvy ?? seenY) + (seenY - (p.rvy ?? seenY)) * lag;
+      // İç taraf (sahanın ortasına bakan yan): savunmacı burayı kapatır, hücumcuyu çizgiye yönlendirir.
+      let nx = -dy / d,
+        ny = dx / d;
+      if (ny * (FH / 2 - own.y) < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
       if (p === cover || humNear) {
-        const off = p === cover ? 6 : 3.2;
-        seekTo(p, own.x + (dx / d) * off + own.vx * 0.25, own.y + (dy / d) * off + own.vy * 0.25, dd > 6 ? 1.15 : 1);
+        // Destek oyuncusu topa koşmaz: kaleye giden iç koridorda, baskıdaki arkadaşının 6-7 m gerisinde bekler.
+        const off = p === cover ? 7.5 : 3.2,
+          inside = p === cover ? 2.2 : 0.6;
+        seekTo(
+          p,
+          own.x + (dx / d) * off + nx * inside + p.rvx * 0.15,
+          own.y + (dy / d) * off + ny * inside + p.rvy * 0.15,
+          dd > 8 ? 1.15 : 1,
+        );
         continue;
       }
-      // Oyalama: kale tarafında 1,15 m mesafede durur, hücumcunun yanal hareketini izler ve küçük yan adımlar atar.
-      const off = (dd > 3 ? 1.5 : 1.15) - (t.style.press || 0) * 0.5,
-        sh = dd < 3 ? Math.sin(S.time * 4.2 + p.i * 1.7) * 0.45 : 0;
+      // Yönlendirme: kale tarafında, iç omzu önde durur. Hücumcuyu kaleye değil çizgiye doğru gönderir,
+      // yanal hareketini gecikmeyle izler ve küçük yan adımlar atar.
+      const off = (dd > 3 ? 1.7 : 1.3) - (t.style.press || 0) * 0.5,
+        sh = dd < 3 ? Math.sin(S.time * 4.2 + p.i * 1.7) * 0.3 : 0,
+        inside = dd < 4 ? 0.55 : 0.9;
       let ux = dx / d,
         uy = dy / d;
       // Hücumcu topu gövdesiyle saklıyorsa savunmacı yanından dolaşıp topun olduğu tarafa geçer.
@@ -152,8 +175,8 @@ function plan(t, dt) {
       }
       seekTo(
         p,
-        own.x + ux * off + own.vx * 0.3 - uy * sh,
-        own.y + uy * off + own.vy * 0.3 + ux * sh,
+        own.x + ux * off + p.rvx * 0.25 + nx * inside - uy * sh,
+        own.y + uy * off + p.rvy * 0.25 + ny * inside + ux * sh,
         dd > 6 ? 1.15 : 1,
       );
       continue;
@@ -174,8 +197,16 @@ function plan(t, dt) {
           dx = gx - m.x,
           dy = FH / 2 - m.y,
           d = HY(dx, dy) || 1;
-        tx = LE(tx, m.x + (dx / d) * 1.8, 0.6);
-        ty = LE(ty, m.y + (dy / d) * 1.8, 0.6);
+        let mx = m.x + (dx / d) * 1.8,
+          my = m.y + (dy / d) * 1.8;
+        // Bölgesel savunma: top taşıyana koşmaz, bölgesini tutar ve top taşıyan ile
+        // bölgesindeki hücumcu arasındaki pas yoluna girer.
+        if (own) {
+          mx = LE(mx, LE(own.x, m.x, 0.68), 0.5);
+          my = LE(my, LE(own.y, m.y, 0.68), 0.5);
+        }
+        tx = LE(tx, mx, 0.6);
+        ty = LE(ty, my, 0.6);
       }
     }
     if (has) {
@@ -264,6 +295,16 @@ function aiTackle(p, own, dt, hum) {
       }
     }
   }
+  // Uzun dokunuş fırsatı: top hücumcunun ayağından açılmış ve savunmacıya yakınsa beklemeden ayak uzatır.
+  // Topu ayağına yakın süren oyuncu bu riske girmez.
+  const touch = HY(b.x - own.x, b.y - own.y);
+  if (touch > 0.9 && db < 1.6 && db < touch + 0.4 && !own.strike) {
+    if (Math.random() < dt * (4 + 6 * p.def)) {
+      startLunge(p);
+      p.jw = null;
+      return true;
+    }
+  }
   if (dd > 2.3) {
     p.jk = 0;
     return false;
@@ -310,9 +351,10 @@ function aiCarrier(p, dt) {
     aiGK(p, dt);
     return;
   }
-  // Vuruş başladı: ayak topa değene kadar bekle.
-  if (p.strike) return;
+  // Vuruş başladı: ayak topa değene kadar bekle. Çalım sürüyorsa bitmesini bekle.
+  if (p.strike || p.move) return;
   if (aiDodge(p)) return;
+  if (S.phase === 'live' && aiMove(p, dt)) return;
   if (S.phase === 'restart') {
     p.dvx = p.dvy = 0;
     if (S.rest.time > 1 + S.D.react) restartAction(p);

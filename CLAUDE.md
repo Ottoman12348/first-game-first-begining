@@ -50,6 +50,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
 - **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
+- **Bölgesel savunma:** baskıdaki savunmacı topa koşmaz; iç tarafı kapatıp hücumcuyu çizgiye yönlendirir ve hareketini gecikmeyle okur (`p.rvx`, savunma puanı düşükse daha geç). Destek oyuncusu 7,5 m geride iç koridorda bekler. Diğerleri bölgesini tutup top taşıyanla hücumcu arasındaki pas yoluna girer. Top ayaktan 0,9 m'den fazla açılırsa yakındaki savunmacı hemen ayak uzatır.
+- **Çalımlar (`js/moves.js`):** Z makas, X rulet, R ters köşe; basılı yan tuş çıkış tarafını seçer. Her çalım hız, top yolu, gövde dönüşü, sahte hareket (`fakeVx`, savunmacı kanar), top koruma (`shield`) ve bacak animasyonu (`leg`, squad3d.js) verisinden oluşur. Yeni çalım `MOVES` içine aynı biçimde eklenir. Bilgisayar önündeki savunmacıya ara sıra çalım dener (`aiMove`).
 - **Müdahale:** bilgisayar savunmacısı kale tarafında yan adımlarla oyalar, sonra ayak uzatır (`aiTackle`, `startLunge`). Kaçırırsa kısa süre dengesiz kalır, hücumcu çalımla kaçabilir (`aiDodge`). Bilgisayar oyuncuları topu yalnızca görünür hamleyle ya da koşan hücumcu gövdelerine çarpınca alır; temasla kapma kullanıcının oyuncusu ve kaleci için kalır. Kullanıcı D ile 2 m'den yakın rakibe ayak uzatır.
 - Kayarak müdahale (`startSlide`) hıza ve savunma puanına göre uzar. İnsan oyuncuda ayağın topa varacağı ana göre yön düzeltmesi var.
   - Kayan ayak gövdenin 0,65 m önündedir. Ayak önce topa değerse temiz müdahaledir, rakip sonra düşse de faul olmaz.
@@ -62,7 +64,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
   - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
   - A plase, C yerden şut, Boşluk yönlü çalım. Pas hedefi güç ve pas türüne göre gösterilir.
-  - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
+  - **Ara pas kaldırıldı (kullanıcı isteği).** D yerden pas, E orta (havadan, en yüksek noktası en az 2,6 m). Uzun topun en yüksek noktası mesafeye göre en fazla 5,6 m, gerekirse top 29 m/s'ye kadar daha sert gider (`loftT`). Bilgisayar araya rakip girince boş arkadaşa orta atar (`evalPass` kind). `laneRisk` pas yolunun riskini ölçer.
   - Yerden pas alıcıya doğru hafifçe yön düzeltir (`passAssist`). Havadan pası bekleyen oyuncu rakip ceza sahası dışında kafa vurmaz, göğsüyle alır.
   - Savunma pasa kısa bir gecikmeyle tepki verir (`lateRead`).
   - Kullanıcının pas attığı alıcı topu alınca donmaz: pas sırasında yok sayılan yön tuşu (`p.ign`) top alınınca hemen geçerli olur. Tuşa basılmıyorsa alıcı 0,45 sn koşusunu sürdürür (`p.carryT`).
@@ -171,3 +173,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Top sürmede top ayağa yakın kalıyor (1,2 m'den uzak kare %25'ten %0,1'e), dönüşte yana açılmıyor. Kamera dönüşlerde titremiyor. Şut ayağın önünden çıkıyor, daha alçak ve düz gidiyor, 3D'de topun arkasında iz var.
 - 2026-12-15, Claude: Orta sahadan sert şut hızlı (123 km/s) ve havadan gidiyor, kaleye 1,9 yerine 1,45 sn'de varıyor. Pas alan oyuncu topu alınca donmuyor: basılı yön tuşu hemen geçerli, tuş yoksa koşusunu sürdürüyor.
 - 2026-12-15, Codex: Alın ve yanak geçişini, göz kırpmayı düzelttim. Kadro sahası, sakatlık, dinlenme ve sağlık ürünleri için otomatik test ekledim.
+- 2026-12-15, Claude: Bölgesel savunma eklendi: savunmacılar topa koşmuyor, yön kapatıp pas yollarını tutuyor. Defanstan uzun top 19 m yerine en fazla 6 m yükseliyor. Makas (Z), rulet (X) ve ters köşe (R) çalımları için `js/moves.js` altyapısı kuruldu.
