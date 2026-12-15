@@ -66,32 +66,77 @@ function faceSurface(T,ref,shared,skin){
    }
    if(ref.image.naturalWidth)draw();else ref.image.addEventListener('load',draw,{once:true});
  }
- const geo=new T.SphereGeometry(1,32,22,0,Math.PI);
+ // A single opaque head. The portrait fades into the cheeks and ends below the hairline.
+ const geo=new T.SphereGeometry(1,48,32);
  const pos=geo.attributes.position,uv=geo.attributes.uv;
+ const jaw=[3,7,14].includes(ref.hair)?1.055:.98;
  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),y=pos.getY(i);
-   uv.setXY(i,.5+x*.556,.5+y*.57);
-   pos.setXYZ(i,x*.469,y*.488,pos.getZ(i)*.45);
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   const cheek=Math.exp(-((y+.26)**2)*7);
+   const nose=Math.exp(-x*x*53-(y+.135)**2*49);
+   uv.setXY(i,.5+x*.536,z>0?.5+y*.555:-1);
+   pos.setXYZ(i,x*.461*(1+cheek*(jaw-.96)),y*.478,
+     z*.448+Math.max(0,z)*(.047*nose+.022*cheek));
  }
- const m=new T.Mesh(geo,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
- // Recolour only warm skin pixels. Keep the original eyes, teeth, shading and expression.
- if(skin!==ref.skin){
-   const base=new T.Color(ref.skin),target=new T.Color(skin);
-   m.material.onBeforeCompile=shader=>{
-     shader.uniforms.baseSkin={value:base};
-     shader.uniforms.newSkin={value:target};
-     shader.fragmentShader='uniform vec3 baseSkin, newSkin;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-       #include <map_fragment>
-       vec3 c=diffuseColor.rgb;
-       float amount=smoothstep(.025,.13,c.r-c.b)*smoothstep(.015,.075,c.r);
-       amount*=1.-smoothstep(.32,.65,c.b/max(.01,c.r));
-       amount*=smoothstep(-.02,.08,c.g-c.b);
-       float light=dot(c,vec3(.3,.6,.1))/max(.015,dot(baseSkin,vec3(.3,.6,.1)));
-       vec3 tint=newSkin*pow(max(.001,light),.78);
-       diffuseColor.rgb=mix(c,tint,amount*.92);
-     `);
-   };
- }
+ geo.computeVertexNormals();
+ const material=new T.MeshStandardMaterial({map,roughness:.86});
+ const blink={value:0};
+ material.onBeforeCompile=shader=>{
+   shader.uniforms.baseSkin={value:new T.Color(ref.skin)};
+   shader.uniforms.newSkin={value:new T.Color(skin)};
+   shader.uniforms.blink=blink;
+   shader.fragmentShader='uniform vec3 baseSkin,newSkin; uniform float blink;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     vec2 uvFace=vMapUv;
+     float eyeX=abs(uvFace.x-.5);
+     float eyeMask=smoothstep(.045,.115,eyeX)*(1.-smoothstep(.305,.38,eyeX));
+     float dy=uvFace.y-.5;
+     float lid=max(0.,1.-abs(dy)/.112);
+     uvFace.y+=blink*eyeMask*lid*.088*tanh(dy*64.);
+     vec4 texel=texture2D(map,uvFace);
+     vec3 c=texel.rgb;
+     float skinMask=smoothstep(.025,.13,c.r-c.b)*smoothstep(.015,.075,c.r);
+     skinMask*=1.-smoothstep(.32,.65,c.b/max(.01,c.r));
+     skinMask*=smoothstep(-.02,.08,c.g-c.b);
+     float lum=dot(c,vec3(.3,.6,.1))/max(.015,dot(baseSkin,vec3(.3,.6,.1)));
+     vec3 tint=newSkin*pow(max(.001,lum),.84);
+     c=mix(c,tint,skinMask*.84);
+     float top=.65+.067*smoothstep(.035,.16,eyeX)-.05*eyeX;
+     float mask=texel.a*(1.-smoothstep(top-.052,top,uvFace.y));
+     diffuseColor.rgb=mix(newSkin,c,mask);
+   `);
+ };
+ const m=new T.Mesh(geo,material);
+ m.userData.blink=blink;
  m.matrixAutoUpdate=false;
  return m;
+}
+
+// Follow the skull from temples to nape. The band is a separate fitted strip above the hair.
+function hairShell(T,hair,style,band){
+ const group=new T.Group();
+ group.matrixAutoUpdate=false;
+ function layer(color,strip){
+   const coords=[],indices=[],rows=strip?4:14,cols=48;
+   for(let j=0;j<=rows;j++){
+     for(let i=0;i<=cols;i++){
+       const theta=i*2*Math.PI/cols,x=Math.sin(theta),z=Math.cos(theta);
+       const edge=.088+.313*z+.147*Math.max(0,z)**2;
+       const angle=strip?.395+.167*j/rows:edge+(Math.PI/2-edge)*j/rows;
+       const thick=strip?(style===7?.013:.055):.024+.035*j/rows;
+       const r=Math.cos(angle);
+       coords.push(x*r*(.466+thick),Math.sin(angle)*(.48+thick),z*r*(.454+thick));
+       if(i<cols&&j<rows){
+         const a=j*(cols+1)+i,b=a+cols+1;
+         indices.push(a,a+1,b,b,a+1,b+1);
+       }
+     }
+   }
+   const geometry=new T.BufferGeometry();
+   geometry.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+   geometry.setIndex(indices);geometry.computeVertexNormals();
+   group.add(new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.83,side:T.DoubleSide})));
+ }
+ if(style!==7)layer(hair,false);
+ if(band)layer(band,true);
+ return group;
 }

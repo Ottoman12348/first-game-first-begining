@@ -22,7 +22,9 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - İki takımı da bilgisayara oynatmak için `S.demo=true` yap. Demo kapalıyken kontrol edilen oyuncu klavye bekler.
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
-## Oyunun şu anki durumu (2026-12-14)
+## Oyunun şu anki durumu (2026-12-15)
+
+- 3D oyuncularda yüz, göz kırpma, saç ve bant aynı kafa hareketini takip eder. Takım kariyerinde ilk 7 ve yedekler kadro sahasından yönetilir. Maç sonrası kondisyon ve sakatlıklar kaydedilir.
 - Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette ücretsiz kit ve enerji içeceği bulunur.
 - Kulüp rehberinde sekiz stadyum ve 24 kurgusal personel portresi var.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
@@ -163,7 +165,9 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: Yeni kariyerde altı mevki kartı ve tek seferlik tasarım adımı var. Ten rengi artık seçilen yüz dokusunu koruyor. Eski editör düğmesini kaldırdım.
 - 2026-12-14, Codex: Oyuncu mağazasına 18 ücretsiz ekipman ekledim. Kayıt, çıkarma ve sekiz kulübün rehberini tarayıcı testine bağladım.
 - 2026-12-14, Codex: İlk 7 sahasını, serbest saha oyuncusu değişimini, kalıcı kondisyonu, sakatlıkları ve sağlık ürünlerini takım kariyerine bağladım.
+- 2026-12-14, Codex: Yüz dokusunu tek bir kafa yüzeyine oturttum. Saç çizgisi, ense, saç bandı ve göz kırpma hareketi modele bağlı.
 - 2026-12-14, Claude: Kaymada faul artık rakip yere düştükten sonra çalınıyor, topa önce değen kayış faul değil. Kendi şutu takım arkadaşına çarpmıyor, her yerden şut kaleye gidebiliyor. Kaleci güçlendi (isabet %28'den %20'ye). Hız, şut, savunma ve çalım puanları oyunda belirgin. Maç boyu kondisyon eklendi.
 - 2026-12-14, Claude: Uzak şut artık havaya dikilmiyor. Şut basılan yön tuşunun yönüne gidiyor. Top sürme dokunuşlarla gerçekçi oldu. 3D'de sağ kalecinin ters uçması ve kurtarışta oyunun duraksaması düzeltildi.
 - 2026-12-15, Claude: Top sürmede top ayağa yakın kalıyor (1,2 m'den uzak kare %25'ten %0,1'e), dönüşte yana açılmıyor. Kamera dönüşlerde titremiyor. Şut ayağın önünden çıkıyor, daha alçak ve düz gidiyor, 3D'de topun arkasında iz var.
 - 2026-12-15, Claude: Orta sahadan sert şut hızlı (123 km/s) ve havadan gidiyor, kaleye 1,9 yerine 1,45 sn'de varıyor. Pas alan oyuncu topu alınca donmuyor: basılı yön tuşu hemen geçerli, tuş yoksa koşusunu sürdürüyor.
+- 2026-12-15, Codex: Alın ve yanak geçişini, göz kırpmayı düzelttim. Kadro sahası, sakatlık, dinlenme ve sağlık ürünleri için otomatik test ekledim.
