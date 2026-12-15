@@ -159,7 +159,10 @@ const rollT = (v, ve) => {
 const CONTACT = 0.065;
 function strike(p, ang, pw, shot, go) {
   p.kw = Math.max(0.5, p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : p.charge > 0 ? CL(p.charge / 1.15, 0, 1) : 0.6);
-  p.strike = { t: CONTACT, go, ph: S.phase };
+  // Top ayaktan açıksa oyuncu önce topa yetişir, vuruş bir an gecikir.
+  const b = S.ball,
+    far = b.owner === p ? Math.max(0, (b.x - p.x) * p.fx + (b.y - p.y) * p.fy - 0.65) : 0;
+  p.strike = { t: CONTACT + Math.min(0.06, far * 0.13), go, ph: S.phase };
   p.kick = 0.34;
   p.kickA = ang;
   p.kp = pw;
@@ -389,7 +392,8 @@ function shootNow(p, pw, aim, key) {
       (0.93 + 0.07 * (p.fit ?? 100) / 100) *
       (placed ? 0.8 : low ? 0.93 : 1),
     T = flightT(dist, sp);
-  let h = CL(R(0.15, 1.1) + pw * R(0, 1) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.5, 0.1, 4);
+  // Kaleye varış yüksekliği: çoğu şut bel ile omuz arasında gelir, kötü vuruş üst direğe ya da üstüne kaçar.
+  let h = CL(R(0.15, 0.85) + pw * R(0, 0.7) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.45, 0.1, 3.6);
   // Barajlı serbest vuruşta top barajı aşacak şekilde kaldırılır.
   if (S.phase === 'restart' && S.wall && !low) h = CL(h + 0.25, 0.9, 2.4);
   // Plase dışarıdan içeri kıvrılır. Başlangıç yönü beklenen falsoyu dengeler.
@@ -403,9 +407,10 @@ function shootNow(p, pw, aim, key) {
   b.vy = Math.sin(ang) * sp;
   // Sert şut üstten falsolu gider ve kaleye yaklaşınca düşer; plase hafif, yerden şut falsosuz.
   // Uzun şutta üstten falso azalır. Top havaya dikilmez: uzaktan şut alçak ve sert gider, gerekirse sekerek ilerler.
+  // Top düz bir çizgiyle kaleye süzülür, sonda hafifçe düşer: kalkış açısı düşük tutulur (sert şutta yaklaşık 8-12°).
   const ts =
-    (low ? 0 : placed ? R(0.5, 1.5) : pw * R(1, 4.5) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
-  const vzMax = CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5);
+    (low ? 0 : placed ? R(0.4, 1.1) : pw * R(0.8, 2.6) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
+  const vzMax = Math.min(CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5), sp * Math.tan(0.33));
   b.vz = low ? 0.55 : Math.min(vzMax, (h + ((GRAV + ts) * T * T) / 2) / T);
   b.ts = ts;
   b.spin = spin;

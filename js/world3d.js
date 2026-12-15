@@ -124,6 +124,52 @@ function makeWorld3D(canvas) {
   const focus = new V(),
     pos = new V(),
     pin = new V();
+  // Hızlı giden topun arkasında kısa, solan bir iz: şutun hızı ve yönü gözle izlenir.
+  const TRAIL = 12,
+    FILL = 4,
+    trail = new T.InstancedMesh(
+      primitives.soft,
+      new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }),
+      TRAIL * FILL,
+    ),
+    trailPts = [],
+    trailObj = new T.Object3D();
+  trail.frustumCulled = false;
+  trail.count = 0;
+  scene.add(trail);
+  let trailPrev = null;
+  function updateTrail(dt, b, on) {
+    if (!on) {
+      trailPts.length = 0;
+      trailPrev = null;
+      trail.count = 0;
+      return;
+    }
+    if (dt > 0) {
+      const speed = trailPrev ? Math.hypot(b.x - trailPrev[0], b.y - trailPrev[1], b.z - trailPrev[2]) / dt : 0;
+      trailPrev = [b.x, b.y, b.z];
+      // Top 13 m/s'den hızlıysa ve kimsede değilse iz bırakır; yavaşlayınca iz kısalıp kaybolur.
+      if (speed > 13 && speed < 60 && !b.owner) trailPts.unshift([b.x, 0.254 + b.z, b.y]);
+      else trailPts.pop();
+      if (trailPts.length > TRAIL) trailPts.length = TRAIL;
+    }
+    // Kayıtlı noktaların arası doldurulur: iz noktalı değil, incelerek biten düz bir çizgi gibi görünür.
+    let n = 0;
+    for (let i = 0; i + 1 < trailPts.length; i++) {
+      const a = trailPts[i],
+        c = trailPts[i + 1];
+      for (let j = 0; j < FILL; j++) {
+        const u = j / FILL,
+          k = 1 - (i + u + 0.5) / TRAIL;
+        trailObj.position.set(LE(a[0], c[0], u), LE(a[1], c[1], u), LE(a[2], c[2], u));
+        trailObj.scale.setScalar(0.17 * k + 0.02);
+        trailObj.updateMatrix();
+        trail.setMatrixAt(n++, trailObj.matrix);
+      }
+    }
+    trail.count = n;
+    trail.instanceMatrix.needsUpdate = true;
+  }
   function project(x, y, z) {
     pin.set(x, z, y).project(camera);
     return [((pin.x + 1) * W) / 2, ((1 - pin.y) * H) / 2, pin.z];
@@ -191,7 +237,7 @@ function makeWorld3D(canvas) {
       const distance = LE(LE(35.5, 24, sideView) * scale, 69, intro);
       const elevation = LE(LE(16, 7.6, sideView) * scale, 38, intro);
       // Perspektifte yakın çizgi daha hızlı büyür. Topu kadraj içinde tut.
-      const margin = distance * aspect * 0.19, anchor=S.solo?S.ctrl:b;
+      const margin = distance * aspect * 0.19, anchor=S.solo?S.ctrl:b.owner||b;
       const x = CL(CL(cam.x, 3, FW - 3), anchor.x - margin, anchor.x + margin);
       const z = CL(cam.y + 1.25, anchor.y - distance * 0.16, anchor.y + distance * 0.32);
       const toward = CL((x - FW / 2) / 40, -1, 1);
@@ -200,6 +246,7 @@ function makeWorld3D(canvas) {
       focus.set(x, 1 + CL(b.z * 0.36, 0, 3), z);
     }
     stadium.update(S, pos.z < FH + 2 && focus.z > pos.z - 8);
+    updateTrail(S.paused ? 0 : dt, b, !show && !reset);
     camera.position.copy(pos);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
