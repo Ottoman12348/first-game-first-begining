@@ -405,7 +405,9 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const slide = hero ? 0 : CL(p.slide / 0.14, 0, 1);
     const fall = hero || !(p.fall > 0) ? 0 : fallK(p);
     const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
-    const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
+    // Özel şut hazırlığı: bacak yavaşça en geriye çekilir, gövde geriye yaslanır (actions.js startSuper).
+    const sw = !hero && p.superWind > 0 && S.ball.owner === p ? 1 - p.superWind / SUPER_WIND : 0;
+    const wind = hero ? 0 : Math.max(Math.min(1, (p.charge || p.pch || 0) * 1.3), Math.min(1, sw * 1.4));
     // Çalımda gövde sahte tarafa düşer (mLean) ve dizler kırılır (mCrouch), moves.js.
     const lean=hero?0:(p.lean||0)+(p.mLean||0), sprint=hero?0:p.sprintBlend||0, crouch=hero?0:p.mCrouch||0;
     const strike=Math.sin(PI*Math.sqrt(CL(kick,0,1)));
@@ -465,16 +467,17 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         shoe.rotation.x=LE(shoe.rotation.x,.27-.56*strike,mix);
         shin.rotation.x=LE(shin.rotation.x,.1+Math.max(0,-action.fwd)*3.5,mix);
       } else if (s > 0 && wind) {
-        thigh.rotation.x += wind * 0.36;
-        shin.rotation.x += wind * 0.64;
+        thigh.rotation.x += wind * (sw ? 0.75 : 0.36);
+        shin.rotation.x += wind * (sw ? 1.25 : 0.64);
       }
       // Çalım (moves.js): çalımı yapan bacak topun üstünden döner (makas) ya da tabanla topu çeker.
       if (!hero && p.move && MOVES[p.move.id]?.leg) {
         const L = MOVES[p.move.id].leg(p.move.u);
         if (s === (L.side * p.move.s > 0 ? 1 : -1)) {
-          thigh.rotation.x = -0.35 - L.lift * 0.85;
+          thigh.rotation.x = -0.35 - L.lift * 0.85 + (L.heel || 0) * 0.7;
           thigh.rotation.z += L.sweep * 0.55 * s;
-          shin.rotation.x = 0.25 + L.lift * 0.55;
+          // Gökkuşağı: topuk geriye ve yukarı savrulur, diz sert kırılır.
+          shin.rotation.x = 0.25 + L.lift * 0.55 + (L.heel || 0) * 1.9;
         }
       }
       if (slide) {

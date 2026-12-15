@@ -73,7 +73,32 @@ const MOVES = {
     push: 1.0,
     leg: (u) => ({ side: -1, lift: 0.4 * bump(u, 0.35, 0.75), sweep: -bump(u, 0.35, 0.75) }),
   },
+  // Gökkuşağı (2026-12-15): oyuncu koşarken topu ön ayağıyla arka ayağının topuğuna yuvarlar, topuk topu baldırdan
+  // yukarı kaldırıp başının üstünden öne fırlatır. Top savunmacının üstünden aşar, oyuncu koşup önde yakalar.
+  // Top havadayken kimsede değildir: z(u) topun yerdeki yüksekliği, flick çalım bitince topun havaya atılması.
+  gokkusagi: {
+    ad: 'Gökkuşağı',
+    dur: 0.36,
+    cd: 2.2,
+    acc: () => 10,
+    vel: (u) => [0.62 - 0.17 * bump(u, 0.1, 0.9), 0],
+    ball: (u) => [0.45 - 0.6 * ease(win(u, 0.05, 0.5)) + 0.1 * win(u, 0.6, 1), 0.05 * bump(u, 0.05, 0.5)],
+    z: (u) => 0.1 + 0.55 * ease(win(u, 0.55, 1)),
+    fake: () => [0, 0],
+    dip: () => 0,
+    crouch: (u) => 0.35 * bump(u, 0.0, 0.7),
+    shield: (u) => u > 0.35,
+    // Top savunmacının başının üstünden geçecek kadar (yaklaşık 2,1 m) yükselir, 1 sn havada kalır ve
+    // yaklaşık 5 m önde, koşan oyuncunun yetiştiği yere iner (fwd: topun yerdeki ileri hızı, m/s).
+    flick: { fwd: 5.6, vz: 6.5 },
+    leg: (u) => ({ side: 1, lift: 0.25 * bump(u, 0.05, 0.45), sweep: 0, heel: bump(u, 0.5, 1) }),
+  },
 };
+/* Çalım sırasında topun yüksekliği (yalnızca z tanımlı çalımlarda; yoksa null). possess çağırır. */
+function moveZ(p) {
+  const M = p.move && MOVES[p.move.id];
+  return M && M.z ? M.z(p.move.u) : null;
+}
 /* Çalımı başlat. side: +1/-1 (yoksa en yakın rakibin ters tarafı). Başarılıysa true döner. */
 function startMove(p, id, side) {
   const M = MOVES[id],
@@ -175,6 +200,34 @@ function endMove(p) {
   p.fakeVx = p.fakeVy = 0;
   p.shield = false;
   p.mLean = p.mCrouch = 0;
+  if (b.owner === p && M.flick && S.phase === 'live') {
+    // Gökkuşağı: topuk topu başın üstünden öne fırlatır. Top kimsede değildir, oyuncu peşinden koşup yakalar.
+    const fx = p.fx,
+      fy = p.fy;
+    release(p);
+    p.kick = 0;
+    p.noPick = 0.75;
+    b.x = p.x + fx * 0.05;
+    b.y = p.y + fy * 0.05;
+    b.z = 0.65;
+    b.vx = fx * M.flick.fwd;
+    b.vy = fy * M.flick.fwd;
+    b.vz = M.flick.vz;
+    b.intended = p;
+    b.passer = p;
+    b.passTeam = p.t;
+    // Önündeki savunmacı şaşırır: top başının üstünden geçerken ters yöne bakıyordur. Kısa süre topa dokunamaz,
+    // ayak uzatamaz. Savunma puanı yüksek olan daha çabuk toparlanır.
+    for (const q of other(p.t).pl) {
+      const dx = q.x - p.x,
+        dy = q.y - p.y;
+      if (q.gk || HY(dx, dy) > 5.5 || dx * fx + dy * fy < 0) continue;
+      q.wrongT = Math.max(q.wrongT || 0, 1.1 + 0.35 * (1 - q.def));
+      q.noPick = Math.max(q.noPick || 0, 0.95 + 0.25 * (1 - q.def));
+    }
+    SFX.play('touch', 0.6, b.x);
+    return;
+  }
   // Çıkış: top koşu yönüne doğru öne itilir, oyuncu peşinden hızlanır (top sürme dokunuşla devam eder).
   if (b.owner === p && M.push) {
     const v = HY(p.vx, p.vy) || 1;
@@ -204,6 +257,16 @@ function aiMove(p, dt) {
   }
   if (!q || Math.random() > dt * (0.25 + 0.75 * p.drb)) return false;
   const r = Math.random(),
-    id = qd < 1.8 ? (r < 0.5 ? 'rulet' : 'terskose') : r < 0.55 ? 'makas' : 'terskose';
+    // Gökkuşağı yalnızca koşarken ve savunmacı biraz uzaktayken (top üstünden aşsın diye).
+    id =
+      qd < 1.8
+        ? r < 0.5
+          ? 'rulet'
+          : 'terskose'
+        : qd > 2.2 && HY(p.vx, p.vy) > 4 && r > 0.85
+          ? 'gokkusagi'
+          : r < 0.5
+            ? 'makas'
+            : 'terskose';
   return startMove(p, id);
 }

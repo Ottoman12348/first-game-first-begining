@@ -574,10 +574,10 @@ function hud() {
       }
     } else if (!SKILLS_ON)
       txt(
-        p.charge > 0
-          ? p.shotKey === 'KeyA'
-            ? 'Özel şut!'
-            : 'Şut'
+        p.superWind > 0
+          ? 'Özel şut!'
+          : p.charge > 0
+            ? 'Şut'
           : p.move
             ? MOVES[p.move.id].ad
           : p.pch > 0
@@ -625,6 +625,7 @@ function hud() {
       ['Z', 'makas'],
       ['X', 'rulet'],
       ['R', 'ters köşe'],
+      ['C', 'gökkuşağı'],
       ['Q', 'değiştir'],
       ['Shift', 'koş'],
       ['V', 'kamera'],
@@ -636,7 +637,7 @@ function hud() {
     rr(x, y, 136, L.length * 19 + 12, 10);
     ctx.fill();
     L.forEach((l, i) => {
-      const actions=['','KeyD','KeyE','KeyS','KeyA','Space','KeyZ','KeyX','KeyR','KeyQ','ShiftLeft','KeyV','KeyP'];
+      const actions=['','KeyD','KeyE','KeyS','KeyA','Space','KeyZ','KeyX','KeyR','KeyC','KeyQ','ShiftLeft','KeyV','KeyP'];
       const label=i?keyLabel(actions[i]):['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(keyLabel).join('');
       txt(label==='Boşluk'?'␣':label, x + 12, y + 16 + i * 19, '900 12px Nunito,sans-serif', '#ffd23f');
       txt(l[1], x + 56, y + 16 + i * 19, '700 12px Nunito,sans-serif', '#e5f3ea');

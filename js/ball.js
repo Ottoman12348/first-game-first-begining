@@ -1009,7 +1009,8 @@ function possess(dt) {
       b.dribbler = null;
     } else if (!moveBall(p, b, dt)) dribble(p, b, sp, dt);
     // Göğüsle alınan top bir anda yere ışınlanmaz, hızla ayağa iner.
-    b.z = held ? 2.2 * (p.tall || 1) : hands ? 0.95 : Math.max(0, b.z - dt * 7);
+    const mz = moveZ(p);
+    b.z = held ? 2.2 * (p.tall || 1) : hands ? 0.95 : mz != null ? mz : Math.max(0, b.z - dt * 7);
     b.vx = b.dribbler === p ? p.vx + p.dfx * p.dva : p.vx;
     b.vy = b.dribbler === p ? p.vy + p.dfy * p.dva : p.vy;
     b.vz = 0;

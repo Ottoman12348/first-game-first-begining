@@ -371,6 +371,21 @@ function shotTarget(p, aim) {
 const SUPER_K = 1.95,
   SUPER_CD = 25;
 const superReady = (p) => S.time >= (p.superCd || 0);
+/* Özel şut tek basışla başlar: oyuncu ayağını basıp bacağını geriye çeker (SUPER_WIND sn), sonra tam güçle vurur.
+   Bu sırada top kaptırılırsa şut iptal olur, bekleme süresi harcanmaz. */
+const SUPER_WIND = 0.55;
+function startSuper(p) {
+  p.superWind = SUPER_WIND;
+  p.charge = p.pch = 0;
+  slow(0.55, 0.35);
+  SFX.play('hayalet');
+}
+function tickSuper(p, dt) {
+  p.superWind -= dt;
+  if (p.superWind > 0) return false;
+  p.superWind = 0;
+  return true;
+}
 /* Top şu an özel şutla mı gidiyor? (şut kurtarılınca ya da topa dokunulunca b.shotBy silinir) */
 const superBall = (b) => !!b.superBy && b.shotBy === b.superBy.t && S.time - b.superAt < 3;
 function doShoot(p, pw, aim, sup) {
@@ -384,6 +399,8 @@ function doShoot(p, pw, aim, sup) {
   t.st.sut++;
   p.ms.sh++;
   strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, sup));
+  // Özel şutta bacak en geriden ve tam güçle savrulur.
+  if (sup) p.kw = 1;
 }
 function shootNow(p, pw, aim, sup) {
   const t = p.t,
