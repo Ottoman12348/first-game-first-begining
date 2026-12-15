@@ -411,6 +411,10 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     // Çalımda gövde sahte tarafa düşer (mLean) ve dizler kırılır (mCrouch), moves.js.
     const lean=hero?0:(p.lean||0)+(p.mLean||0), sprint=hero?0:p.sprintBlend||0, crouch=hero?0:p.mCrouch||0;
     const strike=Math.sin(PI*Math.sqrt(CL(kick,0,1)));
+    // Vole (specials.js): vuran bacak bel hizasına kalkıp yandan savrulur, gövde geriye ve yana yaslanır.
+    const vol = hero || !(p.vol > 0) ? 0 : Math.sin(CL(1 - p.vol / 0.42, 0, 1) * PI);
+    // Kafa vuruşu: zıplamanın ortasında baş ve gövde öne vurur.
+    const nod = hero || !(p.head > 0) ? 0 : Math.max(0, Math.sin((1 - p.head / 0.35) * PI * 1.4 - 0.5));
     const save = !hero && p.gk && S.ball.owner === p && gkHands(p);
     // taç: top baş üstünde, sonra kollar öne savrulur
     const holdThrow = !hero && S.phase === 'restart' && S.rest?.type === 'tac' && S.rest.p === p;
@@ -432,9 +436,9 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     hips.rotation.set(-slide * 0.92 + fall * 1.35, 0.12 * cycle * mv - .16*strike, dive * p.divDir * Math.sign(Math.cos(p.bodyAngle) || 1) * 1.42);
     torso.position.y = 0.342 + 0.009 * Math.sin(time * 3 + p.i);
     torso.rotation.set(
-      mv * (.13+.09*sprint) - .11*wind + .14*strike + .16*crouch,
+      mv * (.13+.09*sprint) - .11*wind + .14*strike + .16*crouch - .4*vol + .32*nod,
       -.24 * Math.sin(phase-.19) * mv + .28*strike - .22*lean + (hero ? 0.13 * Math.sin(time) : 0),
-      p.stun > 0 && !fall ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike,
+      p.stun > 0 && !fall ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike - .38*vol,
     );
     head.rotation.set(
       -mv * 0.09 + (hero ? Math.sin(time * 2) * 0.05 : 0),
@@ -489,6 +493,17 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
           shin.rotation.x = LE(shin.rotation.x, Math.max(0.3, shin.rotation.x * 0.6), e);
         }
       }
+      if (vol) {
+        if (s > 0) {
+          thigh.rotation.x = LE(thigh.rotation.x, -1.55, vol);
+          thigh.rotation.z = LE(thigh.rotation.z, 0.55, vol);
+          shin.rotation.x = LE(shin.rotation.x, 0.18, vol);
+          shoe.rotation.x = LE(shoe.rotation.x, 0.35, vol);
+        } else {
+          thigh.rotation.x = LE(thigh.rotation.x, 0.12, vol);
+          shin.rotation.x = LE(shin.rotation.x, 0.4, vol);
+        }
+      }
       if (slide) {
         thigh.rotation.x = -0.66;
         shin.rotation.x = s > 0 ? 0.06 : 1.03;
@@ -503,6 +518,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       arm.rotation.z = s * (0.26 + mv * 0.18 + (hero ? 0.18 + 0.085 * Math.sin(time * 2 + s) : 0));
       elbow.rotation.x = -.36 - (.74+.18*sprint+.13*Math.cos(stride))*mv;
       if (kick) arm.rotation.z += s * 0.76 * Math.sin(kick * PI);
+      if (vol) arm.rotation.z += s * 0.7 * vol;
       if(p.gk&&!save&&!dive){
         arm.rotation.z+=s*.56*(1-mv);
         thigh.rotation.z+=s*.21*(1-mv);

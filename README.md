@@ -12,12 +12,16 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | --- | --- | --- |
 | Oklar | Hareket ve yön | Hareket |
 | Shift | Depar | Depar |
-| D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma |
+| D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma. Top havada gelirken kafayla pas |
 | E | Orta: havadan arkadaşa iner | |
-| S | Şut | Kayarak müdahale |
+| S | Şut. Top havada gelirken kafa vuruşu, tam yukarıdan düşen topta vole | Kayarak müdahale. Top havada gelirken kafa vuruşu |
 | A | Özel şut: bir kez bas, oyuncu hazırlanıp %60 daha hızlı vurur. 25 saniyede bir | |
 | W | Havadan pas: top alçak bir kavisle arkadaşın ayağına iner | |
 | C | Gökkuşağı çalımı: top başın üstünden öne aşırtılır | |
+| F | Ver-kaç (özel): pas verip boşluğa koşarsın, arkadaşın topu koşunun önüne geri verir | |
+| T | Kesme orta (özel): ceza sahasındaki arkadaşın kafasına hızlı, kaleden dışarı kıvrılan orta | |
+| G | Falsolu şut (özel): top direğin dışına çıkıp uzak köşeye kıvrılır | |
+| H | Ölü yaprak (özel): top yükselir, sonra sertçe aşağı düşüp üst köşeye iner | |
 | Boşluk | Yönlü çalım | |
 | Z / X / R | Makas / rulet / ters köşe çalımı (basılı yan tuş çıkış tarafını seçer) | |
 | Q | | Oyuncu değiştir: topa en yakın oyuncuya geçer. Savunmada bu kendiliğinden de olur |
@@ -25,7 +29,7 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | M | Ses | Ses |
 | V | Yan kamera değiştir | Yan kamera değiştir |
 
-Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın topa değdiği anda çıkar. Gövden kaleye dönükken ve koşarak vurduğun şut daha sert ve isabetli gider. Paslarda uzun basış daha uzaktaki arkadaşı seçer. Penaltıda yukarı veya aşağı yön ve S kullan. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
+Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın topa değdiği anda çıkar. Gövden kaleye dönükken ve koşarak vurduğun şut daha sert ve isabetli gider. Paslarda uzun basış daha uzaktaki arkadaşı seçer. Penaltıda yukarı veya aşağı yön ve S kullan. Özel hareketlerin (F, T, G, H, A ve vole) her birinin kendi bekleme süresi var. Şimdilik bütün saha oyuncuları hepsini kullanabiliyor; ileride her oyuncuya kendi özel hareketleri verilecek. Falsolu şutla ölü yaprak serbest vuruşta da kullanılabilir, kesme orta kornerde de. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
 
 ## Kamera ve gol tekrarı
 

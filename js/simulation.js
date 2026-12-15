@@ -40,6 +40,7 @@ function human(p, dt) {
   }
   // Pası karşılama: arkadaşın pası 1,2 sn içinde gelecekse alıcı basılan yönden bağımsız topun geleceği yere gider,
   // top yanından kaçmaz. Tuş topa doğru basılıysa oyuncu hızını korur (2026-12-15).
+  let airPt = null;
   const meet =
     !has && !b.owner && b.intended === p && b.passTeam === p.t && S.phase === 'live' ? intercept(p) : null;
   if (rest || hands) {
@@ -47,6 +48,9 @@ function human(p, dt) {
     if (n > 0.15) p.ang = Math.atan2(iy, ix);
   } else if (meet && meet.t < 1.2) {
     seekTo(p, meet.x, meet.y, spr ? 1.25 : 1.1);
+  } else if (!has && p.airQ && S.time < p.airQ.until && (airPt = airChance(p))) {
+    // Havada vuruş sırada: oyuncu topun vurulabileceği yere gider; yön tuşu yalnızca vuruşun yönünü seçer.
+    seekTo(p, airPt.x, airPt.y, spr ? 1.25 : 1.15);
   } else if (n > 0.15) {
     const s =
       maxSpeed(p, spr ? 1.25 : 1) *
@@ -55,6 +59,9 @@ function human(p, dt) {
     p.run = spr ? 1.25 : 1;
     p.dvx = (ix / n) * s;
     p.dvy = (iy / n) * s;
+  } else if (!has && p.v2 && S.time < p.v2.until && b.owner !== p) {
+    // Ver-kaç: pası atan oyuncu tuşa basılmasa da boşluğa koşar (specials.js).
+    seekTo(p, p.v2.x, p.v2.y, 1.25);
   } else if (has && p.carryT > 0 && HY(p.vx, p.vy) > 1.5 && !rest) {
     // Pası yeni alan oyuncu tuşa basılmasa da koşusunu yavaşça sürdürür, sonra durur.
     p.carryT -= dt;
@@ -110,6 +117,14 @@ function human(p, dt) {
     const direct = penalty || (rest && S.rest.type === 'free');
     const corner = rest && S.rest.type === 'korner';
     if (hands) p.hold += dt;
+    // Özel hareketler (specials.js): F ver-kaç, T kesme orta, G falsolu şut, H ölü yaprak. Pas ya da şut doluyorken basılamaz.
+    if (!(p.pch > 0) && !(p.charge > 0) && !(p.superWind > 0) && !hands && S.phase !== 'goal') {
+      const free = rest && S.rest.type === 'free',
+        aim = n > 0.15 ? { x: ix / n, y: iy / n } : null;
+      if (PR.KeyF && !rest) return verkacStart(p, dx, dy);
+      if (PR.KeyT && (!rest || corner || free)) return kesmeStart(p, dx, dy);
+      if ((PR.KeyG || PR.KeyH) && (!rest || free)) return ozelShotStart(p, PR.KeyG ? 'falso' : 'yaprak', aim);
+    }
     // pas: tuş basılı tutuldukça güç dolar, bırakınca atılır (kısa basış = yakına yumuşak, uzun = uzağa sert)
     if (!(p.pch > 0) && !(p.charge > 0)) {
       if (PR.KeyD && !penalty) {
@@ -124,10 +139,7 @@ function human(p, dt) {
         p.pk = PR.KeyE ? 'KeyE' : 'KeyS';
       } else if (PR.KeyA && (!rest || direct) && !hands && !(p.superWind > 0)) {
         // A: özel şut (25 sn'de bir). Tek basış yeter: oyuncu hazırlık hareketine girer, sonra tam güçle vurur.
-        if (!superReady(p)) {
-          toast('Özel şut ' + Math.ceil(p.superCd - S.time) + ' sn sonra hazır');
-          SFX.play('no');
-        } else startSuper(p);
+        if (ozelCan(p, 'super')) startSuper(p);
       } else if (PR.KeyS && (!rest || direct) && !hands) {
         p.charge = 0.001;
       }
@@ -167,7 +179,15 @@ function human(p, dt) {
     // Top kaptırıldı: özel şut hazırlığı iptal (bekleme süresi harcanmaz).
     p.superWind = 0;
     const own = b.owner && b.owner.t !== p.t && S.phase === 'live' ? b.owner : null;
-    if (PR.KeyS) startSlide(p, dx, dy, true);
+    // Top havada geliyorsa S kafa (ya da vole), D kafa pası sırasına alınır (specials.js airQ); kayma yapılmaz.
+    const air = !own && (PR.KeyS || PR.KeyD || p.airQ) ? airChance(p) : null;
+    if (air && (PR.KeyS || PR.KeyD))
+      p.airQ = { kind: PR.KeyS ? 'shot' : 'pass', until: S.time + 1.6, aim: n > 0.15 ? { x: ix / n, y: iy / n } : null };
+    else if (p.airQ && !p.airQ.auto && n > 0.15) p.airQ.aim = { x: ix / n, y: iy / n };
+    if (p.airQ && air && p.head <= 0 && air.t < 0.18 && air.z > 1.25) p.head = 0.35;
+    if (air && (PR.KeyS || PR.KeyD)) {
+      // Sıraya alındı: kayma ya da ayak uzatma yok.
+    } else if (PR.KeyS) startSlide(p, dx, dy, true);
     // D: rakip 2 m'den yakınsa ayağını uzatıp topa müdahale eder.
     else if (PR.KeyD && own && p.tcd <= 0 && HY(own.x - p.x, own.y - p.y) < 2.2) startLunge(p);
     if (PR.KeyQ) {
@@ -504,6 +524,7 @@ function movePlayer(p, dt) {
   p.noPick -= dt;
   p.boost -= dt;
   if (p.head > 0) p.head -= dt;
+  if (p.vol > 0) p.vol -= dt;
   if (p.thr > 0) p.thr -= dt;
   if (p.hop > 0) p.hop -= dt;
   if (p.getUp > 0) p.getUp -= dt;

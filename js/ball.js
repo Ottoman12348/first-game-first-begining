@@ -26,6 +26,16 @@ const flightT = (d, v) => {
   return q < 0.95 ? -Math.log(1 - q) / KD : (d / v) * 3;
 };
 function stepBall(o, dt) {
+  // Ölü yaprak (specials.js): en yüksek noktadan sonra top sertçe düşer (dl) ve hafifçe titrer (kn).
+  // Topa dokunulunca, yere ya da direğe değince ts sıfırlanır; etki de biter.
+  if (o.dl) {
+    if (!o.ts) o.dl = o.kn = 0;
+    else {
+      if (o.vz < 0) o.ts = o.dl;
+      o.knT = (o.knT || 0) + dt;
+      o.spin = o.kn * Math.sin(o.knT * 10);
+    }
+  }
   if (o.spin) {
     if (HY(o.vx, o.vy) > 1) {
       const a = o.spin * dt,
@@ -113,7 +123,7 @@ function predict() {
     }
     return;
   }
-  const o = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin, ts: b.ts };
+  const o = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin, ts: b.ts, dl: b.dl, kn: b.kn, knT: b.knT };
   for (let i = 1; i <= 60; i++) {
     stepBall(o, 0.025);
     stepBall(o, 0.025);
@@ -196,6 +206,8 @@ function ballUpdate(dt) {
     netPhys(px, py, pz, dt / n);
   }
   b.rot += HY(b.vx, b.vy) * dt * 2.5;
+  // Topun dokunuştan beri çıktığı en yüksek nokta (vole: tam yukarıdan düşen top, specials.js).
+  if (b.z > (b.zTop || 0)) b.zTop = b.z;
   if (b.special === 'roket') {
     for (let i = 0; i < 3; i++) fireP(b.x, b.y, b.z);
   }
@@ -747,6 +759,7 @@ function release(p) {
   b.passTeam = null;
   b.hdN = 0;
   b.wallHit = false;
+  clearOzel(b);
   if (S.phase === 'restart' && S.wall) {
     S.wallT = S.time;
     for (const q of S.wall.pl) q.hop = 0.55;
@@ -776,6 +789,9 @@ function take(p) {
   b.gkTried = false;
   b.shotBy = null;
   b.vz = 0;
+  clearOzel(b);
+  p.airQ = null;
+  p.v2 = null;
   p.hold = 0;
   p.charge = 0;
   p.pch = 0;
@@ -840,6 +856,12 @@ function gkSave(p, sp) {
   // Özel şutu kaleci tutamaz; refleksi iyiyse ve top gövdesine yakınsa bazen çeler.
   const sup = superBall(b);
   if (sup) ps = 0.12 + (p.ref - 0.6) * 0.4 + (cpu ? S.D.gk * 0.5 : 0) + CL((b.relT - 0.9) * 0.4, 0, 0.25);
+  // Özel şutlar (specials.js): falsolu ve ölü yaprak topun yolu geç okunur, vole sert ve ani gelir.
+  const oz = b.shotBy && S.time - (b.ozelAt || -9) < 3 ? b.ozel : null;
+  if (oz === 'falso') ps -= 0.13;
+  else if (oz === 'yaprak') ps -= 0.06;
+  else if (oz === 'vole') ps -= 0.08;
+  else if (oz === 'kafa') ps -= 0.3;
   ps = CL(ps, 0.04, 0.96);
   b.gkTried = true;
   if (Math.random() < ps) {
@@ -858,7 +880,7 @@ function gkSave(p, sp) {
         0.05,
         0.93,
       );
-    if (b.special !== 'roket' && !sup && Math.random() < hold) {
+    if (b.special !== 'roket' && !sup && Math.random() < hold - (oz === 'falso' || oz === 'yaprak' || oz === 'kafa' ? 0.2 : 0)) {
       take(p);
       p.hold = 0;
       toast('Kurtarış!');
@@ -908,6 +930,7 @@ function header(p) {
   b.intended = null;
   b.passTeam = null;
   b.special = null;
+  clearOzel(b);
   const gx = oppGoalX(t);
   if (Math.abs(p.x - gx) < BOXD + 2 && Math.abs(p.y - FH / 2) < BOXW / 2) {
     const ty = FH / 2 + R(-GW / 2 + 0.5, GW / 2 - 0.5),
@@ -1102,6 +1125,8 @@ function possess(dt) {
   let cand = null,
     cd = 1e9,
     hd = null,
+    air = null,
+    airD = 1e9,
     bumped = false;
   const bx0 = b.px != null ? b.px : b.x,
     by0 = b.py != null ? b.py : b.y;
@@ -1151,6 +1176,18 @@ function possess(dt) {
         cand = p;
         cd = d;
       }
+      // Havada vuruş sırası (specials.js airQ): kullanıcı S ya da D'ye bastıysa ya da kesme ortayı bilgisayar karşılıyorsa
+      // top gelince kafa ya da vole vurulur. Bu, topu kontrol etmekten önce gelir.
+      if (p.airQ && !gkb && d < 1.1 && d < airD) {
+        if (S.time > p.airQ.until) p.airQ = null;
+        else {
+          const k = airKind(p, b);
+          if (k) {
+            air = { p, k };
+            airD = d;
+          }
+        }
+      }
       // Kafa: oyuncu yeni kafa vurmamış olmalı, top yükselmiyor olmalı ve aynı takım üst üste kafa yapmamalı.
       const hdOk =
         p.head <= 0 &&
@@ -1171,9 +1208,19 @@ function possess(dt) {
       )
         hd = p;
     }
+  // Kaleci daha yakınsa önce o alır; yoksa havada vuruş yapılır.
+  if (air && !(cand && cand.gk && cd < airD)) {
+    airHit(air.p, air.k);
+    return;
+  }
   if (cand) {
     const p = cand,
       gkb = p.gk && inBox(p.t, p.x, p.y);
+    // Ver-kaç: alıcı topu kontrol etmeden ilk dokunuşta koşanın önüne geri verir (specials.js).
+    if (b.v2 && p === b.intended && p.t === b.v2.by.t && !p.gk && S.time - b.v2.at < 3) {
+      verkacReturn(p);
+      return;
+    }
     if (gkb && sp > 9 && b.last && b.last.t !== p.t && !b.gkTried) {
       gkSave(p, sp);
       return;
@@ -1188,6 +1235,7 @@ function possess(dt) {
           b.vx = Math.cos(a) * s;
           b.vy = Math.sin(a) * s;
           b.vz = R(0.5, 3);
+          b.ts = 0;
           b.last = p;
           b.special = null;
           b.shotBy = null;

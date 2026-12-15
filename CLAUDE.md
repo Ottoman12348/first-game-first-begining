@@ -48,7 +48,15 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - 19 oyuncu tipi (`TYPES`); her tip vücut yapısını, statları ve oyun tarzını belirler.
   - Haftalık pazar ve hedefler, oyuncu istatistikleri ve son 10 sezonun sıralaması var.
   - Paketler şimdilik rastgele oyuncu veriyor; kullanıcı ileride kendisi dolduracak.
-- **Özel hareketler kapalı** (`SKILLS_ON=false`). Kullanıcı daha sonra ekleyecek.
+- Eski enerji ile çalışan yetenek sistemi kapalı (`SKILLS_ON=false`).
+- **Oyuncuya özel hareketler (`js/specials.js`):** her hareket `OZEL` içinde bir kayıttır: geçici ad, tuş ve bekleme süresi (`ozelCan`, `ozelUse`). Oyuncunun sahip olduğu hareketler `p.ozel` listesindedir. Kartlar bitince kullanıcı dağıtacak; o zamana kadar test için her saha oyuncusu hepsini kullanır (`OZEL_HERKES`). İsimler ve efektler sonra değişecek. Şimdilik bilgisayar takımı kullanmaz.
+  - Hareketler: A özel şut, F ver-kaç, T kesme orta, G falsolu şut, H ölü yaprak. Vole S tuşuyla yapılır ve özel harekettir.
+  - Topun yolu oyunun kendi fiziğiyle denenerek hesaplanır (`flyTo`). Falso `b.spin` ile, ölü yaprak en yüksek noktadan sonra `b.dl` sert düşüş ve `b.kn` titreme ile yapılır. Topa dokunulunca `ts` sıfırlanır, etki de biter (`stepBall`).
+  - Kaleci `b.ozel` değerine göre kurtarışta zorlanır (`gkSave`).
+  - Ölçüm (yalnızca kaleciye karşı, 14-30 m): falsolu şut %55 gol, eğrilik 2,7 m. Ölü yaprak %54 gol, en yüksek nokta 3,6 m. Normal tam güçlü şut %22, A özel şut %67.
+  - Kesme orta ceza sahasındaki alıcının önüne, kaleden 5,5-13 m uzağa kafa hizasında iner, kaleden dışarı kıvrılır. En yüksek noktası en az 2,9 m. Kaleci çıkmaz (`b.xc`). Bilgisayarın alıcısı kendiliğinden kafa vurur, kullanıcınınki S ile vurur. Ölçüm: 50 ortada 50 kafa, %20-22 gol.
+  - Ver-kaç: kontrol pası atanda kalır. Atan oyuncu boşluğa koşar (`p.v2`). Alıcı topu ilk dokunuşta koşunun önündeki boşluğa geri verir (`verkacReturn`). Ölçüm: 40 denemede 30 dönüş. Topu kaleye 6 m daha yakında, rakipten 3,3 m uzakta alır.
+  - Havada vuruş: top havada gelirken S kafa vuruşu, D kafayla pas olarak sıraya alınır (`p.airQ`, `airChance`). Oyuncu topa gider. Top 1,2 m'den yüksekse kafa, tam yukarıdan dik düşüyorsa ve bel hizasındaysa vole olur (`airKind`). Kafa herkes içindir. Ölçüm: dik düşen topta 30/30 vole, %50 gol, 115 km/s.
 - Maç sonunda gol seçip son 6 saniyeyi taktik tahtasında izleyebilirsin.
 - **Bölgesel savunma:** baskıdaki savunmacı topa koşmaz; iç tarafı kapatıp hücumcuyu çizgiye yönlendirir ve hareketini gecikmeyle okur (`p.rvx`, savunma puanı düşükse daha geç). Destek oyuncusu 7,5 m geride iç koridorda bekler. Diğerleri bölgesini tutup top taşıyanla hücumcu arasındaki pas yoluna girer. Top ayaktan 0,9 m'den fazla açılırsa yakındaki savunmacı hemen ayak uzatır.
 - **Oyuncu değiştirme:** top bizde değilken kontrol kendiliğinden topa en yakın oyuncuya geçer (diğeri 3 m daha yakınsa; `autoSwitch`, `nearestMate`). Q her zaman topa en yakın oyuncuyu, zaten oysa bir sonrakini seçer.
@@ -192,3 +200,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Kale vuruşunda rakip ceza alanına giremiyor (12 kale vuruşunda vuruş anında içeride 0 rakip). C ile gökkuşağı çalımı eklendi. Özel şut tek basışla hazırlık animasyonuna girip vuruyor. Ters ayak süresi (`wrongT`) artık her karede azalıyor.
 - 2026-12-15, Claude: Oyuncu değiştirme basitleşti (savunmada kontrol %97 topa en yakında). W ile havadan pas (%88 isabet). Özel şut %60 hızlı, efektleri kapalı. Kayışta top sürüklenip yuvarlanıyor. Uzaktan şutta kaleci öne koşmuyor. Santrada rakip orta yuvarlağa girmiyor. Çalım bitişleri yumuşadı.
 - 2026-12-15, Claude: Kayıştan sonra top %91 bizde kalıyor (önce %37). Kasma ekran kartından: otomatik çözünürlük eklendi (33-37 FPS'ten 45-52'ye), uzak çimin siyah görünmesi düzeltildi. Rakip kale vuruşunda kullanıcının oyuncusu ceza alanına giremiyor, içerideyse çıkıyor. File yay gibi esneyip topu geri veriyor, 3D'de topun bastığı yerde çukurlaşıyor.
+- 2026-12-15, Claude: Oyuncuya özel hareket altyapısı (`js/specials.js`) eklendi. F ver-kaç, T kesme orta, G falsolu şut ve H ölü yaprak geldi. Vole tam yukarıdan düşen topta S ile vuruluyor. Top havadayken S ile kafa, D ile kafayla pas atılabiliyor. 3D'de vole ve kafa duruşu eklendi.

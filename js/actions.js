@@ -371,11 +371,11 @@ function shotTarget(p, aim) {
   return { tx: b.x + aim.x * 28, ty: b.y + aim.y * 28, goal: false };
 }
 /* Normal şut S. Plase (A) ve yerden şut (C) kullanıcı isteğiyle 2026-12-15'te kaldırıldı.
-   Özel şut (A, 2026-12-15): top normal şuttan %60 daha hızlı (SUPER_K) gider. Efektleri (ateş, iz, yazı, ağır çekim) kullanıcı isteğiyle kapalı; kullanıcı sonra ayarlayacak. Her oyuncu SUPER_CD saniyede bir kullanır.
+   Özel şut (A, 2026-12-15): top normal şuttan %60 daha hızlı (SUPER_K) gider. Efektleri (ateş, iz, yazı, ağır çekim) kullanıcı isteğiyle kapalı; kullanıcı sonra ayarlayacak. Her oyuncu 25 saniyede bir kullanır (specials.js OZEL.super.cd).
    Kaleci özel şutu tutamaz, yalnızca bazen çeler. Şimdilik yalnızca kullanıcının oyuncuları kullanır. */
-const SUPER_K = 1.6,
-  SUPER_CD = 25;
-const superReady = (p) => S.time >= (p.superCd || 0);
+const SUPER_K = 1.6;
+// Bekleme süresi özel hareket tablosunda (specials.js OZEL.super).
+const superReady = (p) => hasOzel(p, 'super') && ozelLeft(p, 'super') <= 0;
 /* Özel şut tek basışla başlar: oyuncu ayağını basıp bacağını geriye çeker (SUPER_WIND sn), sonra tam güçle vurur.
    Bu sırada top kaptırılırsa şut iptal olur, bekleme süresi harcanmaz. */
 const SUPER_WIND = 0.55;
@@ -397,7 +397,7 @@ function doShoot(p, pw, aim, sup) {
     g = shotTarget(p, aim);
   if (sup) {
     if (!superReady(p)) return;
-    p.superCd = S.time + SUPER_CD;
+    ozelUse(p, 'super');
   }
   t.st.sut++;
   p.ms.sh++;

@@ -112,6 +112,14 @@ function plan(t, dt) {
   }
   for (const p of t.pl) {
     if (hum && p === S.ctrl) continue;
+    // Kesme ortayı karşılayan oyuncu topu kafa yüksekliğinde vurabileceği yere koşar (specials.js airQ).
+    if (p.airQ?.auto && !S.ball.owner && S.time < p.airQ.until) {
+      const a = airChance(p);
+      if (a) {
+        seekTo(p, a.x, a.y, 1.25);
+        continue;
+      }
+    }
     if (p === own) {
       aiCarrier(p, dt);
       continue;
@@ -665,7 +673,8 @@ function aiGK(p, dt) {
       return;
     }
     // Havadan gelen orta kale önüne düşecekse ve kaleci yetişebiliyorsa çıkıp topu havada alır.
-    if (!b.shotBy && (b.z > 1 || b.vz > 2)) {
+    // Kesme orta (specials.js) kalecinin çıkamayacağı yere kıvrılır; kaleci çizgide kalır.
+    if (!b.shotBy && !b.xc && (b.z > 1 || b.vz > 2)) {
       const sp = maxSpeed(p, 1.3);
       for (const q of S.pred) {
         if (q.z < 0.3) break;
