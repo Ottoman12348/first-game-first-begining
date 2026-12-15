@@ -94,18 +94,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       }
       c.fillStyle = main;
       c.fillRect(238, 4, 100, 112);
-      c.fillStyle = '#ffe29f';
-      c.beginPath();
-      c.moveTo(107, 38);
-      c.lineTo(127, 38);
-      c.lineTo(125, 54);
-      c.lineTo(117, 61);
-      c.lineTo(109, 54);
-      c.fill();
-      c.font = '900 14px sans-serif';
-      c.fillStyle = '#091831';
+      printCrest(c,kit,101,29,34);
       c.textAlign = 'center';
-      c.fillText('★', 117, 53);
       c.fillStyle = '#fff';
       c.strokeStyle = '#162239';
       c.lineWidth = 4;

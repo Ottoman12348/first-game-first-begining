@@ -1,7 +1,7 @@
 'use strict';
 // Import local, self-contained GLB files. Keep binary data out of career saves.
 const clubModels=new Map();
-const modelKey=(kit,no)=>kit.k+'-'+no;
+const modelKey=(kit,no)=>(kit.modelId||kit.k)+'-'+no;
 function modelStore(key,bytes){
  return new Promise((resolve,reject)=>{
  const req=indexedDB.open('superayak-models',1);

@@ -20,8 +20,7 @@ function chips(el, items, sel, on) {
     drawMenu();
   };
 }
-const kitHtml = (k) =>
-  `<span class="kit" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>${k.ad}`;
+const kitHtml = k=>crestHtml(k)+k.ad;
 function drawMenu() {
   if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
   $('#homeName').innerHTML=kitHtml(KITS[CFG.team]);
@@ -76,14 +75,9 @@ function drawMenu() {
       save();
     },
   );
-  const un = [...openVenues, ...(PRO?.unlocked || [])];
-  if (!un.includes(CFG.th)) CFG.th = 'stadyum';
   chips(
     $('#ths'),
-    THORDER.map((k) => ({
-      html: THEMES[k].ad + (un.includes(k) ? '' : '<span class="lock">kilitli</span>'),
-      dis: !un.includes(k),
-    })),
+    THORDER.map(k=>({html:THEMES[k].ad})),
     THORDER.indexOf(CFG.th),
     (i) => {
       CFG.th = THORDER[i];
@@ -115,8 +109,7 @@ let HSEL = 4,
 const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const stCol = (v) => (v >= 80 ? '#7bd88f' : v >= 65 ? '#ffd23f' : v >= 50 ? '#ff8a1f' : '#ff6b6b');
-const kitSw = (k, cls = 'kit') =>
-  `<span class="${cls}" style="background:linear-gradient(90deg,${k.c1} 0 38%,${k.c2} 38% 62%,${k.c1} 62%)"></span>`;
+const kitSw = crestHtml;
 const coinTx = (n) => `<span class="coin"></span>${n}`;
 const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].c}">${RAR[r].ad}</span>`;
 const selP = () => PRO.squad[HSEL] || PRO.squad[PRO.xi[0]];
@@ -178,7 +171,7 @@ function tblHTML() {
 }
 const tName = (ti) => (ti === PRO.team ? myKit().ad : KITS[ti].ad);
 let careerPage='home';
-const careerTabs={home:'Maç günü',players:'Oyuncular',league:'Lig',market:'Market',club:'Kulüp'};
+const careerTabs={home:'Maç günü',players:'Oyuncular',league:'Lig',market:'Market'};
 function hubHTML() {
   if (!PRO)
     return `<div class="hh"><h2>${teamCareer?'Takım':'Oyuncu'} kariyeri</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
@@ -265,7 +258,7 @@ function hubHTML() {
       </div>
       <p>${THEMES[KITS[m[0]].th].ad} · ${identity(o).name}</p>
       <div class="kickoffRow"><label class="difficultyBox">Zorluk<select aria-label="Maç zorluğu" id="careerDifficulty">${DIFF.map((d,i)=>`<option value="${i}" ${(PRO.difficulty??1)===i?'selected':''}>${d.ad}</option>`).join('')}</select></label><button class="play" data-a="play">Maça çık　▶</button></div>
-      <div class="path">${weeks}</div>
+      <div class="path" style="--half:${PRO.fx.length/2}">${weeks}</div>
     </section>`;
   const pages={
     home:fixtureCard+`<aside class="stack">
@@ -283,9 +276,10 @@ function hubHTML() {
    <p class="desc">${sp.pts || 0} gelişim puanı · Özellik sınırı ${cap}</p>
    ${promo}</div>
 </div>`,
-    league:`<div class="stack"><div class="box"><h3>PUAN DURUMU</h3>${lastS}${tblHTML()}
+    league:`<div class="stack"><div class="box"><h3>PUAN DURUMU</h3>${PRO.tbl.length<KITS.length?'<p class="desc">Mevcut sezonun puanları korundu. Gelecek sezon lig 10 takıma çıkacak.</p>':''}${lastS}${tblHTML()}
   ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
-${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
+${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
+   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
     market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`<section class="box medical"><h3>SAĞLIK MERKEZİ · SINIRSIZ ALTIN</h3>
  <select id="patient" aria-label="Sağlık ürünü kullanacağın oyuncu">${PRO.squad.map((s,j)=>`<option value="${j}" ${j===HSEL?'selected':''}>${esc(s.name)} · %${readiness(s)}${unavailable(s)?' · '+healthLabel(s):''}</option>`).join('')}</select>
  <div class="medItems"><button data-a="heal" ${unavailable(sp)?'':'disabled'}>✚ Tedavi kiti<small>Sakatlığı kaldır</small></button>
@@ -294,8 +288,6 @@ ${lr}</div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol
  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
-    club:careerPage==='club'?clubView()+`<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
-   <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div>`:''
   };
   if(!teamCareer){
     const card=`<div class="box myCard"><h3>FUTBOLCUM　·　#${sp.no}</h3>
@@ -345,9 +337,6 @@ $('#hubIn').onchange = (e) => {
   if(e.target.id==='patient'){
     HSEL=+e.target.value;teamNotice='';renderHub();return;
   }
-  if(e.target.id==='viewClub'){
-    viewedClub=Number(e.target.value);renderHub();$('#viewClub').focus();return;
-  }
   if (e.target.id === 'careerDifficulty' && PRO) {
     PRO.difficulty = Number(e.target.value);
     savePro();
@@ -362,7 +351,7 @@ $('#hubIn').onclick = (e) => {
   SFX.init();
   SFX.play('kick', 0.3);
   if(a==='nav'){
-    viewedClub=swapFrom=null;teamNotice='';
+    swapFrom=null;teamNotice='';
     careerPage=b.dataset.page;
     HCONF=false;
     $('#hub').scrollTop=0;

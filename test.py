@@ -24,7 +24,8 @@ if(gameCode('KeyF')!=='KeyD'||gameCode('KeyD')==='KeyD'||JSON.parse(localStorage
 document.querySelector('#defaults').click();
 document.querySelector('#closeSettings').click();
 document.querySelector('#clubs').click();
-for(let i=0;i<8;i++){
+if(KITS.length!==10||new Set(KITS.map(t=>t.badge)).size!==10||THORDER.length!==2)throw Error('league');
+for(let i=0;i<KITS.length;i++){
  board.querySelector('[data-team="'+i+'"]').click();
  if(new Set(draft.xi.map(j=>draft.squad[j].faceId).filter(n=>n!=null)).size<4)throw Error('faces');
  if(draft.id!==i||board.querySelectorAll('[data-player]').length!==12)throw Error('club '+i);
@@ -33,7 +34,7 @@ const reserve=draft.xi.includes(7)?0:7;
 swapCards(draft.xi[0],reserve);
 board.querySelector('[data-shape="1"]').click();
 board.querySelector('[data-cmd="save"]').click();
-if(quickRoster(7).xi[0]!==reserve||quickRoster(7).shape!==1)throw Error('club save');
+if(quickRoster(9).xi[0]!==reserve||quickRoster(9).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
@@ -60,7 +61,7 @@ for(const fps of [30,60,120]){
  }
  G.openHub();
 }
-for(const th of ['ayisigi','kizil']){
+for(const th of THORDER){
  CFG.th=th;newMatch('quick');G.render(0);__sim(125);G.render(0);
  if(__S().th!==THEMES[th]||__S().intro)throw Error('arena');
 }
@@ -116,11 +117,9 @@ for(const type of ['boots','wrist','band']){
 }
 document.querySelector('[data-a=equip][data-i="2"]').click();
 if(pr.squad[HSEL].gear.band!=null)throw Error('remove');
-goPage('club');
-for(let i=0;i<8;i++){
- const select=document.querySelector('#viewClub');select.value=i;select.dispatchEvent(new Event('change',{bubbles:true}));
- if(document.querySelectorAll('.staff article').length!==3||document.querySelector('.groundArt').textContent!==THEMES[KITS[i].th].ad)throw Error('club staff');
-}
+if(document.querySelector('[data-page=club]'))throw Error('club directory');
+goPage('league');
+if(!document.querySelector('[data-a=reset]'))throw Error('reset missing');
 goPage('home');
 document.querySelector('[data-a=play]').click();
 const solo=__S(),me=solo.T[0].pl[3],friend=solo.T[0].pl[6];
@@ -165,6 +164,13 @@ document.querySelector('[data-a=keep]').click();
 G.newPro(0);G.openHub();
 pr=PRO;
 goPage('players');if(document.querySelector('[data-a=face-ed]'))throw Error('team editor');
+const modern=PRO;
+PRO={...modern,week:4,fx:mkFixtures(rngOf(2),8),tbl:newTbl().slice(0,8)};
+PRO.tbl[0].g=3;
+if(!validPro()||PRO.week!==4||PRO.fx.length!==14||rankTbl().length!==8||ptsOf(PRO.tbl[0])!==9)throw Error('legacy points');
+PRO.week=0;
+if(!validPro()||PRO.fx.length!==18||PRO.tbl.length!==10)throw Error('new schedule');
+PRO=modern;
 const xiBefore=PRO.xi.slice(),p1=PRO.squad[xiBefore[1]];
 if(document.querySelectorAll('.lineField .lineCard').length!==7||document.querySelectorAll('.benchCards .lineCard').length!==5)throw Error('pitch');
 const pickCard=i=>document.querySelector('.lineCard[data-i="'+i+'"]').click();
@@ -193,7 +199,7 @@ window.confirm=()=>true;
 pr.coins=3000;G.openHub();goPage('market');
 document.querySelector('[data-a=buy]').click();
 if(pr.squad.length!==13||pr.coins!==3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
-goPage('league');if(document.querySelectorAll('.rounds li').length!==14)throw Error('fixtures');goPage('home');
+goPage('league');if(document.querySelectorAll('.rounds li').length!==18)throw Error('fixtures');goPage('home');
 const level=document.querySelector('#careerDifficulty');
 level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
 G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
@@ -232,8 +238,8 @@ if(BALANCE){
   G.startCareer();
   const s=__S();
   s.demo=true;s.T[0].human=false;s.dur=180;
-  const roster=G.teamXI(i%8);
-  s.T=[0,1].map(id=>mkTeam(id,G.KITS[i%8],false,roster));
+  const roster=G.teamXI(i%KITS.length);
+  s.T=[0,1].map(id=>mkTeam(id,G.KITS[i%KITS.length],false,roster));
   s.firstKick=s.T[i%2];kickoff(s.firstKick);
   for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
   if(s.phase!=='over')throw Error('balance');
@@ -244,12 +250,12 @@ if(BALANCE){
  pr.shape=savedShape;
  out.push(totals);
 }
-for(let i=0;i<14;i++){
-G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;if(!WANT3D||i===0||i===13)G.render(0);
+for(let i=0;i<18;i++){
+G.startCareer();let s=__S();s.demo=true;s.T[0].human=false;s.dur=DURATION;if(!WANT3D||i===0||i===17)G.render(0);
 for(let j=0;j<20000&&s.phase!=='over';j++)__sim(1);
 if(s.phase!=='over')throw Error(s.phase);
 s.demo=false;__sim(160);if(!s.endShown)throw Error(s.stT);out.push(s.T.map(t=>[t.score,t.st.sut,t.st.isa,t.st.pas,t.st.pasOk]));G.openHub()}
-if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==14||pr.signed.length)throw Error('records');
+if(pr.history.length!==1||pr.squad[pr.xi[0]].record.games!==18||pr.signed.length)throw Error('records');
 out.push([pr.season,pr.week,pr.last,JSON.parse(localStorage.superayak_kariyer_takim).played]);
 document.querySelector('[data-a=back]').click();document.querySelector('#practice').click();
 G.render(0);__sim(180);goalScored(__S().T[0]);__sim(240);__S().clock=90;__sim(150);
@@ -307,16 +313,16 @@ document.querySelector('#touch').classList.add('on');G.render(0);
 const saved=JSON.parse(localStorage.superayak_kariyer_takim);
 if(single!==localStorage.superayak_kariyer)throw Error('cross save');
 PRO=saved;
-if(!validPro()||PRO.played!==14||PRO.season!==2)throw Error('reload');
+if(!validPro()||PRO.played!==18||PRO.season!==2)throw Error('reload');
 G.openHub();G.startCareer();G.render(0);
 if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("WANT3D",str("--webgl" in sys.argv).lower()).replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
- r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-webgl','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=180)
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-webgl','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=480)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])
  if '--balance' in sys.argv:print('Goals, shots, passes:', data.pop(1))
  print(data[0],data[-2:])
- if len(data)==17:
-  print('Season goals/shots/accurate/passes/completed', [sum(t[k] for match in data[1:15] for t in match) for k in range(5)])
- assert data[0]==[14,56,12] and len(data)==17 and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==14
+ if len(data)==21:
+  print('Season goals/shots/accurate/passes/completed', [sum(t[k] for match in data[1:19] for t in match) for k in range(5)])
+ assert data[0]==[18,90,12] and len(data)==21 and data[-1]=='quick' and data[-2][:2]==[2,0] and data[-2][-1]==18
