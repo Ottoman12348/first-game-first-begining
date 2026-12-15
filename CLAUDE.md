@@ -24,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-15)
 
+- Sunrise Park gündüz, Nova Arena gece oynanır. Grafik ayarı Otomatik, Yüksek veya Performans olabilir. Yüksek ayarda gölge haritası ve artırılmış çözünürlük kullanılır.
+
 - Eski sekizli ligde başlamış sezonlar puan kaybetmeden biter. Yeni sezonlar 10 takımlı olur. Model bağlantıları önceki kodlarla korunur.
 
 - 3D oyuncularda yüz, göz kırpma, saç ve bant aynı kafa hareketini takip eder. Takım kariyerinde ilk 7 ve yedekler kadro sahasından yönetilir. Maç sonrası kondisyon ve sakatlıklar kaydedilir.
@@ -41,7 +43,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
-- 3D yan açılar uzaklaştırıldı. Mini harita kaldırıldı. Kale 8,4 × 2,95 m. Takip yumuşatıldı ve çim renkleri dengelendi.
+- 3D yan açılar uzaklaştırıldı. Mini harita kaldırıldı. Saha 102 × 64 m, kale 9,2 × 3,2 m, file derinliği 2,6 m. Takip yumuşatıldı ve çim renkleri dengelendi.
 - 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - Kariyer → Kadroyu düzenle ekranında kartlarla değişim, otomatik 7 ve üç diziliş var.
@@ -207,3 +209,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Oyuncuya özel hareket altyapısı (`js/specials.js`) eklendi. F ver-kaç, T kesme orta, G falsolu şut ve H ölü yaprak geldi. Vole tam yukarıdan düşen topta S ile vuruluyor. Top havadayken S ile kafa, D ile kafayla pas atılabiliyor. 3D'de vole ve kafa duruşu eklendi.
 - 2026-12-15, Claude: Ölü yaprak alçaldı (en yüksek nokta 3,6 m'den 2,6-2,9 m'ye), tepeden sonra birden düşüyor ve uzaktan daha etkili. Falsolu şut alçak gidiyor (2,6 m'den 1,9 m'ye) ve yandan daha çok kıvrılıyor (2,7 m'den 3,9 m'ye).
 - 2026-12-15, Codex: 10 özgün hayvan arması, iki stadyum ve 18 haftalık lig ekledim. Kulüp rehberini kaldırdım.
+- 2026-12-15, Codex: Sahayı ve kaleleri büyüttüm. İki farklı tribün, çim, ağ, gölge, dinamik bayrak, yayın skoru ve kısa ipuçları ekledim.

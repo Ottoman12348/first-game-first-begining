@@ -25,6 +25,13 @@ function drawMenu() {
   if (CFG.opp === CFG.team) CFG.opp = (CFG.team + 1) % KITS.length;
   $('#homeName').innerHTML=kitHtml(KITS[CFG.team]);
   $('#awayName').innerHTML=kitHtml(KITS[CFG.opp]);
+  const qualityIndex=[0,1,2].includes(CFG.graphics)?CFG.graphics:0;
+  chips($('#graphics'),['Otomatik','Yüksek','Performans'].map(html=>({html})),qualityIndex,i=>{CFG.graphics=i;save()});
+  $('#graphicsNote').textContent=[
+    'Ayrıntı ve çözünürlük maçın akıcılığına göre ayarlanır.',
+    'Yüksek çözünürlük, net çim dokusu ve hareketli oyuncu gölgeleri.',
+    'Daha düşük çözünürlük ve sade gölgeler.'
+  ][qualityIndex];
   chips($('#angle'),['Yayın','Saha kenarı'].map(html=>({html})),CFG.sideline===1?1:0,i=>{CFG.sideline=i;save()});
   chips(
     $('#zoom'),

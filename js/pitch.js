@@ -254,7 +254,7 @@ function drawPitch() {
   ctx.moveTo(FW / 2, 0);
   ctx.lineTo(FW / 2, FH);
   ctx.stroke();
-  circ(FW / 2, FH / 2, 8);
+  circ(FW / 2, FH / 2, CIRC_R);
   ctx.stroke();
   ctx.fillStyle = th.line;
   circ(FW / 2, FH / 2, 0.28);
@@ -264,11 +264,11 @@ function drawPitch() {
       d = s ? -1 : 1;
     ctx.strokeRect(s ? FW - BOXD : 0, FH / 2 - BOXW / 2, BOXD, BOXW);
     ctx.strokeRect(s ? FW - SIXD : 0, FH / 2 - SIXW / 2, SIXD, SIXW);
-    circ(x + d * 10.5, FH / 2, 0.25);
+    circ(x + d * PENALTY, FH / 2, 0.25);
     ctx.fill();
     ctx.beginPath();
-    if (s) ctx.arc(FW - 10.5, FH / 2, 8, PI - 0.973, PI + 0.973);
-    else ctx.arc(10.5, FH / 2, 8, -0.973, 0.973);
+    const a=Math.acos((BOXD-PENALTY)/CIRC_R);
+    ctx.arc(x+d*PENALTY,FH/2,CIRC_R,(s?PI:0)-a,(s?PI:0)+a);
     ctx.stroke();
     for (const y of [0, FH]) {
       ctx.beginPath();
@@ -283,7 +283,7 @@ function drawPitch() {
     }
   }
 }
-const ADS = ['SÜPER AYAK', 'ROKET ŞUT', '2D LİG', 'SİHİRLİ PAS', 'GOL GOL GOL', 'HAYALET ÇALIM'];
+const ADS = ['SÜPER AYAK', 'ROKET ŞUT', 'SÜPER LİG', 'SİHİRLİ PAS', 'GOL GOL GOL', 'HAYALET ÇALIM'];
 const ADC = [
   ['#ffd23f', '#1b1400'],
   ['#e63946', '#ffffff'],

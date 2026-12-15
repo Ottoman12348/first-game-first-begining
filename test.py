@@ -14,6 +14,10 @@ rail.lastChild.click();
 if(document.querySelector('#starPlayer').src!==matchSources[0])throw Error('keeper');
 document.querySelector('#preferences').click();
 if(settingsDialog.querySelector('#setup')||settingsDialog.querySelectorAll('nav button').length!==4)throw Error('settings');
+settingsDialog.querySelector('[data-page=displayPrefs]').click();
+$('#graphics [data-i="1"]').click();
+if(JSON.parse(localStorage.superayak).graphics!==1)throw Error('graphics setting');
+$('#graphics [data-i="0"]').click();
 settingsDialog.querySelector('[data-page=soundPrefs]').click();
 $('#volume').value=35;$('#volume').dispatchEvent(new Event('input'));
 if(JSON.parse(localStorage.superayak).volume!==35)throw Error('volume');
@@ -69,6 +73,10 @@ if(WANT3D){
  let crowd=0;
  world3D.scene.traverse(m=>{if(m.name==='Taraftar')crowd+=m.count});
  if(crowd<600)throw Error('crowd '+crowd);
+ if(!world3D.scene.getObjectByName('Kale ağı')||!world3D.renderer.shadowMap.enabled)throw Error('details');
+ CFG.graphics=2;G.render(0);
+ if(world3D.renderer.shadowMap.enabled)throw Error('performance');
+ CFG.graphics=0;
  const s=__S(),zoom=CFG.zoom;
  for(const [x,y] of [[0,FH],[FW,FH],[0,0],[FW,0]]){
   CFG.sideline=Number(x>0);CFG.zoom=y===0?2:0;
@@ -85,7 +93,7 @@ for(const fps of [30,60,120]){
  s.phase='live';s.time=1;
  Object.assign(b,{owner:null,x:FW-1,y:FH/2,z:1,vx:24,vy:0,vz:0,last:s.T[0].pl[6]});
 
- for(let i=0;i<fps/5;i++){s.time+=1/fps;ballUpdate(1/fps)}
+ for(let i=0;i<fps/4;i++){s.time+=1/fps;ballUpdate(1/fps)}
  if(!s.netHits?.[1]||b.vx>=0||s.T[0].score!==1)throw Error('net '+fps);
  G.render(0);
 }
