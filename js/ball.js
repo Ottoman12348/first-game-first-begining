@@ -988,7 +988,7 @@ function possess(dt) {
       b.x = p.x + p.fx * (held ? 0 : 0.38);
       b.y = p.y + p.fy * (held ? 0 : 0.38);
       b.dribbler = null;
-    } else dribble(p, b, sp, dt);
+    } else if (!moveBall(p, b, dt)) dribble(p, b, sp, dt);
     // Göğüsle alınan top bir anda yere ışınlanmaz, hızla ayağa iner.
     b.z = held ? 2.2 * (p.tall || 1) : hands ? 0.95 : Math.max(0, b.z - dt * 7);
     b.vx = b.dribbler === p ? p.vx + p.dfx * p.dva : p.vx;
@@ -1020,6 +1020,8 @@ function possess(dt) {
             ((q.str || 1) - (p.str || 1)) * 0.3 +
             (cpuT(q.t) ? S.D.tack : 0);
         if (q.t.human && !S.demo && q !== S.ctrl) ch -= 0.08;
+        // Rulette gövdeyle korunan top zor alınır.
+        if (p.shield) ch *= 0.35;
         ch = CL(ch, 0.06, 0.7);
         if (Math.random() < ch) {
           steal(q, p);

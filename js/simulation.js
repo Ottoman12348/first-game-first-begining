@@ -78,6 +78,16 @@ function human(p, dt) {
   // Vuruş başladıysa ayak topa değene kadar yeni komut alınmaz.
   if (has && p.strike) return;
   if (has) {
+    // Çalım hareketleri: Z makas, X rulet, R ters köşe. Basılı yan tuş çıkılacak tarafı seçer.
+    if (p.move) return;
+    const mk = PR.KeyZ ? 'makas' : PR.KeyX ? 'rulet' : PR.KeyR ? 'terskose' : null;
+    if (mk && !rest && !hands) {
+      const lat = -ix * p.fy + iy * p.fx;
+      // Makas ve ters köşede s sahte taraftır, oyuncu karşı tarafa çıkar. Rulette s çıkış tarafıdır.
+      const side = Math.abs(lat) > 0.3 ? Math.sign(lat) * (mk === 'rulet' ? 1 : -1) : 0;
+      if (startMove(p, mk, side)) toast(MOVES[mk].ad);
+      return;
+    }
     // Yön tuşu çalımın tarafını seçer. Savunmacı yine topu alabilir.
     if (PR.Space && !rest && !hands && S.phase === 'live' && S.time >= (p.nextCut || 0)) {
       const side = Math.abs(iy) > 0.2 ? Math.sign(iy) : p.y < FH / 2 ? 1 : -1;
@@ -256,6 +266,8 @@ function lungeHit(p) {
   // Duran ya da sırtı dönük oyuncunun topu daha kolay alınır; koşarak geçen oyuncunun daha zor.
   ch += HY(q.vx, q.vy) < 1.5 ? 0.12 : -CL((HY(q.vx, q.vy) - 4) * 0.04, 0, 0.12);
   if (q.t.human && !S.demo && p.t !== q.t && q === S.ctrl) ch -= 0.05;
+  // Çalım sırasında gövdeyle korunan top (rulet) zor alınır.
+  if (q.shield) ch -= 0.3;
   if (Math.random() < CL(ch, 0.15, 0.85)) steal(p, q);
   else {
     // Top ayağa değdi ama hücumcu topu korudu: savunmacı dengesini kaybeder.
@@ -381,7 +393,10 @@ function movePlayer(p, dt) {
   if (p.getUp > 0) p.getUp -= dt;
   if (p.parT > 0) p.parT -= dt;
   let fixed = false;
-  if (p.stun > 0) {
+  // Çalım sürüyorsa oyuncunun hızını ve yönünü çalım belirler (moves.js).
+  if (p.move && moveStep(p, dt)) {
+    fixed = true;
+  } else if (p.stun > 0) {
     p.stun -= dt;
     if (p.fall > 0) p.fall -= dt;
     p.vx *= Math.pow(0.05, dt);
@@ -495,6 +510,7 @@ function movePlayer(p, dt) {
   if (sp > 5.2 && !S.demo && Math.random() < dt * 5) dust(p.x - p.vx * 0.05, p.y - p.vy * 0.05, 1);
   let ta = null;
   if (
+    p.move ||
     p.slide > 0 ||
     p.dash > 0 ||
     p.dive > 0 ||

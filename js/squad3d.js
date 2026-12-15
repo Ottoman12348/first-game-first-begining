@@ -466,6 +466,15 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         thigh.rotation.x += wind * 0.36;
         shin.rotation.x += wind * 0.64;
       }
+      // Çalım (moves.js): çalımı yapan bacak topun üstünden döner (makas) ya da tabanla topu çeker.
+      if (!hero && p.move && MOVES[p.move.id]?.leg) {
+        const L = MOVES[p.move.id].leg(p.move.u);
+        if (s === (L.side * p.move.s > 0 ? 1 : -1)) {
+          thigh.rotation.x = -0.35 - L.lift * 0.85;
+          thigh.rotation.z += L.sweep * 0.55 * s;
+          shin.rotation.x = 0.25 + L.lift * 0.55;
+        }
+      }
       if (slide) {
         thigh.rotation.x = -0.66;
         shin.rotation.x = s > 0 ? 0.06 : 1.03;

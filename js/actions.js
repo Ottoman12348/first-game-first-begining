@@ -203,12 +203,21 @@ function passNow(p, kind, q, pw) {
   const lof = kind === 'cross' || kind === 'long' || HY(q.x - b.x, q.y - b.y) > 30;
   const vh0 = (d) => CL(8 + d * 0.33, 10, 19) * (hp ? 0.95 + pw * 0.1 : 1),
     ve = hp ? 5 + pw * 4 : 6.5;
+  // Havadan pasın uçuş süresi. Top kafaların üstünden geçecek kadar (en az hMin) yükselir, ama uzun topta
+  // havaya dikilmez: en yüksek nokta hMax ile sınırlı, gerekirse top daha sert (en fazla 29 m/s) gider.
+  const loftT = (d, g) => {
+    const hMin = CL(1.4 + d * 0.11, 2.6, 4.6),
+      hMax = CL(2.8 + d * 0.06, 3.4, 5.6);
+    let T = Math.min(Math.max(flightT(d, vh0(d)), Math.sqrt((8 * hMin) / g)), Math.sqrt((8 * hMax) / g));
+    if ((d * KD) / (1 - Math.exp(-KD * T)) > 29) T = flightT(d, 29);
+    return T;
+  };
   // Alıcının koştuğu yöne göre topun varacağı yer: iki kez tahmin edilir.
   let tx = q.x,
     ty = q.y;
   for (let i = 0; i < 2; i++) {
     const d = HY(tx - b.x, ty - b.y),
-      T = lof ? Math.max(flightT(d, vh0(d)), Math.sqrt((8 * CL(1.4 + d * 0.11, 2.6, 4.6)) / (GRAV - 2.6))) : rollT(passSpeed(d, ve), ve);
+      T = lof ? loftT(d, GRAV - 2.6) : rollT(passSpeed(d, ve), ve);
     tx = q.x + q.vx * T * 0.85;
     ty = q.y + q.vy * T * 0.85;
   }
@@ -225,9 +234,8 @@ function passNow(p, kind, q, pw) {
     // Havadan pas alttan falsolu gider: süzülür ve indiği yerde fazla kaçmaz.
     // Aradaki oyuncuların kafasının üstünden geçmesi için en yüksek noktası en az 2,6 m olur.
     const ts = -R(1.5, 3) * (0.8 + p.pas * 0.4),
-      g = GRAV + ts,
-      hMin = CL(1.4 + d * 0.11, 2.6, 4.6);
-    let T = Math.max(flightT(d, vh0(d)), Math.sqrt((8 * hMin) / g));
+      g = GRAV + ts;
+    let T = loftT(d, g);
     const vh = ((d * KD) / (1 - Math.exp(-KD * T))) * (1 + gs() * err * 0.6);
     T = flightT(d, vh);
     b.vx = Math.cos(ang) * vh;

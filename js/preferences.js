@@ -3,7 +3,7 @@ const settingsDialog=$('#settings'),quietMotion=matchMedia('(prefers-reduced-mot
 const controls={
  ArrowUp:'Yukarı',ArrowDown:'Aşağı',ArrowLeft:'Sol',ArrowRight:'Sağ',
  KeyD:'Pas / pres',KeyE:'Orta / havadan pas',KeyS:'Şut / müdahale',KeyA:'Plase',KeyC:'Yerden şut',
- Space:'Çalım',KeyQ:'Oyuncu değiştir / pas iste',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
+ Space:'Çalım',KeyZ:'Makas çalımı',KeyX:'Rulet',KeyR:'Ters köşe',KeyQ:'Oyuncu değiştir / pas iste',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
 };
 const assigned=action=>CFG.bindings?.[action]||action;
 function keyLabel(action){
