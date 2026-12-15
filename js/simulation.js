@@ -115,11 +115,14 @@ function human(p, dt) {
       if (PR.KeyD && !penalty) {
         p.pch = 0.001;
         p.pk = 'KeyD';
+      } else if (PR.KeyW && !penalty && !hands) {
+        // W: havadan pas (alçak kavisle arkadaşın ayağına iner, 2026-12-15).
+        p.pch = 0.001;
+        p.pk = 'KeyW';
       } else if ((PR.KeyE && !penalty) || (PR.KeyS && ((rest && !direct) || hands))) {
         p.pch = 0.001;
         p.pk = PR.KeyE ? 'KeyE' : 'KeyS';
-      } else if (PR.KeyW && !rest && !hands) doSkill(p);
-      else if (PR.KeyA && (!rest || direct) && !hands && !(p.superWind > 0)) {
+      } else if (PR.KeyA && (!rest || direct) && !hands && !(p.superWind > 0)) {
         // A: özel şut (25 sn'de bir). Tek basış yeter: oyuncu hazırlık hareketine girer, sonra tam güçle vurur.
         if (!superReady(p)) {
           toast('Özel şut ' + Math.ceil(p.superCd - S.time) + ' sn sonra hazır');
@@ -138,9 +141,9 @@ function human(p, dt) {
         const pw = CL((p.pch - 0.06) / 0.72, 0, 1),
           kd = p.pk;
         p.pch = 0;
-        // D yerden pas, E orta. Kalecinin elindeki top ve duran topta S uzun toptur.
-        const kind = corner ? 'cross' : kd === 'KeyD' ? 'short' : kd === 'KeyE' ? 'cross' : 'long';
-        const q = pickReceiver(p, dx, dy, kind === 'short' ? 'short' : 'cross', pw);
+        // D yerden pas, W havadan pas, E orta. Kalecinin elindeki top ve duran topta S uzun toptur.
+        const kind = corner ? 'cross' : kd === 'KeyD' ? 'short' : kd === 'KeyW' ? 'chip' : kd === 'KeyE' ? 'cross' : 'long';
+        const q = pickReceiver(p, dx, dy, kind === 'short' || kind === 'chip' ? kind : 'cross', pw);
         if (q) doPass(p, kind, q, pw);
       }
     }
@@ -185,21 +188,33 @@ function autoSwitch(dt) {
   if (b.owner && b.owner.t === h) return;
   if (b.intended && b.intended.t === h) return;
   if (S.swT > 0) return;
-  const cur = HY(S.ctrl.x - b.x, S.ctrl.y - b.y);
+  // Basit kural (2026-12-15): top bizde değilken kontrol topa en yakın oyuncudadır. Oyuncu kayarken, düşmüşken
+  // ya da ayak uzatırken değişmez; diğer oyuncu belirgin şekilde (3 m) daha yakınsa geçer.
+  const c = S.ctrl;
+  if (c.slide > 0 || c.lunge > 0 || c.fall > 0) return;
+  const best = nearestMate(c, true);
+  if (!best || best === c) return;
+  const cur = HY(c.x - b.x, c.y - b.y),
+    bd = HY(best.x - b.x, best.y - b.y);
+  if (c.gk || c.stun > 0 || bd < cur - 3) {
+    S.ctrl = best;
+    S.swT = 0.6;
+  }
+}
+/* Topa en yakın saha oyuncusu (kaleci hariç). withSelf false ise şu an kontrol edilen oyuncu sayılmaz. */
+function nearestMate(c, withSelf) {
+  const b = S.ball;
   let best = null,
     bd = 1e9;
-  for (const q of h.pl) {
-    if (q.gk) continue;
+  for (const q of S.T[0].pl) {
+    if (q.gk || (!withSelf && q === c)) continue;
     const d = HY(q.x - b.x, q.y - b.y);
     if (d < bd) {
       bd = d;
       best = q;
     }
   }
-  if (best && best !== S.ctrl && (S.ctrl.gk || (cur > 9 && bd < cur - 5))) {
-    S.ctrl = best;
-    S.swT = 0.8;
-  }
+  return best;
 }
 
 /* ---------- müdahaleler ---------- */
@@ -322,13 +337,28 @@ function slideHit(p) {
     if (q.dash > 0 || (q.gk && inBox(q.t, q.x, q.y)) || S.phase !== 'live') return;
     const dq = HY(q.x - fx, q.y - fy);
     if (db < reachB && b.z < 0.6) {
-      // Temiz müdahale: top kayış yönünde uzaklaşır. Ayak hücumcuya da yetişiyorsa hücumcu düşer.
+      // Temiz müdahale (2026-12-15): ayak topu yakalar, top kayan ayağın önünde yerde sürüklenir (dragT),
+      // sonra kayış yönünde yuvarlanarak uzaklaşır (slideDrag). Ayak hücumcuya da yetişiyorsa hücumcu düşer.
       p.slideHit = true;
-      loose(p.sdx * R(5, 7.5) + R(-1, 1), p.sdy * R(5, 7.5) + R(-1, 1), R(0.5, 1.8));
+      loose(p.vx, p.vy, 0);
+      b.z = 0;
       b.last = p;
+      p.dragT = SLIDE_DRAG;
+      // Topun çıkacağı yön: kayış yönü, hücumcunun koşu yolundan dışarı doğru eğilir.
+      // Hücumcunun ileri bileşeni silinir, top onun yanına ve biraz gerisine çıkar.
+      const qv = HY(q.vx, q.vy),
+        qfx = qv > 0.5 ? q.vx / qv : q.fx,
+        qfy = qv > 0.5 ? q.vy / qv : q.fy,
+        along = p.sdx * qfx + p.sdy * qfy + 0.35;
+      let ox = p.sdx - along * qfx,
+        oy = p.sdy - along * qfy;
+      const ol = HY(ox, oy) || 1;
+      p.dragX = ox / ol;
+      p.dragY = oy / ol;
+      // Topu kaptıran hücumcu sendeler, top ayaktan çıkana kadar ve biraz sonrasına dek topa dokunamaz.
       if (dq < 0.9) fallDown(q, p.sdx, p.sdy);
-      else q.stun = 0.3;
-      q.noPick = 0.6;
+      else q.stun = 0.7;
+      q.noPick = SLIDE_DRAG + 1;
       S.possT = p.t;
       p.ms.tk++;
       p.t.energy = Math.min(100, p.t.energy + 6);
@@ -356,6 +386,74 @@ function slideHit(p) {
     b.intended = null;
     p.noPick = 0.15;
     SFX.play('pass', 0.5, b.x);
+  }
+}
+/* Kayarak top çalma: top ayağın önünde SLIDE_DRAG sn sürüklenir, çimden toz kalkar, sonra ayaktan çıkıp
+   kayış yönünde (biraz yana sapmayla) yuvarlanarak uzaklaşır. Bu sırada rakip topa dokunamaz. */
+const SLIDE_DRAG = 0.24;
+function slideDrag(p, dt) {
+  const b = S.ball;
+  if (b.owner || b.last !== p || S.phase !== 'live' || b.z > 0.3) {
+    p.dragT = 0;
+    return;
+  }
+  p.dragT -= dt;
+  const fx = p.x + p.sdx * 0.78,
+    fy = p.y + p.sdy * 0.78,
+    k = -Math.expm1(-30 * dt);
+  b.x += (fx - b.x) * k;
+  b.y += (fy - b.y) * k;
+  b.vx = p.vx;
+  b.vy = p.vy;
+  b.z = b.vz = 0;
+  for (const q of other(p.t).pl) if (HY(q.x - b.x, q.y - b.y) < 2.5) q.noPick = Math.max(q.noPick, 0.25);
+  // Kayan oyuncu da topu ayağında tutmaz; top ayaktan çıktıktan sonra kısa süre alamaz.
+  p.noPick = Math.max(p.noPick, 0.3);
+  if (Math.random() < dt * 40) dust(b.x, b.y, 1);
+  if (p.dragT <= 0) {
+    p.dragT = 0;
+    // Yakında arkadaş yoksa top kısa yuvarlanır (2-3 m), kayan oyuncu kalkıp topu alabilir.
+    let s = R(3.4, 4.4),
+      side = R(-0.2, 0.2),
+      ux = p.dragX ?? p.sdx,
+      uy = p.dragY ?? p.sdy;
+    // Kayış yönünden en fazla 110° sapan, 22 m içindeki en yakın takım arkadaşına doğru yuvarlanır.
+    let mate = null,
+      md = 22;
+    for (const q of p.t.pl) {
+      if (q === p || q.gk) continue;
+      const dx = q.x - b.x,
+        dy = q.y - b.y,
+        d = HY(dx, dy);
+      // Rakiplerden biri o arkadaştan topa daha yakınsa ona gönderilmez.
+      if (other(p.t).pl.some((o) => !o.gk && !(o.stun > 0) && HY(o.x - b.x, o.y - b.y) < d * 0.8)) continue;
+      if (d > 3 && d < md && (dx * ux + dy * uy) / d > Math.cos(1.9)) {
+        md = d;
+        mate = q;
+      }
+    }
+    if (mate) {
+      ux = (mate.x - b.x) / md;
+      uy = (mate.y - b.y) / md;
+      // Top arkadaşa yaklaşık 2,5 m/s ile varacak hızda yuvarlanır (zemin sürtünmesi stepBall ile denenir).
+      for (s = 5; s < 13; s += 0.25) {
+        const o = { x: 0, y: 0, z: 0, vx: s, vy: 0, vz: 0 };
+        let i = 0;
+        while (o.x < md && o.vx > 2.5 && i++ < 200) stepBall(o, 0.05);
+        if (o.x >= md) break;
+      }
+      side = R(-0.06, 0.06);
+      b.intended = mate;
+      b.passTeam = p.t;
+    }
+    b.vx = (ux - uy * side) * s;
+    b.vy = (uy + ux * side) * s;
+    b.relT = 0;
+    p.noPick = 0.12;
+    // Yakındaki rakipler müdahaleye şaşırır, topa bir an geç tepki verir.
+    for (const q of other(p.t).pl) if (!q.gk && HY(q.x - b.x, q.y - b.y) < 5) q.noPick = Math.max(q.noPick, 0.4);
+    SFX.play('touch', 0.5, b.x);
+    dust(b.x, b.y, 5);
   }
 }
 /* Faulden sonra düdük: rakip yere düşünce çalar. Bu arada top başka yere gitse de serbest vuruş ya da penaltı verilir. */
@@ -410,6 +508,7 @@ function movePlayer(p, dt) {
   if (p.parT > 0) p.parT -= dt;
   // Çalıma kanıp ters ayakta kalma süresi (ai.js aiTackle, moves.js).
   if (p.wrongT > 0) p.wrongT -= dt;
+  if (p.dragT > 0) slideDrag(p, dt);
   let fixed = false;
   // Çalım sürüyorsa oyuncunun hızını ve yönünü çalım belirler (moves.js).
   if (p.move && moveStep(p, dt)) {
@@ -529,6 +628,12 @@ function movePlayer(p, dt) {
       p.x -= p.vx * dt;
       p.y -= p.vy * dt;
     }
+  }
+  // Santrada rakip orta yuvarlağa ve rakip yarı sahaya giremez (kullanıcının oyuncusu da).
+  const kco = koOut(p, p.x, p.y);
+  if (kco) {
+    p.x = kco[0];
+    p.y = kco[1];
   }
   if (p.gk && S.ball.owner === p) p.x = CL(p.x, 0.8, FW - 0.8);
   // Kaleci uçtuktan sonra filenin içine girmez.

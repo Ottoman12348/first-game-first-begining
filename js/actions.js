@@ -79,7 +79,7 @@ function pickReceiver(p, dx, dy, kind, pw) {
   let best = null,
     bs = -1e9;
   // Kısa basış yakındaki, uzun basış uzaktaki arkadaşı seçer. Orta daha uzun mesafeye gider.
-  const want = pw == null ? null : kind === 'cross' ? 12 + pw * 28 : 6 + pw * 36;
+  const want = pw == null ? null : kind === 'cross' ? 12 + pw * 28 : kind === 'chip' ? 8 + pw * 30 : 6 + pw * 36;
   for (const q of t.pl) {
     if (q === p) continue;
     const vx = q.x - p.x,
@@ -95,6 +95,9 @@ function pickReceiver(p, dx, dy, kind, pw) {
       s += (aOf(t, q.x) - aOf(t, p.x)) * 1.5;
       if (inBox(o, q.x, q.y)) s += 2;
       if (d < 8) s -= 2;
+    } else if (kind === 'chip') {
+      // Havadan pas rakiplerin üstünden geçer: yolun kapalı olması daha az önemli, çok yakın arkadaş seçilmez.
+      if (d < 6) s -= 2;
     } else {
       const ve = 5 + (pw == null ? 0.5 : pw) * 4,
         rk = laneRisk(p.x, p.y, q.x, q.y, passSpeed(d, ve), ve, o);
@@ -202,14 +205,16 @@ function passNow(p, kind, q, pw) {
     b = S.ball;
   const hp = pw != null,
     hum = t.human && !S.demo && (!S.solo || S.ctrl === p);
-  const lof = kind === 'cross' || kind === 'long' || HY(q.x - b.x, q.y - b.y) > 30;
+  const chip = kind === 'chip';
+  const lof = chip || kind === 'cross' || kind === 'long' || HY(q.x - b.x, q.y - b.y) > 30;
   const vh0 = (d) => CL(8 + d * 0.33, 10, 19) * (hp ? 0.95 + pw * 0.1 : 1),
     ve = hp ? 5 + pw * 4 : 6.5;
   // Havadan pasın uçuş süresi. Top kafaların üstünden geçecek kadar (en az hMin) yükselir, ama uzun topta
   // havaya dikilmez: en yüksek nokta hMax ile sınırlı, gerekirse top daha sert (en fazla 29 m/s) gider.
   const loftT = (d, g) => {
-    const hMin = CL(1.4 + d * 0.11, 2.6, 4.6),
-      hMax = CL(2.8 + d * 0.06, 3.4, 5.6);
+    // Havadan pas (W): alçak kavis, en yüksek nokta 1,9-2,5 m (rakibin başını ancak aşar).
+    const hMin = chip ? CL(1.6 + d * 0.025, 1.9, 2.3) : CL(1.4 + d * 0.11, 2.6, 4.6),
+      hMax = chip ? hMin + 0.25 : CL(2.8 + d * 0.06, 3.4, 5.6);
     let T = Math.min(Math.max(flightT(d, vh0(d)), Math.sqrt((8 * hMin) / g)), Math.sqrt((8 * hMax) / g));
     if ((d * KD) / (1 - Math.exp(-KD * T)) > 29) T = flightT(d, 29);
     return T;
@@ -238,7 +243,7 @@ function passNow(p, kind, q, pw) {
   if (lof) {
     // Havadan pas alttan falsolu gider: süzülür ve indiği yerde fazla kaçmaz.
     // Aradaki oyuncuların kafasının üstünden geçmesi için en yüksek noktası en az 2,6 m olur.
-    const ts = -R(1.5, 3) * (0.8 + p.pas * 0.4),
+    const ts = -(chip ? R(0.8, 1.6) : R(1.5, 3)) * (0.8 + p.pas * 0.4),
       g = GRAV + ts;
     let T = loftT(d, g);
     const vh = ((d * KD) / (1 - Math.exp(-KD * T))) * (1 + gs() * err * 0.6);
@@ -366,9 +371,9 @@ function shotTarget(p, aim) {
   return { tx: b.x + aim.x * 28, ty: b.y + aim.y * 28, goal: false };
 }
 /* Normal şut S. Plase (A) ve yerden şut (C) kullanıcı isteğiyle 2026-12-15'te kaldırıldı.
-   Özel şut (A, 2026-12-15): top normal şuttan %95 daha hızlı (SUPER_K) gider. Her oyuncu SUPER_CD saniyede bir kullanır.
+   Özel şut (A, 2026-12-15): top normal şuttan %60 daha hızlı (SUPER_K) gider. Efektleri (ateş, iz, yazı, ağır çekim) kullanıcı isteğiyle kapalı; kullanıcı sonra ayarlayacak. Her oyuncu SUPER_CD saniyede bir kullanır.
    Kaleci özel şutu tutamaz, yalnızca bazen çeler. Şimdilik yalnızca kullanıcının oyuncuları kullanır. */
-const SUPER_K = 1.95,
+const SUPER_K = 1.6,
   SUPER_CD = 25;
 const superReady = (p) => S.time >= (p.superCd || 0);
 /* Özel şut tek basışla başlar: oyuncu ayağını basıp bacağını geriye çeker (SUPER_WIND sn), sonra tam güçle vurur.
@@ -377,8 +382,6 @@ const SUPER_WIND = 0.55;
 function startSuper(p) {
   p.superWind = SUPER_WIND;
   p.charge = p.pch = 0;
-  slow(0.55, 0.35);
-  SFX.play('hayalet');
 }
 function tickSuper(p, dt) {
   p.superWind -= dt;
@@ -466,20 +469,12 @@ function shootNow(p, pw, aim, sup) {
   SFX.play('shot', CL(0.5 + pw * 0.55, 0, 1), b.x);
   dust(b.x, b.y, 6 + Math.round(pw * 10));
   // Vuruş hissi için çok kısa bir yavaşlama; oyun hemen normal hıza döner (kurtarışa sarkmaz).
-  if (pw > 0.55 && !sup) {
+  if (pw > 0.55) {
     slow(0.35, 0.03 + pw * 0.03);
     shake(2 + pw * 4);
   }
   b.superBy = sup ? p : null;
   b.superAt = S.time;
-  if (sup) {
-    // Özel şut: ateşli iz, güçlü sarsıntı, kısa ağır çekim ve yazı.
-    slow(0.3, 0.12);
-    shake(9);
-    SFX.play('roket');
-    for (let i = 0; i < 18; i++) fireP(b.x, b.y, 0.3);
-    banner('ÖZEL ŞUT!', '#ff7a1a', p.name, 0.9);
-  }
 }
 function doSkill(p) {
   if (!SKILLS_ON) return false;
@@ -607,20 +602,11 @@ function gkDistribute(p) {
 }
 function switchCtrl() {
   if(S.solo)return;
-  const t = S.T[0],
-    b = S.ball;
-  let best = null,
-    bd = 1e9;
-  for (const q of t.pl) {
-    if (q.gk || q === S.ctrl) continue;
-    const d = HY(q.x - b.x, q.y - b.y);
-    if (d < bd) {
-      bd = d;
-      best = q;
-    }
-  }
+  // Q: topa en yakın oyuncuya geç; zaten o ise bir sonraki en yakına (simulation.js nearestMate).
+  const best = nearestMate(S.ctrl, false);
   if (best) {
     S.ctrl = best;
-    S.swT = 0.5;
+    // Elle seçilen oyuncu 1,2 sn otomatik değişmez.
+    S.swT = 1.2;
   }
 }

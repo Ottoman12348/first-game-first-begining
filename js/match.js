@@ -21,6 +21,23 @@ function autOut(p, x, y) {
     dSide = BOXW / 2 - Math.abs(y - FH / 2);
   return dFront < dSide ? [front, y] : [x, side];
 }
+/* Santrada rakip oyuncular top vurulana kadar orta yuvarlağa (9,15 m) ve rakip yarı sahaya giremez (2026-12-15).
+   Yasak bir noktayı yuvarlağın 0,7 m dışına, kendi yarı sahasına taşır; kural yoksa null döner. */
+const CIRC_R = 9.15;
+function koOut(p, x, y) {
+  const r = S.phase === 'restart' && S.rest && S.rest.type === 'kickoff' ? S.rest.t : null;
+  // Santrayı kullanan takım topa gidebilir (ai.js kendi yarısında tutar).
+  if (!r || p.t === r) return null;
+  const half = p.t.dir > 0 ? Math.min(x, FW / 2 - 0.6) : Math.max(x, FW / 2 + 0.6);
+  const dx = half - FW / 2,
+    dy = y - FH / 2,
+    d = HY(dx, dy),
+    R = CIRC_R + 0.7;
+  if (d >= R) return half !== x ? [half, y] : null;
+  const ux = d > 0.01 ? dx / d : -p.t.dir,
+    uy = d > 0.01 ? dy / d : 0;
+  return [FW / 2 + ux * R, FH / 2 + uy * R];
+}
 const cpuT = (t) => !t.human && !S.demo;
 
 function mkPlayer(t, i, sp) {
