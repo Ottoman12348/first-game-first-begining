@@ -149,8 +149,12 @@ function makeWorld3D(canvas) {
       const speed = trailPrev ? Math.hypot(b.x - trailPrev[0], b.y - trailPrev[1], b.z - trailPrev[2]) / dt : 0;
       trailPrev = [b.x, b.y, b.z];
       // Top 13 m/s'den hızlıysa ve kimsede değilse iz bırakır; yavaşlayınca iz kısalıp kaybolur.
-      if (speed > 13 && speed < 60 && !b.owner) trailPts.unshift([b.x, 0.254 + b.z, b.y]);
+      if (speed > 13 && speed < 90 && !b.owner) trailPts.unshift([b.x, 0.254 + b.z, b.y]);
       else trailPts.pop();
+      // Özel şutta iz turuncu ve daha belirgin.
+      const sup = superBall(b);
+      trail.material.color.setHex(sup ? 0xff7a1a : 0xffffff);
+      trail.material.opacity = sup ? 0.5 : 0.16;
       if (trailPts.length > TRAIL) trailPts.length = TRAIL;
     }
     // Kayıtlı noktaların arası doldurulur: iz noktalı değil, incelerek biten düz bir çizgi gibi görünür.

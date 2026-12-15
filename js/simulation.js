@@ -38,9 +38,15 @@ function human(p, dt) {
     p.lin = [ix / n, iy / n];
     p.carryT = 0;
   }
+  // Pası karşılama: arkadaşın pası 1,2 sn içinde gelecekse alıcı basılan yönden bağımsız topun geleceği yere gider,
+  // top yanından kaçmaz. Tuş topa doğru basılıysa oyuncu hızını korur (2026-12-15).
+  const meet =
+    !has && !b.owner && b.intended === p && b.passTeam === p.t && S.phase === 'live' ? intercept(p) : null;
   if (rest || hands) {
     p.dvx = p.dvy = 0;
     if (n > 0.15) p.ang = Math.atan2(iy, ix);
+  } else if (meet && meet.t < 1.2) {
+    seekTo(p, meet.x, meet.y, spr ? 1.25 : 1.1);
   } else if (n > 0.15) {
     const s =
       maxSpeed(p, spr ? 1.25 : 1) *
@@ -113,8 +119,15 @@ function human(p, dt) {
         p.pch = 0.001;
         p.pk = PR.KeyE ? 'KeyE' : 'KeyS';
       } else if (PR.KeyW && !rest && !hands) doSkill(p);
-      else if (PR.KeyS && (!rest || direct) && !hands) {
-        p.charge = 0.001;
+      else if ((PR.KeyS || PR.KeyA) && (!rest || direct) && !hands) {
+        // A: özel şut (25 sn'de bir). Hazır değilse uyarı verir, şut çekilmez.
+        if (PR.KeyA && !(PR.KeyS || superReady(p))) {
+          toast('Özel şut ' + Math.ceil(p.superCd - S.time) + ' sn sonra hazır');
+          SFX.play('no');
+        } else {
+          p.shotKey = PR.KeyS ? 'KeyS' : 'KeyA';
+          p.charge = 0.001;
+        }
       }
     }
     if (p.pch > 0 && b.owner === p) {
@@ -130,13 +143,13 @@ function human(p, dt) {
       }
     }
     if (p.charge > 0 && b.owner === p) {
-      const key = 'KeyS';
+      const key = p.shotKey === 'KeyA' ? 'KeyA' : 'KeyS';
       if (K[key]) p.charge += dt;
       if (UP[key] || !K[key] || p.charge >= 1.15) {
         const pw = CL(0.25 + p.charge * 0.7, 0.25, 1);
         p.charge = 0;
         // Şut basılı yön tuşunun yönüne gider (sola basıyorsa sola, sağa basıyorsa sağa).
-        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null);
+        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null, key === 'KeyA');
       }
     }
     if (b.owner === p && ((rest && S.rest.time > 7) || (hands && p.hold > 5))) {

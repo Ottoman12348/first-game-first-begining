@@ -196,7 +196,7 @@ function ballUpdate(dt) {
     netPhys(px, py, pz);
   }
   b.rot += HY(b.vx, b.vy) * dt * 2.5;
-  if (b.special === 'roket') {
+  if (b.special === 'roket' || (!b.owner && superBall(b))) {
     for (let i = 0; i < 3; i++) fireP(b.x, b.y, b.z);
   }
   trailPush();
@@ -803,6 +803,9 @@ function gkSave(p, sp) {
   // Serbest vuruşta kaleci yerini önceden almıştır.
   if (S.wallT != null && S.time - S.wallT < 2) ps += 0.14;
   if (b.special === 'roket') ps = b.rgk + (p.ref - 0.6) * 0.25 + (cpu ? S.D.gk * 0.5 : 0);
+  // Özel şutu kaleci tutamaz; refleksi iyiyse ve top gövdesine yakınsa bazen çeler.
+  const sup = superBall(b);
+  if (sup) ps = 0.12 + (p.ref - 0.6) * 0.4 + (cpu ? S.D.gk * 0.5 : 0) + CL((b.relT - 0.9) * 0.4, 0, 0.25);
   ps = CL(ps, 0.04, 0.96);
   b.gkTried = true;
   if (Math.random() < ps) {
@@ -812,9 +815,16 @@ function gkSave(p, sp) {
     }
     p.ms.sv++;
     // Gövdeye yakın ve çok sert olmayan topu tutar. İyi refleksli kaleci daha çok tutar, uçarken ve yüksek topta zorlanır.
+    // 2026-12-15: şutlar hızlanınca kaleci neredeyse hiç tutamıyordu (kurtarışların %5'i). Şimdi şutun hızına göre
+    // yavaşlayan bir olasılık var: orta sertlikte, gövdeye gelen topu çoğu zaman tutar, çok sert ve köşedeki topu çeler.
     const near = HY(p.x - b.x, p.y - b.y) < 1.1,
-      hold = 0.35 + 0.45 * p.ref + (near ? 0.15 : -0.1) - (p.dive > 0 ? 0.12 : 0) - Math.max(0, b.z - 1.9) * 0.3;
-    if (sp < 20 + 6 * p.ref && b.special !== 'roket' && Math.random() < hold) {
+      hold = CL(
+        0.72 + 0.25 * p.ref - Math.max(0, sp - 20) * 0.028 + (near ? 0.18 : -0.08) - (p.dive > 0 ? 0.18 : 0) -
+          Math.max(0, b.z - 1.9) * 0.3,
+        0.05,
+        0.93,
+      );
+    if (b.special !== 'roket' && !sup && Math.random() < hold) {
       take(p);
       p.hold = 0;
       toast('Kurtarış!');
@@ -824,16 +834,17 @@ function gkSave(p, sp) {
         high = b.z > 1.9;
       p.parT = 0.4;
       b.ts = 0;
-      if ((wide || high) && Math.random() < 0.6) {
+      if ((wide || high) && Math.random() < 0.75) {
         // Köşeye giden top direğin yanından ya da üst direğin üstünden dışarı çelinir: korner.
         b.vx = -d * R(2.5, 5);
         b.vy = (b.y < FH / 2 ? -1 : 1) * (wide ? R(5, 9) : R(0.5, 2));
         b.vz = high ? R(5.5, 7) : R(1, 3);
       } else {
-        // Çelinen top kale önüne değil kanada doğru gider, forvete kolay dönen top olmaz.
-        b.vx = d * R(2.5, 6);
-        b.vy = (b.y < FH / 2 ? -1 : 1) * R(5, 10);
-        b.vz = R(2.5, 5.5);
+        // Çelinen top kale önüne değil kanada, ceza alanının dışına doğru yükselerek gider.
+        // Eskiden gollerin %35'i çelinen topun dönüşünden geliyordu (2026-12-15).
+        b.vx = d * R(4, 7);
+        b.vy = (b.y < FH / 2 ? -1 : 1) * R(8, 13);
+        b.vz = R(4, 6.5);
       }
       b.special = null;
       b.last = p;
@@ -1017,6 +1028,8 @@ function possess(dt) {
       // Bilgisayarın oyuncuları topu görünür bir hamleyle alır (ayak uzatma ya da kayma; ai.js aiTackle).
       // Hücumcu onların gövdesine koşarak çarparsa yine topu kaptırabilir. Yakında durmak tek başına topu almaz.
       const userP = q.t.human && !S.demo && q === S.ctrl;
+      // Çalıma kanıp ters ayakta kalan savunmacı çarpışmada topu alamaz (ai.js aiTackle, p.wrongT).
+      if (!userP && q.wrongT > 0) continue;
       if (!kp && !userP && (HY(q.x - p.x, q.y - p.y) > 0.95 || sp < 2.5)) continue;
       if (HY(q.x - b.x, q.y - b.y) < (kp ? 1.3 : 1.05) || HY(q.x - p.x, q.y - p.y) < 0.95) {
         const cpu = !q.t.human || S.demo;
@@ -1169,14 +1182,17 @@ function heavyTouch(p) {
   if (rel < 8) return false;
   // 1: top yüzüne doğru geliyor, -1: arkasından geliyor
   const front = -(rx * p.fx + ry * p.fy) / rel;
-  let bad =
-    (rel - 10.5) / 22 + Math.max(0, b.z - 0.3) * 0.18 + (1 - front) * 0.05 - (p.drb - 0.5) * 0.4;
-  if (p === b.intended) bad -= 0.06;
+  // Arkadaşın pası alıcının ayağına göre ayarlanmıştır: yalnızca çok sert ya da yüksek gelirse kaçar (2026-12-15).
+  // Eskiden pasların %15'inde ilk dokunuş kaçıyordu.
+  const mine = p === b.intended && b.passTeam === p.t;
+  let bad = mine
+    ? (rel - 15) / 30 + Math.max(0, b.z - 0.6) * 0.1 - (p.drb - 0.5) * 0.3
+    : (rel - 10.5) / 22 + Math.max(0, b.z - 0.3) * 0.18 + (1 - front) * 0.05 - (p.drb - 0.5) * 0.4;
   if (p.t.human && !S.demo) bad -= 0.05;
-  bad = CL(bad, 0, 0.35);
+  bad = CL(bad, 0, mine ? 0.12 : 0.35);
   if (Math.random() >= bad) return false;
   const a = Math.atan2(ry, rx) + R(-0.8, 0.8),
-    k = R(0.18, 0.34) * rel;
+    k = R(0.18, 0.34) * rel * (mine ? 0.6 : 1);
   b.vx = p.vx * 0.85 + Math.cos(a) * k;
   b.vy = p.vy * 0.85 + Math.sin(a) * k;
   b.vz = b.z > 0.3 ? R(0.8, 2.2) : R(0, 0.8);

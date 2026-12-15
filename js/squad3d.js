@@ -406,7 +406,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const fall = hero || !(p.fall > 0) ? 0 : fallK(p);
     const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
     const wind = hero ? 0 : Math.min(1, (p.charge || p.pch || 0) * 1.3);
-    const lean=hero?0:p.lean||0, sprint=hero?0:p.sprintBlend||0;
+    // Çalımda gövde sahte tarafa düşer (mLean) ve dizler kırılır (mCrouch), moves.js.
+    const lean=hero?0:(p.lean||0)+(p.mLean||0), sprint=hero?0:p.sprintBlend||0, crouch=hero?0:p.mCrouch||0;
     const strike=Math.sin(PI*Math.sqrt(CL(kick,0,1)));
     const save = !hero && p.gk && S.ball.owner === p && gkHands(p);
     // taç: top baş üstünde, sonra kollar öne savrulur
@@ -425,11 +426,11 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     base.position.set(x, jump, z);
     base.rotation.y = hero ? -0.32 + 0.11 * Math.sin(time * 0.82) : half - p.bodyAngle;
     hips.position.y =
-      0.093 + leg * 2 + (0.044+.025*sprint) * mv * cycle ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind - 0.3 * fall;
+      0.093 + leg * 2 + (0.044+.025*sprint) * mv * cycle ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind - 0.3 * fall - 0.07 * crouch;
     hips.rotation.set(-slide * 0.92 + fall * 1.35, 0.12 * cycle * mv - .16*strike, dive * p.divDir * Math.sign(Math.cos(p.bodyAngle) || 1) * 1.42);
     torso.position.y = 0.342 + 0.009 * Math.sin(time * 3 + p.i);
     torso.rotation.set(
-      mv * (.13+.09*sprint) - .11*wind + .14*strike,
+      mv * (.13+.09*sprint) - .11*wind + .14*strike + .16*crouch,
       -.24 * Math.sin(phase-.19) * mv + .28*strike - .22*lean + (hero ? 0.13 * Math.sin(time) : 0),
       p.stun > 0 && !fall ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike,
     );
@@ -454,7 +455,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       const bend = 0.12 + mv * (0.19 + recover * (1.16 - 0.53 * swing));
       thigh.rotation.x = -(swing * (.67+.16*sprint) * mv + bend * 0.48);
       thigh.rotation.z = 0.053 * s - .09*lean;
-      shin.rotation.x = bend;
+      shin.rotation.x = bend + crouch * 0.5;
+      thigh.rotation.x -= crouch * 0.3;
       shoe.rotation.x = -0.38 * bend + recover * 0.48 * mv;
       if (s > 0 && kick) {
         const action = legTarget(1, { kick, kw: p.kw, kp: p.kp, kt: p.kt }, 0, 0);

@@ -311,6 +311,9 @@ kbd {
 #tb button[data-k='KeyS'] {
   background: rgba(230, 57, 70, 0.6);
 }
+#tb button[data-k='KeyA'] {
+  background: rgba(255, 122, 26, 0.7);
+}
 #tb button[data-k='KeyW'] {
   background: rgba(255, 210, 63, 0.55);
   color: #231a00;

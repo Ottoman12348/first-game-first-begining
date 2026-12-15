@@ -2,50 +2,76 @@
 /* ---------- çalım hareketleri (makas, rulet, ters köşe) ----------
    Her çalım aynı altyapıyı kullanır. Çalım başlarken oyuncunun yönü (f) ve çalımın tarafı (s: +1 ya da -1) kaydedilir.
    Çalımın zamanı u (0..1) ilerledikçe:
-   - vel(u): oyuncunun hızı, oyuncunun yerel ekseninde [ileri, yan] (yan, s tarafına doğru), hız puanıyla çarpılır.
+   - vel(u): oyuncunun hedef hızı, oyuncunun yerel ekseninde [ileri, yan] (yan, s tarafına doğru), hız puanıyla çarpılır.
+     Gerçek hız hedefe ataletle yaklaşır (acc): oyuncu bir anda durmaz ya da bir anda yana kaymaz.
    - ball(u): topun ayağa göre yeri [ileri, yan] metre.
    - spin(u): gövdenin çalım başındaki yöne göre dönüşü (radyan, s yönünde). Yoksa gövde hız yönüne döner.
    - fake(u): savunmacıya gösterilen sahte hareket [ileri, yan] (bilgisayar savunmacısı buna göre kayar).
+   - dip(u): gövdenin yana eğilmesi (+1 s tarafına), crouch(u): dizlerin kırılıp gövdenin alçalması (0..1). squad3d.js çizer.
    - shield(u): top gövdeyle korunuyor mu (rakibin topu alma şansı düşer).
-   - leg(u): animasyon için vuran ayağın hareketi (squad3d.js okur): { side: 1 sağ / -1 sol, lift, sweep }.
-   Yeni çalım eklemek için MOVES içine aynı biçimde bir kayıt yazılır. */
+   - leg(u): animasyon için çalımı yapan ayağın hareketi (squad3d.js okur): { side: 1 sağ / -1 sol, lift, sweep }.
+   - push: çalım bitince top kaç metre öne itilir (oyuncu peşinden koşar).
+   Yeni çalım eklemek için MOVES içine aynı biçimde bir kayıt yazılır.
+   2026-12-15: çalımlar gerçekçi oldu: ataletle yavaşlama, gövdeyi sahte tarafa düşürme, çapraz patlayarak çıkış, topu öne itme. */
 const ease = (u) => u * u * (3 - 2 * u);
 const win = (u, a, b) => CL((u - a) / (b - a), 0, 1);
+const bump = (u, a, b) => Math.sin(win(u, a, b) * PI);
 const MOVES = {
-  // Makas: ayak topun üstünden dışarı doğru döner, gövde s tarafına gider gibi yapar, sonra ters yöne patlar.
+  // Makas: oyuncu yavaşlar, sağ ayağı topun üstünden dışarı doğru döner, omuz ve kalça s tarafına düşer.
+  // Ağırlık o ayağa geçer, sonra diğer ayağın dışıyla top karşı tarafa çapraz itilir ve oyuncu patlar.
   makas: {
     ad: 'Makas',
-    dur: 0.62,
+    dur: 0.66,
     cd: 1.3,
-    vel: (u) => (u < 0.55 ? [0.42, 0.22 * Math.sin(win(u, 0, 0.55) * PI)] : [0.6, -1.0 * ease(win(u, 0.55, 0.8))]),
-    ball: (u) => [0.48 + 0.18 * win(u, 0.55, 1), -0.28 * ease(win(u, 0.55, 0.85))],
-    fake: (u) => (u < 0.55 ? [0.2, 1.1 * Math.sin(win(u, 0.05, 0.55) * PI * 0.5)] : [0, 0]),
+    acc: (u) => (u < 0.55 ? 11 : 15),
+    vel: (u) =>
+      u < 0.55
+        ? [0.55 - 0.2 * win(u, 0, 0.25), 0.18 * bump(u, 0.1, 0.55)]
+        : [0.6 + 0.35 * win(u, 0.7, 1), -0.85 * ease(win(u, 0.55, 0.72)) * (1 - 0.55 * win(u, 0.8, 1))],
+    ball: (u) => [0.45 + 0.25 * ease(win(u, 0.55, 0.85)), -0.38 * ease(win(u, 0.55, 0.8))],
+    fake: (u) => (u < 0.58 ? [0.15, 1.2 * Math.sin(win(u, 0.08, 0.5) * PI * 0.5)] : [0, 0]),
+    dip: (u) => 0.75 * bump(u, 0.1, 0.62) - 0.45 * bump(u, 0.55, 0.9),
+    crouch: (u) => 0.6 * bump(u, 0.05, 0.75),
     shield: () => false,
-    leg: (u) => ({ side: 1, lift: Math.sin(win(u, 0.05, 0.5) * PI), sweep: Math.sin(win(u, 0.05, 0.5) * PI * 2) }),
+    push: 1.1,
+    leg: (u) => ({ side: 1, lift: bump(u, 0.12, 0.5), sweep: Math.sin(win(u, 0.12, 0.5) * PI * 2) }),
   },
-  // Rulet: oyuncu topun üstünde tabanıyla 360° döner, gövdesini rakiple top arasına koyar ve s tarafına çıkar.
+  // Rulet: oyuncu durur, tabanıyla topu kendine çekerek 360° döner. Gövde rakiple topun arasında kalır,
+  // top ayaklarının dibinde döner. Dönüş bitince s tarafına çapraz çıkar.
   rulet: {
     ad: 'Rulet',
-    dur: 0.78,
+    dur: 0.82,
     cd: 1.6,
     orbit: true,
-    vel: (u) => [0.25 + 0.35 * win(u, 0.75, 1), 0.55 * Math.sin(u * PI) + 0.35 * win(u, 0.7, 1)],
-    ball: (u) => [0.42, 0],
-    spin: (u) => ease(win(u, 0.05, 0.9)) * PI * 2,
+    acc: (u) => (u < 0.7 ? 13 : 12),
+    vel: (u) => [0.12 + 0.75 * win(u, 0.72, 1), 0.45 * bump(u, 0.05, 0.85) + 0.4 * win(u, 0.7, 1)],
+    ball: (u) => [0.3 + 0.2 * win(u, 0.8, 1), 0],
+    spin: (u) => ease(win(u, 0.08, 0.86)) * PI * 2,
     fake: () => [0, 0],
+    dip: (u) => -0.3 * bump(u, 0.1, 0.8),
+    crouch: (u) => 0.75 * bump(u, 0.0, 0.9),
     shield: (u) => u > 0.12 && u < 0.88,
+    push: 0.8,
     leg: (u) => ({ side: u < 0.5 ? 1 : -1, lift: 0.35 * Math.sin(win(u, 0.05, 0.9) * PI * 2), sweep: 0 }),
   },
-  // Ters köşe: omuz ve kalça s tarafına düşer (sahte), top ayağın içiyle karşı tarafa çekilir, oyuncu çapraz çıkar.
+  // Ters köşe: oyuncu s tarafına büyük bir yan adım atar gibi yapar, omuz ve kalça o tarafa düşer.
+  // Ayağın içiyle top karşı tarafa çekilir, oyuncu çapraz öne patlar.
   terskose: {
     ad: 'Ters köşe',
-    dur: 0.46,
+    dur: 0.5,
     cd: 1.1,
-    vel: (u) => (u < 0.4 ? [0.5, 0.4 * Math.sin(win(u, 0, 0.4) * PI)] : [0.75, -0.85 * ease(win(u, 0.4, 0.7))]),
-    ball: (u) => [0.5 + 0.12 * win(u, 0.45, 1), -0.32 * ease(win(u, 0.4, 0.75))],
-    fake: (u) => (u < 0.42 ? [0.1, 1.3 * Math.sin(win(u, 0, 0.42) * PI * 0.5)] : [0, 0]),
+    acc: (u) => (u < 0.42 ? 12 : 16),
+    vel: (u) =>
+      u < 0.42
+        ? [0.55, 0.42 * bump(u, 0, 0.42)]
+        : [0.7 + 0.3 * win(u, 0.65, 1), -0.8 * ease(win(u, 0.42, 0.62)) * (1 - 0.5 * win(u, 0.75, 1))],
+    ball: (u) => [0.5 + 0.2 * win(u, 0.45, 0.9), -0.36 * ease(win(u, 0.42, 0.72))],
+    fake: (u) => (u < 0.45 ? [0.1, 1.35 * Math.sin(win(u, 0, 0.42) * PI * 0.5)] : [0, 0]),
+    dip: (u) => 0.95 * bump(u, 0.0, 0.5) - 0.5 * bump(u, 0.42, 0.85),
+    crouch: (u) => 0.45 * bump(u, 0.0, 0.6),
     shield: () => false,
-    leg: (u) => ({ side: -1, lift: 0.4 * Math.sin(win(u, 0.35, 0.75) * PI), sweep: -Math.sin(win(u, 0.35, 0.75) * PI) }),
+    push: 1.0,
+    leg: (u) => ({ side: -1, lift: 0.4 * bump(u, 0.35, 0.75), sweep: -bump(u, 0.35, 0.75) }),
   },
 };
 /* Çalımı başlat. side: +1/-1 (yoksa en yakın rakibin ters tarafı). Başarılıysa true döner. */
@@ -94,8 +120,10 @@ function moveStep(p, dt) {
     sp = maxSpeed(p, 1) * (0.85 + 0.3 * p.drb);
   const [va, vl] = M.vel(u),
     [vx, vy] = moveVec(m, va * sp, vl * sp);
-  p.vx = vx;
-  p.vy = vy;
+  // Atalet: hız hedefe hızla ama bir anda değil yaklaşır. Çalım puanı yüksek oyuncu daha çevik.
+  const k = -Math.expm1(-M.acc(u) * (0.85 + 0.3 * p.drb) * dt);
+  p.vx += (vx - p.vx) * k;
+  p.vy += (vy - p.vy) * k;
   p.dvx = vx;
   p.dvy = vy;
   // Savunmacının gördüğü sahte hareket.
@@ -104,10 +132,13 @@ function moveStep(p, dt) {
   p.fakeVx = kx;
   p.fakeVy = ky;
   p.shield = M.shield(u);
+  // Gövde: yana eğilme (s tarafına +) ve diz kırma. squad3d.js çizer.
+  p.mLean = (M.dip ? M.dip(u) : 0) * m.s * 0.55;
+  p.mCrouch = M.crouch ? M.crouch(u) : 0;
   // Gövde yönü: dönüşlü çalımda dönüşü izler, değilse hız yönüne bakar.
   if (M.spin) p.ang = m.a0 + m.s * M.spin(u);
-  else if (HY(vx, vy) > 0.5) {
-    const d = Math.atan2(vy, vx) - p.ang;
+  else if (HY(p.vx, p.vy) > 0.5) {
+    const d = Math.atan2(p.vy, p.vx) - p.ang;
     p.ang += Math.atan2(Math.sin(d), Math.cos(d)) * -Math.expm1(-12 * dt);
   }
   if (u >= 1) endMove(p);
@@ -138,11 +169,24 @@ function moveBall(p, b, dt) {
 }
 function endMove(p) {
   if (!p.move) return;
+  const M = MOVES[p.move.id],
+    b = S.ball;
   p.move = null;
   p.fakeVx = p.fakeVy = 0;
   p.shield = false;
-  // Çalımdan sonra top sürme yeni yöne göre baştan başlar.
-  if (S.ball.dribbler === p) S.ball.dribbler = null;
+  p.mLean = p.mCrouch = 0;
+  // Çıkış: top koşu yönüne doğru öne itilir, oyuncu peşinden hızlanır (top sürme dokunuşla devam eder).
+  if (b.owner === p && M.push) {
+    const v = HY(p.vx, p.vy) || 1;
+    p.ang = Math.atan2(p.vy, p.vx);
+    p.fx = p.vx / v;
+    p.fy = p.vy / v;
+    b.dribbler = p;
+    p.dfx = p.fx;
+    p.dfy = p.fy;
+    p.dva = Math.sqrt(2 * DRIB_DECEL * M.push * (0.8 + 0.4 * p.drb));
+    p.tch = 0.3;
+  } else if (b.dribbler === p) b.dribbler = null;
 }
 /* Bilgisayarın top taşıyıcısı önünde savunmacı varsa ara sıra çalım dener. */
 function aiMove(p, dt) {

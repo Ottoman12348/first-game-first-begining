@@ -365,16 +365,27 @@ function shotTarget(p, aim) {
   // Kaleye bakmayan yön: top basılan yöne gider.
   return { tx: b.x + aim.x * 28, ty: b.y + aim.y * 28, goal: false };
 }
-/* Tek şut çeşidi var (S). Plase (A) ve yerden şut (C) kullanıcı isteğiyle 2026-12-15'te kaldırıldı. */
-function doShoot(p, pw, aim) {
+/* Normal şut S. Plase (A) ve yerden şut (C) kullanıcı isteğiyle 2026-12-15'te kaldırıldı.
+   Özel şut (A, 2026-12-15): top normal şuttan %95 daha hızlı (SUPER_K) gider. Her oyuncu SUPER_CD saniyede bir kullanır.
+   Kaleci özel şutu tutamaz, yalnızca bazen çeler. Şimdilik yalnızca kullanıcının oyuncuları kullanır. */
+const SUPER_K = 1.95,
+  SUPER_CD = 25;
+const superReady = (p) => S.time >= (p.superCd || 0);
+/* Top şu an özel şutla mı gidiyor? (şut kurtarılınca ya da topa dokunulunca b.shotBy silinir) */
+const superBall = (b) => !!b.superBy && b.shotBy === b.superBy.t && S.time - b.superAt < 3;
+function doShoot(p, pw, aim, sup) {
   if (p.strike) return;
   const t = p.t,
     g = shotTarget(p, aim);
+  if (sup) {
+    if (!superReady(p)) return;
+    p.superCd = S.time + SUPER_CD;
+  }
   t.st.sut++;
   p.ms.sh++;
-  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim));
+  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, sup));
 }
-function shootNow(p, pw, aim) {
+function shootNow(p, pw, aim, sup) {
   const t = p.t,
     b = S.ball,
     g = shotTarget(p, aim),
@@ -406,7 +417,8 @@ function shootNow(p, pw, aim) {
       SHOT_K *
       qual *
       (0.93 + 0.07 * (p.fit ?? 100) / 100) *
-      (1 + 0.2 * longK * (0.4 + 0.6 * pw)),
+      (1 + 0.2 * longK * (0.4 + 0.6 * pw)) *
+      (sup ? SUPER_K : 1),
     T = flightT(dist, sp);
   // Kaleye varış yüksekliği: çoğu şut bel ile omuz arasında gelir, kötü vuruş üst direğe ya da üstüne kaçar.
   let h = CL(R(0.15, 0.85) + pw * R(0, 0.7) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.45, 0.1, 3.6);
@@ -437,9 +449,19 @@ function shootNow(p, pw, aim) {
   SFX.play('shot', CL(0.5 + pw * 0.55, 0, 1), b.x);
   dust(b.x, b.y, 6 + Math.round(pw * 10));
   // Vuruş hissi için çok kısa bir yavaşlama; oyun hemen normal hıza döner (kurtarışa sarkmaz).
-  if (pw > 0.55) {
+  if (pw > 0.55 && !sup) {
     slow(0.35, 0.03 + pw * 0.03);
     shake(2 + pw * 4);
+  }
+  b.superBy = sup ? p : null;
+  b.superAt = S.time;
+  if (sup) {
+    // Özel şut: ateşli iz, güçlü sarsıntı, kısa ağır çekim ve yazı.
+    slow(0.3, 0.12);
+    shake(9);
+    SFX.play('roket');
+    for (let i = 0; i < 18; i++) fireP(b.x, b.y, 0.3);
+    banner('ÖZEL ŞUT!', '#ff7a1a', p.name, 0.9);
   }
 }
 function doSkill(p) {
