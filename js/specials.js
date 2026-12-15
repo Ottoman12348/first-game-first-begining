@@ -149,7 +149,7 @@ function ozelShotStart(p, id, aim) {
   t.st.sut++;
   p.ms.sh++;
   const g = ozelGoal(p, aim, id === 'yaprak' ? 0.85 : 0.5);
-  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), 1, true, () => (id === 'falso' ? falsoNow : yaprakNow)(p, aim));
+  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), 1, true, () => (id === 'falso' ? falsoNow : yaprakNow)(p, aim), id);
   // Bacak en geriden ve tam güçle savrulur.
   p.kw = 1;
 }
@@ -286,7 +286,7 @@ function kesmeStart(p, dx, dy) {
   t.st.pas++;
   p.pa = (p.pa || 0) + 1;
   S.ball.intended = best;
-  strike(p, Math.atan2(best.y - p.y, best.x - p.x), 0.85, false, () => kesmeNow(p, best));
+  strike(p, Math.atan2(best.y - p.y, best.x - p.x), 0.85, false, () => kesmeNow(p, best), 'kesme');
   p.kw = 0.95;
 }
 /* Kesme orta: top alıcının koşusunun önüne, kale çizgisinden 5,5-13 m uzağa kafa yüksekliğinde iner.
@@ -363,7 +363,7 @@ function verkacStart(p, dx, dy) {
   }
   if (!ozelCan(p, 'verkac')) return;
   S.ball.intended = q;
-  strike(p, Math.atan2(q.y - p.y, q.x - p.x), 0.45, false, () => verkacNow(p, q));
+  strike(p, Math.atan2(q.y - p.y, q.x - p.x), 0.45, false, () => verkacNow(p, q), 'verkac');
 }
 function verkacNow(p, q) {
   const t = p.t,
@@ -420,6 +420,7 @@ function verkacReturn(q) {
   const err = (0.015 + (1.1 - q.pas) * 0.03) * (cpuT(t) ? S.D.err : 1),
     a = Math.atan2(ty - b.y, tx - b.x) + gs() * err;
   release(q);
+  q.kickStyle='verkac';q.windStart=0;q.contactDelay=.04;
   q.kickA = a;
   q.kp = 0.55;
   b.vx = Math.cos(a) * v;
@@ -557,6 +558,7 @@ function voleNow(p, aim) {
   p.kp = 1;
   p.kw = 1;
   p.vol = 0.42;
+  p.kickStyle = 'vole';
   b.vx = Math.cos(a) * sp;
   b.vy = Math.sin(a) * sp;
   b.vz = CL((h - b.z + ((GRAV + ts) * T * T) / 2) / T, -4, 9);

@@ -12,12 +12,19 @@ function makeWorld3D(canvas) {
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(39, 1, 0.12, 290);
+  // Yarıçapı eklem boyunca değişen profiller. Her oyuncu aynı kalıbı paylaşır.
+  const limb = (profile) => new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16);
   const primitives = {
+    sleeve:limb([[0,-.5],[.95,-.5],[.99,-.35],[1,.04],[.97,.21],[.84,.36],[.6,.46],[.04,.51]]),
+    shorts:limb([[.38,-.5],[1,-.5],[1.01,-.4],[.94,-.27],[1.02,.21],[1.01,.44],[.7,.5]]),
+    calf:limb([[.73,-.5],[.75,-.36],[.86,-.13],[1,.14],[1.02,.34],[.95,.5]]),
+    muscle:limb([[.81,-.5],[.86,-.32],[.99,.02],[1,.22],[.87,.5]]),
+    lock:limb([[.05,-.5],[.66,-.41],[.93,-.28],[1,-.09],[.92,.08],[.68,.25],[.41,.36],[.03,.5]]),
     ball: new T.SphereGeometry(1, 20, 14),
     soft: new T.SphereGeometry(1, 10, 8),
     detail: new T.SphereGeometry(1, 8, 6),
     box: new T.BoxGeometry(1, 1, 1),
-    tube: new T.CylinderGeometry(1, 1, 1, 10),
+    tube: new T.CylinderGeometry(1, 1, 1, 16),
     cone: new T.ConeGeometry(1, 1, 9),
     curl: new T.IcosahedronGeometry(1, 0),
     brim: new T.TorusGeometry(1, 0.08, 6, 24),
@@ -147,55 +154,48 @@ function makeWorld3D(canvas) {
   const focus = new V(),
     pos = new V(),
     pin = new V();
-  // Hızlı giden topun arkasında kısa, solan bir iz: şutun hızı ve yönü gözle izlenir.
-  const TRAIL = 12,
-    FILL = 4,
-    trail = new T.InstancedMesh(
-      primitives.soft,
-      new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }),
-      TRAIL * FILL,
-    ),
-    trailPts = [],
-    trailObj = new T.Object3D();
-  trail.frustumCulled = false;
-  trail.count = 0;
-  scene.add(trail);
-  let trailPrev = null;
-  function updateTrail(dt, b, on) {
-    if (!on) {
-      trailPts.length = 0;
-      trailPrev = null;
-      trail.count = 0;
-      return;
+  // Aynı sürede aynı uzunluk. Kare beklediğinde, konum sıçradığında ve
+  // tekrarı geri sardığında önceki atıştan bir çizgi kalmasın.
+  const capacity=48, life=.132, points=[], ribbon=new T.BufferGeometry();
+  const coords=new T.BufferAttribute(new Float32Array(capacity*6),3);
+  const alpha=new T.BufferAttribute(new Float32Array(capacity*8),4);
+  ribbon.setAttribute('position',coords);
+  ribbon.setAttribute('color',alpha);
+  const indices=[];
+  for(let i=0;i<2*capacity-2;i+=2)indices.push(i,i+1,i+2,i+2,i+1,i+3);
+  ribbon.setIndex(indices);
+  const trail=mesh(scene,ribbon,new T.MeshBasicMaterial({
+    vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,
+  }));
+  trail.frustumCulled=false;
+  const normal=new V(),eye=new V();
+  function updateTrail(t,b,reset){
+    if(reset || b.owner || t<points[0]?.t || t-points[0]?.t>life) points.length=0;
+    if(!b.owner && points[0]?.t!==t){
+      const pt=points.length===capacity?points.pop():{v:new V()};
+      pt.t=t;
+      pt.v.set(b.x,.255+b.z,b.y);
+      points.unshift(pt);
     }
-    if (dt > 0) {
-      const speed = trailPrev ? Math.hypot(b.x - trailPrev[0], b.y - trailPrev[1], b.z - trailPrev[2]) / dt : 0;
-      trailPrev = [b.x, b.y, b.z];
-      // Top 13 m/s'den hızlıysa ve kimsede değilse iz bırakır; yavaşlayınca iz kısalıp kaybolur.
-      if (speed > 13 && speed < 90 && !b.owner) trailPts.unshift([b.x, 0.254 + b.z, b.y]);
-      else trailPts.pop();
-      // Özel şutta iz turuncu ve daha belirgin.
-      const sup = false; // Özel şutun turuncu izi kapalı (kullanıcı sonra ayarlayacak).
-      trail.material.color.setHex(sup ? 0xff7a1a : 0xffffff);
-      trail.material.opacity = sup ? 0.5 : 0.16;
-      if (trailPts.length > TRAIL) trailPts.length = TRAIL;
-    }
-    // Kayıtlı noktaların arası doldurulur: iz noktalı değil, incelerek biten düz bir çizgi gibi görünür.
-    let n = 0;
-    for (let i = 0; i + 1 < trailPts.length; i++) {
-      const a = trailPts[i],
-        c = trailPts[i + 1];
-      for (let j = 0; j < FILL; j++) {
-        const u = j / FILL,
-          k = 1 - (i + u + 0.5) / TRAIL;
-        trailObj.position.set(LE(a[0], c[0], u), LE(a[1], c[1], u), LE(a[2], c[2], u));
-        trailObj.scale.setScalar(0.17 * k + 0.02);
-        trailObj.updateMatrix();
-        trail.setMatrixAt(n++, trailObj.matrix);
+    while(points.length && t-points.at(-1).t>life)points.pop();
+    let count=0;
+    for(let i=0;i<points.length && points.length>1;i++){
+      const cur=points[i],a=points[Math.max(0,i-1)],end=points[Math.min(points.length-1,i+1)];
+      normal.subVectors(a.v,end.v);
+      const speed=normal.length()/(a.t-end.t);
+      if(speed>88||speed<12)break;
+      normal.cross(eye.subVectors(camera.position,cur.v)).normalize();
+      const f=1-(t-cur.t)/life, strength=ease(win(speed,12,28));
+      normal.multiplyScalar(.157*f*strength);
+      for(let side=0;side<2;side++){
+        const s=side?1:-1;
+        coords.setXYZ(i*2+side,cur.v.x+s*normal.x,cur.v.y+s*normal.y,cur.v.z+s*normal.z);
+        alpha.setXYZW(i*2+side,.91,.96,1,.38*f*f*strength);
       }
+      count++;
     }
-    trail.count = n;
-    trail.instanceMatrix.needsUpdate = true;
+    ribbon.setDrawRange(0,Math.max(0,count-1)*6);
+    if(count>1)coords.needsUpdate=alpha.needsUpdate=true;
   }
   /* Otomatik çözünürlük (2026-12-15): zayıf ekran kartında (ör. dahili Intel) sahne kare başına 30 ms'yi aşıp
      oyun kasıyordu. Kareler 1 sn boyunca ortalama 24 ms'den uzun sürerse 3D çizim çözünürlüğü %10 düşer (en az %60).
@@ -322,8 +322,8 @@ function makeWorld3D(canvas) {
       focus.set(x, 1 + CL(b.z * 0.36, 0, 3) + intro*4, z);
     }
     stadium.update(S, pos.z < FH + 2 && focus.z > pos.z - 8,shadows);
-    updateTrail(S.paused ? 0 : dt, b, !show && !reset);
     camera.position.copy(pos);
+    updateTrail(S.time,b,show||reset);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

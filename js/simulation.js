@@ -287,6 +287,9 @@ function startLunge(p) {
   p.tcd = cpuT(p.t) ? S.D.cd : 0.55;
   p.kick = 0.34;
   p.kickA = a;
+  p.kickStyle = 'tackle';
+  p.windStart = 0;
+  p.contactDelay = LUNGE * .42;
   p.kw = 0.55;
   p.kp = 0.3;
   p.kt = 0;
@@ -626,7 +629,7 @@ function movePlayer(p, dt) {
   if (p.cutUntil > S.time && S.ball.owner === p) fixed = true;
   if (!fixed) {
     // Hız puanı yüksek oyuncu daha çabuk hızlanır.
-    const response = (S.ball.owner === p ? 6.9 : 9.6) * (p.acc || 1) * (S.th.slip || 1);
+    const response = (S.ball.owner === p ? 6.9 : 9.6) * (p.acceleration || 1) * (S.th.slip || 1);
     const a = -Math.expm1(-response * dt);
     p.vx += (p.dvx - p.vx) * a;
     p.vy += (p.dvy - p.vy) * a;
@@ -683,11 +686,13 @@ function movePlayer(p, dt) {
     p.move ||
     p.slide > 0 ||
     p.dash > 0 ||
-    p.dive > 0 ||
     p.stun > 0 ||
     (S.phase === 'restart' && S.rest.p === p)
   ) {
-  } else if (p.kick > 0 && p.kickA != null) ta = p.kickA;
+  } else if (p.dive > 0 || p.getUp > 0) ta = p.t.dir > 0 ? 0 : PI;
+  else if (p.kick > 0 && p.kickA != null) ta = p.kickA;
+  // Kaleci kalede yan adım atarken de topu takip eder.
+  else if (p.gk && S.ball.owner !== p && inBox(p.t,p.x,p.y)) ta = Math.atan2(S.ball.y-p.y,S.ball.x-p.x);
   // Oyalayan savunmacı yan adım atarken yüzünü topa dönük tutar.
   else if (p.jkF > S.time) ta = Math.atan2(S.ball.y - p.y, S.ball.x - p.x);
   else if (sp < 1.1 && HY(p.dvx, p.dvy) > 2) ta = Math.atan2(p.dvy, p.dvx);
@@ -708,7 +713,14 @@ function movePlayer(p, dt) {
   p.bodyAngle += lag * -Math.expm1(-(p.kick>0?21:15)*dt);
   p.gait += (CL(sp / 5.2, 0, 1) - p.gait) * -Math.expm1(-14 * dt);
   p.sprintBlend += (CL((sp / p.spd - 0.72) / 0.5, 0, 1) - p.sprintBlend) * -Math.expm1(-10 * dt);
-  const cadence = 2.55 - 0.42 * p.gait - 0.2 * p.sprintBlend;
+  // Geri ve yan koşuda ayaklar, başın değil gerçek hareketin yönünde açılır.
+  const facingX = Math.cos(p.bodyAngle), facingY = Math.sin(p.bodyAngle);
+  const kStep = -Math.expm1(-16*dt);
+  p.lateral = LE(p.lateral||0, (p.vx*facingY - p.vy*facingX)/Math.max(1,sp), kStep);
+  p.forward = LE(p.forward??1, sp<1?1:(p.vx*facingX + p.vy*facingY)/sp, kStep);
+  p.balance = LE(p.balance||0,p.mLean||0,-Math.expm1(-24*dt));
+  p.dip = LE(p.dip||0,p.mCrouch||0,-Math.expm1(-25*dt));
+  const cadence = 2.85 - 0.44 * p.gait - 0.42 * p.sprintBlend;
   p.ph += (sp * dt * cadence) / (p.bd ? p.bd.leg * p.bd.sc : 1);
   for (const g of p.ghosts) g.a -= dt * 2.2;
   if (p.ghosts.length && p.ghosts[0].a <= 0) p.ghosts = p.ghosts.filter((g) => g.a > 0);
