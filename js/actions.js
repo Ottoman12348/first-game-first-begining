@@ -162,12 +162,15 @@ const rollT = (v, ve) => {
 const CONTACT = 0.065,
   // Şut hızı çarpanı (2026-12-15'te 1'den 1,07'ye çıkarıldı).
   SHOT_K = 1.07;
-function strike(p, ang, pw, shot, go) {
+function strike(p, ang, pw, shot, go, style = shot ? 'drive' : 'pass') {
+  p.kickStyle = style;
+  p.windStart = style==='super' ? 1 : CL((p.charge||p.pch||0)*1.3,0,1);
   p.kw = Math.max(0.5, p.pch > 0 ? CL(p.pch / 0.78, 0, 1) : p.charge > 0 ? CL(p.charge / 1.15, 0, 1) : 0.6);
   // Top ayaktan açıksa oyuncu önce topa yetişir, vuruş bir an gecikir.
   const b = S.ball,
     far = b.owner === p ? Math.max(0, (b.x - p.x) * p.fx + (b.y - p.y) * p.fy - 0.65) : 0;
-  p.strike = { t: CONTACT + Math.min(0.06, far * 0.13), go, ph: S.phase };
+  p.contactDelay = CONTACT + Math.min(0.06, far * 0.13);
+  p.strike = { t: p.contactDelay, go, ph: S.phase };
   p.kick = 0.34;
   p.kickA = ang;
   p.kp = pw;
@@ -179,6 +182,7 @@ function tickStrike(p, dt) {
   const s = p.strike;
   if (!s) return;
   if (S.ball.owner !== p || S.phase !== s.ph) {
+    p.kick = 0;
     p.strike = null;
     return;
   }
@@ -198,7 +202,7 @@ function doPass(p, kind, q, pw) {
   if (S.phase === 'restart' && S.rest.type === 'tac' && S.rest.p === p) return throwIn(p, q, pw);
   // Pas kararı verildi: alıcı topa doğru hareketlenmeye başlar.
   S.ball.intended = q;
-  strike(p, Math.atan2(q.y - p.y, q.x - p.x), pw == null ? 0.5 : pw, false, () => passNow(p, kind, q, pw));
+  strike(p, Math.atan2(q.y - p.y, q.x - p.x), pw == null ? 0.5 : pw, false, () => passNow(p, kind, q, pw), kind);
 }
 function passNow(p, kind, q, pw) {
   const t = p.t,
@@ -401,7 +405,7 @@ function doShoot(p, pw, aim, sup) {
   }
   t.st.sut++;
   p.ms.sh++;
-  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, sup));
+  strike(p, Math.atan2(g.ty - p.y, g.tx - p.x), pw, true, () => shootNow(p, pw, aim, sup), sup ? 'super' : 'drive');
   // Özel şutta bacak en geriden ve tam güçle savrulur.
   if (sup) p.kw = 1;
 }
@@ -510,6 +514,7 @@ function doSkill(p) {
     const gk = other(t).pl[0],
       ty = FH / 2 + (gk.y < FH / 2 ? 1 : -1) * (GW / 2 - 0.75) + gs() * 0.6 * (cpuT(t) ? S.D.err : 1);
     release(p);
+    p.kickStyle='drive';p.kt=1;p.kp=1;p.windStart=0;p.contactDelay=CONTACT;
     const dd = HY(gx - b.x, ty - b.y),
       sp = 38,
       T = flightT(dd, sp),
@@ -541,6 +546,7 @@ function doSkill(p) {
     const ex = CL(q.x + q.vx * T * 0.6 + t.dir * 2, 2, FW - 2),
       ey = CL(q.y + q.vy * T * 0.6, 2, FH - 2);
     release(p);
+    p.kickStyle='chip';p.windStart=0;p.contactDelay=CONTACT;
     const mx = (b.x + ex) / 2,
       my = (b.y + ey) / 2,
       dx = ex - b.x,

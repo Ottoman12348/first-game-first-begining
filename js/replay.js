@@ -7,6 +7,8 @@ const poseKeys = [
   'ang',
   'ph',
   'gait', 'lean', 'sprintBlend', 'hop', 'thr',
+  'balance', 'dip', 'lateral', 'forward', 'superWind', 'vol',
+  'getUp', 'divZ', 'divX', 'parT', 'contactDelay', 'windStart',
   'dive',
   'head',
   'slide',
@@ -21,17 +23,29 @@ const poseKeys = [
   'fall',
   'fallA',
 ];
+// Kalan süreyi sıfırdan yukarı doğru oynatmak vuruşu ters gösterirdi.
+const poseTimer={kick:.34,slide:.45,dive:.72,getUp:.32,parT:.4,vol:.42,thr:.45,head:.35,hop:.55,superWind:SUPER_WIND};
+function poseSample(key,from,to,u,span){
+  if(key==='ang'||key==='bodyAngle')return from+u*Math.atan2(Math.sin(to-from),Math.cos(to-from));
+  if(key==='divDir'||key==='kt'||key==='divX')return from;
+  if(poseTimer[key] && to>from){
+    const left=to+(1-u)*span;
+    return left>poseTimer[key]+1e-6?0:left;
+  }
+  return LE(from,to,u);
+}
 function trackPlay(goal = false) {
   if (S.demo) return;
   const tail = !goal && S.phase === 'goal' && S.goals.at(-1);
   if (tail ? S.time - tail.at > 0.92 : !goal && S.phase !== 'live') return;
   if (!goal && S.time < S.captureAt) return;
-  S.captureAt = S.time + 1 / 15;
+  S.captureAt = S.time + 1 / 30;
   const b = S.ball;
   const frames = tail ? tail.frames : S.frames;
   const players = S.T.flatMap((t) => t.pl);
   frames.push({
-    rot: b.rot,
+    rot: b.rot, spin:b.spin||0, ts:b.ts||0, held:b.owner && gkHands(b.owner),
+    actions:players.map(p=>({style:p.kickStyle,move:p.move && {id:p.move.id,s:p.move.s,u:p.move.u}})),
     hits: S.netHits?.slice(),
     owner: players.indexOf(b.owner),
     poses: players.map((p) => poseKeys.map((k) => p[k] ?? 0)),
@@ -56,7 +70,7 @@ function saveGoal(t, last) {
     team: t.id,
     lineup: S.T.map((team) => ({
       score: team.score,
-      kit: team.kit,
+      kit: team.kit, dir:team.dir, id:team.id,
       pl: team.pl.map((p) => ({ ...p })),
     })),
   });
@@ -210,17 +224,18 @@ function renderFilm(dt) {
   model.time = c.time;
   model.netHits = a.hits;
   model.ball.owner = players[a.owner];
-  for (const k of ['x', 'y', 'z', 'rot']) model.ball[k] = LE(a[k], b[k], u);
+  model.ball.held = a.held;
+  for (const k of ['x', 'y', 'z', 'rot', 'ts', 'spin']) model.ball[k] = LE(a[k], b[k], u);
   model.T[goal.team].score = goal.lineup[goal.team].score - Number(c.time < goal.at);
-  players.forEach((p, j) =>
-    poseKeys.forEach((k, n) => {
-      const from = a.poses[j][n],
-        to = b.poses[j][n];
-      if (k === 'ang' || k === 'bodyAngle') {
-        p[k] = from + u * Math.atan2(Math.sin(to - from), Math.cos(to - from));
-      } else p[k] = k === 'divDir' || k === 'kt' ? from : LE(from, to, u);
-    }),
-  );
+  players.forEach((p,j)=>{
+    const prev=a.actions[j],next=b.actions[j];
+    p.kickStyle=prev.style;
+    p.move=prev.move?{...prev.move}:null;
+    if(p.move && next.move?.id===p.move.id)p.move.u=LE(p.move.u,next.move.u,u);
+    poseKeys.forEach((k,n)=>{
+      p[k]=poseSample(k,a.poses[j][n],b.poses[j][n],u,b.time-a.time);
+    });
+  });
   $('#filmSeek').value = end === start ? 1000 : (1000 * (c.time - start)) / (end - start);
   $('#filmToggle').textContent = c.playing ? 'Duraklat' : c.time >= end ? 'Baştan' : 'Oynat';
   $('#filmAngle').textContent = ['Şut kamerası', 'Saha kenarı', 'Kale arkası'][c.angle] + '  ↻';

@@ -24,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-15)
 
+- Uyluk, diz, krampon, omuz ve dirsek hareketleri js/motion.js içinde. Vuruş animasyonu strike ile aynı temas süresini kullanıyor. 3D tekrarlar özel hareketleri ve topun falsosunu da saklıyor.
+
 - Sunrise Park gündüz, Nova Arena gece oynanır. Grafik ayarı Otomatik, Yüksek veya Performans olabilir. Yüksek ayarda gölge haritası ve artırılmış çözünürlük kullanılır.
 
 - Eski sekizli ligde başlamış sezonlar puan kaybetmeden biter. Yeni sezonlar 10 takımlı olur. Model bağlantıları önceki kodlarla korunur.
@@ -210,3 +212,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Claude: Ölü yaprak alçaldı (en yüksek nokta 3,6 m'den 2,6-2,9 m'ye), tepeden sonra birden düşüyor ve uzaktan daha etkili. Falsolu şut alçak gidiyor (2,6 m'den 1,9 m'ye) ve yandan daha çok kıvrılıyor (2,7 m'den 3,9 m'ye).
 - 2026-12-15, Codex: 10 özgün hayvan arması, iki stadyum ve 18 haftalık lig ekledim. Kulüp rehberini kaldırdım.
 - 2026-12-15, Codex: Sahayı ve kaleleri büyüttüm. İki farklı tribün, çim, ağ, gölge, dinamik bayrak, yayın skoru ve kısa ipuçları ekledim.
+- 2026-12-16, Codex: Koşu, yan adım, vuruş, kayma, çalım ve kaleci pozlarını ortak iskelete taşıdım. Aksesuarın hızlanmayı değiştirmesini düzelttim. Dikişli top, falso, süreye bağlı iz ve daha sık tekrar örnekleri ekledim.

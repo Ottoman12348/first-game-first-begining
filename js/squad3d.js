@@ -32,31 +32,70 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
   }
   const marker = ring(0.78, 0xffdb32),
     target = ring(0.64, 0xeafffc);
-  const football = mesh(
-    scene,
-    new T.SphereGeometry(0.255, 28, 20),
-    new T.MeshStandardMaterial({ roughness: 0.53 }),
-  );
-  football.castShadow=true;
-  // Top yuvarlanırken gittiği yöne dik eksen etrafında döner (kaymadan yuvarlanma).
-  const roll = { x: null, y: 0, axis: new T.Vector3(), turn: new T.Quaternion() };
-  const patchGeo = new T.CircleGeometry(0.101, 5);
-  const dark = new T.MeshStandardMaterial({ color: 0x101928 });
-  const phi = (1 + Math.sqrt(5)) / 2;
-  for (let i = 0; i < 3; i++)
-    for (const a of [-1, 1])
-      for (const b of [-1, 1]) {
-        const v = new V(
-          ...[
-            [0, a, b * phi],
-            [b * phi, 0, a],
-            [a, b * phi, 0],
-          ][i],
-        ).normalize();
-        const patch = mesh(football, patchGeo, dark);
-        patch.position.copy(v).multiplyScalar(0.257);
-        patch.quaternion.setFromUnitVectors(new V(0, 0, 1), v);
+  // İkosahedronun 12 köşesi ve 20 yüzünden kesintisiz bir 32 panel doku çıkar.
+  function ballPanels(g,w,h) {
+    const axes=[],phi=(1+Math.sqrt(5))/2;
+    for(const a of [-1,1])for(const b of [-phi,phi]){
+      axes.push(new V(0,a,b).normalize(),new V(b,0,a).normalize(),new V(a,b,0).normalize());
+    }
+    for(let i=0;i<12;i++)for(let j=0;j<i;j++)for(let k=0;k<j;k++){
+      const a=axes[i],b=axes[j],c=axes[k];
+      if(Math.min(a.dot(b),b.dot(c),c.dot(a))>.44)axes.push(a.clone().add(b).add(c).normalize());
+    }
+    const img=g.createImageData(w,h);
+    const ink=[14,26,52],line=[139,156,169],white=[252,253,255],lime=[228,255,77];
+    for(let j=0;j<h;j++){
+      const t=(j+.5)*PI/h,rad=Math.sin(t),y=Math.cos(t);
+      for(let i=0;i<w;i++){
+        const a=(i+.5)*2*PI/w,x=-rad*Math.cos(a),z=rad*Math.sin(a);
+        let best=-2,next=-2,panel=0;
+        for(let k=0;k<axes.length;k++){
+          const v=axes[k],d=x*v.x+y*v.y+z*v.z-(k<12?.029:0);
+          if(d>best){ next=best; best=d;panel=k; }
+          else if(d>next)next=d;
+        }
+        const edge=best-next;
+        const c=edge<.005?line:panel>=12?white:edge>.023&&edge<.04?lime:ink;
+        const idx=4*(i+w*j),shade=edge<.014?.91:1;
+        for(let n=0;n<3;n++)img.data[idx+n]=c[n]*shade;
+        img.data[idx+3]=255;
       }
+    }
+    g.putImageData(img,0,0);
+  }
+  const football=mesh(scene,new T.SphereGeometry(.255,36,24),
+    new T.MeshStandardMaterial({map:paint(512,256,ballPanels),roughness:.47}));
+  football.name='Maç topu';
+  football.castShadow=true;
+  const roll={time:0,ball:null,x:0,y:0,axis:new V(),turn:new T.Quaternion()};
+  const hand=new V(),grip=new V();
+  function moveFootball(b,S,show){
+    football.position.set(b.x,.255+b.z,b.y);
+    if(show)football.position.set(FW/2-.01,.57+.315*(1-Math.cos(S.time*4.6)),FH/2+.56);
+    const held=b.owner?.gk && (S.mode==='replay'?b.held:gkHands(b.owner));
+    if(held){
+      const r=rigs.find(r=>r.p===b.owner);
+      if(r && !r.model){
+        grip.set(0,0,0);
+        for(const {elbow} of r.limbs)grip.add(hand.set(0,-.245,.055).applyMatrix4(elbow.matrixWorld));
+        const release = r.p.kick>0 ? ease(win(.34-r.p.kick,0,r.p.contactDelay||CONTACT)) : 0;
+        football.position.y=LE(football.position.y,.3,release);
+        football.position.lerp(grip.multiplyScalar(.5),1-release);
+      }
+    }
+    const dt=S.time-roll.time, dx=b.x-roll.x,dy=b.y-roll.y,d=HY(dx,dy);
+    if(b!==roll.ball || dt<0 || dt>.25) football.quaternion.identity();
+    else if(!held && dt>0 && d>.00001 && d<5.6){
+      // Yerde katedilen yol, havada falso ve vuruşun yönü dönüşü belirler.
+      const spin=b.spin||0,ts=b.ts||0;
+      const rate=b.z>.018 ? CL((ts===0?9:ts*6),-22,26)*dt : d/.255;
+      roll.axis.set(dy/d*rate,-spin*dt*26,-dx/d*rate);
+      const radians=roll.axis.length();
+      roll.turn.setFromAxisAngle(roll.axis.normalize(),radians);
+      football.quaternion.premultiply(roll.turn).normalize();
+    }
+    roll.x=b.x;roll.y=b.y;roll.time=S.time;roll.ball=b;
+  }
   const spot = shade(scene, 0.85, 0.65);
   const flecks = new T.InstancedMesh(
     new T.BoxGeometry(0.09, 0.032, 0.17),
@@ -69,7 +108,9 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     tint = new T.Color();
 
   function shirt(p, kit) {
-    const tex = paint(384, 128, (c, w, h) => {
+    const tex = paint(768, 256, (c) => {
+      const w=384,h=128;
+      c.scale(2,2);
       const main = p.gk ? kit.gk : kit.c1;
       c.fillStyle = main;
       c.fillRect(0, 0, w, h);
@@ -87,7 +128,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         case 3:
           c.transform(1, 0, -0.9, 1, 0, 0);
           c.fillRect(138, 0, 33, h);
-          c.resetTransform();
+          c.setTransform(2,0,0,2,0,0);
           break;
         case 4:
           c.fillRect(0, 0, 96, h);
@@ -95,12 +136,18 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       }
       c.fillStyle = main;
       c.fillRect(238, 4, 100, 112);
-      printCrest(c,kit,101,29,34);
+      const folds=c.createLinearGradient(0,0,0,h);
+      for(const [at,col] of [[0,'#fff3'],[.3,'#fff0'],[.79,'#01162d14'],[.85,'#fff1'],[.92,'#0003'],[1,'#fff2']])folds.addColorStop(at,col);
+      c.fillStyle=folds;
+      c.fillRect(0,0,w,h);
+      c.fillStyle='#fff1';
+      for(let x=0;x<w;x+=3)c.fillRect(x,0,.55,h);
+      printCrest(c,kit,100,21,38);
       c.textAlign = 'center';
       c.fillStyle = '#fff';
       c.strokeStyle = '#162239';
       c.lineWidth = 4;
-      c.font = '900 italic 26px sans-serif';
+      c.font = '900 italic 23px sans-serif';
       c.strokeText(kit.k, 96, 91);
       c.fillText(kit.k, 96, 91);
       c.font = '900 74px sans-serif';
@@ -302,15 +349,15 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
           const mohawk = style === 12;
           const x = mohawk ? 0 : i * 0.096;
           go(
-            'soft',
+            'lock',
             hair,
             x,
-            0.482 - 0.48 * x * x,
+            0.47 - 0.48 * x * x,
             mohawk ? i * 0.114 : 0.14,
             .112,
-            .157 + rand()*.055,
-            0.163,
-            -0.68,
+            .37 + rand()*.07,
+            0.15,
+            -0.72,
             0,
             mohawk ? 0 : style===4 ? -1.02 : -.52,
           );
@@ -355,31 +402,37 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         shoe = node(shin, 0, -leg, 0.026);
       const arm = node(torso, s * 0.258 * width, 0.168, 0),
         elbow = node(arm, 0, -0.264, 0);
-      part(thigh, 'tube', skin, 0, -0.171, 0, 0.09, 0.29, 0.096);
-      part(thigh, 'tube', kit.sh, 0, -0.078, 0, 0.133, 0.199, 0.145);
-      part(thigh, 'tube', trim, 0, -0.16, 0, 0.135, 0.023, 0.147);
+      part(thigh, 'muscle', skin, 0, -leg*.57, 0, .108, leg*.91, .111);
+      part(thigh,'shorts',kit.sh,0,-.077,0,.139,.218,.156);
+      part(thigh,'tube',trim,0,-.17,0,.142,.018,.159);
+      part(thigh,'box',trim,s*.137,-.08,0,.013,.167,.033,0,0,s*.025);
       part(shin, 'soft', skin, 0, 0, 0, 0.091, 0.097, 0.095);
-      part(shin, 'tube', kit.so, 0, -leg * 0.56, 0, 0.092, leg * 0.89, 0.096);
-      part(shin, 'tube', trim, 0, -0.078, 0, 0.095, 0.031, 0.099);
+      part(shin,'calf',kit.so,0,-leg*.555,-.008,.097,leg*.91,.099);
+      part(shin,'tube',kit.so,0,-.051,0,.099,.057,.104);
+      part(shin,'tube',trim,0,-.05,0,.101,.012,.106);
+      part(shin, 'tube', trim, 0, -.074, 0, .102, .02, .106);
       part(shoe, 'soft', boots?.[1]||'#171c30', 0, 0.014, 0.049, 0.111, 0.099, 0.187);
       part(shoe, 'soft', boots ? boots[2] : id % 2 ? '#ffb532' : '#63ffce', 0, -0.039, 0.049, 0.116, 0.042, 0.193);
-      part(shoe, 'box', '#ffffff', 0, 0.091, 0.106, 0.135, 0.014, 0.045, -0.26);
+      for(const foot of [-1,1])for(const depth of [-.046,.14])
+        part(shoe,'tube','#333047',foot*.053,-.073,depth,.022,.032,.024);
+      part(shoe,'soft',boots?.[1]||'#171c30',0,.049,.067,.086,.069,.108,-.28);
       for(let j=0;j<3;j++)part(shoe,'box','#eaf5ff',0,.108-j*.009,.045+j*.037,.115,.011,.014,-.23,0,.04*s);
       part(shoe,'box',boots?.[2]||trim,s*.102,.023,.052,.014,.033,.14,-.33);
-      part(arm, 'soft', cloth, 0, -0.043, 0, 0.115, 0.14, 0.117);
-      part(arm, 'tube', p.gk?cloth:skin, 0, -0.184, 0, 0.071, 0.168, 0.074);
-      part(arm, 'tube', trim, 0, -0.132, 0, 0.102, 0.035, 0.103);
-      part(elbow,'soft',skin,0,0,0,.073,.078,.073);
+      part(arm,'sleeve',cloth,0,-.036,0,.111,.23,.125);
+      part(arm,'muscle',p.gk?cloth:skin,0,-.184,0,.084,.17,.086);
+      part(arm, 'tube', trim, 0, -.14, 0, .11, .028, .124);
+      part(elbow,'soft',p.gk?cloth:skin,0,0,0,.074,.075,.077);
       if(wrist){
         part(elbow,'tube',wrist[1],0,-.155,0,.085,.098,.087);
         part(elbow,'tube',wrist[2],0,-.155,0,.087,.018,.089);
       }else part(elbow,'tube',p.gk?trim:'#f5f7fa',0,-.178,0,.071,.042,.075);
-      part(elbow, 'soft', p.gk?cloth:skin, 0, -0.083, 0, 0.075, 0.154, 0.079);
+      part(elbow,'muscle',p.gk?cloth:skin,0,-.095,0,.076,.197,.078);
       part(elbow, 'soft', p.gk ? '#fbfeff' : skin, 0, -0.235, 0.014, p.gk ? 0.119 : 0.084, 0.103, 0.096);
       if(p.gk){
         for(let i=0;i<4;i++)part(elbow,'soft','#fff9ee',(i-1.5)*.052,-.307,.02,.032,.095,.065,0,0,(i-1.5)*.11);
+        part(elbow,'soft',trim,0,-.26,-.057,.105,.078,.036);
         part(elbow,'soft','#fff9ee',-s*.109,-.24,.055,.05,.081,.06,0,0,-s*.66);
-      }
+      }else part(elbow,'soft',skin,-s*.051,-.22,.075,.042,.049,.045,0,0,s*.34);
       return { s, thigh, shin, shoe, arm, elbow };
     });
     const shadow = shade(root, 1.84, 1.03);
@@ -387,158 +440,6 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     cast.rotation.order = 'YXZ';
     cast.rotation.y = -0.63;
     return { p, base, hips, torso, head, eyes, limbs, shadow, cast, leg };
-  }
-  function pose(r, hero, S) {
-    const { p, base, hips, torso, head, eyes, limbs, shadow, cast, leg } = r;
-    const time = S.time,
-      phase = hero ? time * 4 : p.ph;
-    const mv = hero ? 0 : p.gait,
-      cycle = Math.sin(phase);
-    const dive = hero ? 0 : p.dive > 0 ? Math.sin(CL(p.dive / 0.72, 0, 1) * PI) : 0;
-    // Kaleci topun gittiği yana uçar: gövdenin baktığı yöne göre devrilme tarafı çevrilir (sağ kaledeki kaleci ters bakar).
-    const slide = hero ? 0 : CL(p.slide / 0.14, 0, 1);
-    const fall = hero || !(p.fall > 0) ? 0 : fallK(p);
-    const kick = hero ? 0 : p.kick > 0 ? 1 - p.kick / 0.34 : 0;
-    // Özel şut hazırlığı: bacak yavaşça en geriye çekilir, gövde geriye yaslanır (actions.js startSuper).
-    const sw = !hero && p.superWind > 0 && S.ball.owner === p ? 1 - p.superWind / SUPER_WIND : 0;
-    const wind = hero ? 0 : Math.max(Math.min(1, (p.charge || p.pch || 0) * 1.3), Math.min(1, sw * 1.4));
-    // Çalımda gövde sahte tarafa düşer (mLean) ve dizler kırılır (mCrouch), moves.js.
-    const lean=hero?0:(p.lean||0)+(p.mLean||0), sprint=hero?0:p.sprintBlend||0, crouch=hero?0:p.mCrouch||0;
-    const strike=Math.sin(PI*Math.sqrt(CL(kick,0,1)));
-    // Vole (specials.js): vuran bacak bel hizasına kalkıp yandan savrulur, gövde geriye ve yana yaslanır.
-    const vol = hero || !(p.vol > 0) ? 0 : Math.sin(CL(1 - p.vol / 0.42, 0, 1) * PI);
-    // Kafa vuruşu: zıplamanın ortasında baş ve gövde öne vurur.
-    const nod = hero || !(p.head > 0) ? 0 : Math.max(0, Math.sin((1 - p.head / 0.35) * PI * 1.4 - 0.5));
-    const save = !hero && p.gk && S.ball.owner === p && gkHands(p);
-    // taç: top baş üstünde, sonra kollar öne savrulur
-    const holdThrow = !hero && S.phase === 'restart' && S.rest?.type === 'tac' && S.rest.p === p;
-    const throwing = !hero && p.thr > 0 ? 1 - p.thr / 0.45 : 0;
-    const cheers = !hero && S.phase === 'goal' && S.goalBy?.t === p.t;
-    const celebrating = cheers && p === S.goalBy;
-    const jump = hero
-      ? 0
-      : dive * 0.69 +
-        (p.head > 0 ? Math.sin((p.head / 0.35) * PI) * 0.55 : 0) +
-        (p.hop > 0 ? Math.sin((p.hop / 0.55) * PI) * 0.45 : 0) +
-        (cheers ? Math.abs(Math.sin(time * 6 + p.i)) * 0.36 : 0);
-    const x = hero ? FW/2 : p.x,
-      z = hero ? FH/2 : p.y;
-    base.position.set(x, jump, z);
-    base.rotation.y = hero ? -0.32 + 0.11 * Math.sin(time * 0.82) : half - p.bodyAngle;
-    hips.position.y =
-      0.093 + leg * 2 + (0.044+.025*sprint) * mv * cycle ** 2 - 0.34 * slide - 0.24 * dive - 0.045 * wind - 0.3 * fall - 0.07 * crouch;
-    hips.rotation.set(-slide * 0.92 + fall * 1.35, 0.12 * cycle * mv - .16*strike, dive * p.divDir * Math.sign(Math.cos(p.bodyAngle) || 1) * 1.42);
-    torso.position.y = 0.342 + 0.009 * Math.sin(time * 3 + p.i);
-    torso.rotation.set(
-      mv * (.13+.09*sprint) - .11*wind + .14*strike + .16*crouch - .4*vol + .32*nod,
-      -.24 * Math.sin(phase-.19) * mv + .28*strike - .22*lean + (hero ? 0.13 * Math.sin(time) : 0),
-      p.stun > 0 && !fall ? 0.15 * Math.sin(time * 22) : -.045 * cycle * mv + .26*lean + .15*strike - .38*vol,
-    );
-    head.rotation.set(
-      -mv * 0.09 + (hero ? Math.sin(time * 2) * 0.05 : 0),
-      hero
-        ? 0.15 * Math.sin(time * 0.93)
-        : CL(Math.sin(p.bodyAngle - p.ang), -0.5, 0.5) + cycle * mv * 0.12,
-      hero ? -0.064 : 0,
-    );
-    if(eyes.blink){
-      const t=(time+p.i*.61)%4.2;
-      eyes.blink.value=p.studio?0:Math.max(0,1-Math.abs(t-.16)/.085);
-    }
-    for (const e of eyes)
-      e.scale.y = Math.max(0.09, Math.min(1, Math.abs(((time + p.i * 0.53) % 3.7) - 0.09) * 16));
-    for (const l of limbs) {
-      const { s, thigh, shin, shoe, arm, elbow } = l;
-      const stride = phase + (s > 0 ? 0 : PI);
-      const swing = Math.sin(stride),
-        recover = Math.max(0, Math.cos(stride));
-      const bend = 0.12 + mv * (0.19 + recover * (1.16 - 0.53 * swing));
-      thigh.rotation.x = -(swing * (.67+.16*sprint) * mv + bend * 0.48);
-      thigh.rotation.z = 0.053 * s - .09*lean;
-      shin.rotation.x = bend + crouch * 0.5;
-      thigh.rotation.x -= crouch * 0.3;
-      shoe.rotation.x = -0.38 * bend + recover * 0.48 * mv;
-      if (s > 0 && kick) {
-        const action = legTarget(1, { kick, kw: p.kw, kp: p.kp, kt: p.kt }, 0, 0);
-        const mix=1-eIO(CL((kick-.55)/.45,0,1));
-        thigh.rotation.x=LE(thigh.rotation.x,-action.fwd*2.85-action.lift*.88,mix);
-        shoe.rotation.x=LE(shoe.rotation.x,.27-.56*strike,mix);
-        shin.rotation.x=LE(shin.rotation.x,.1+Math.max(0,-action.fwd)*3.5,mix);
-      } else if (s > 0 && wind) {
-        thigh.rotation.x += wind * (sw ? 0.75 : 0.36);
-        shin.rotation.x += wind * (sw ? 1.25 : 0.64);
-      }
-      // Çalım (moves.js): çalımı yapan bacak topun üstünden döner (makas) ya da tabanla topu çeker.
-      if (!hero && p.move && MOVES[p.move.id]?.leg) {
-        const L = MOVES[p.move.id].leg(p.move.u),
-          u = p.move.u,
-          // Çalım duruşuna yumuşak giriş ve çıkış: bacak koşu adımından bir anda sıçramaz (2026-12-15).
-          env = CL(Math.min(u / 0.14, (1 - u) / 0.18), 0, 1),
-          e = env * env * (3 - 2 * env);
-        if (s === (L.side * p.move.s > 0 ? 1 : -1)) {
-          thigh.rotation.x = LE(thigh.rotation.x, -0.35 - L.lift * 0.85 + (L.heel || 0) * 0.7, e);
-          thigh.rotation.z += L.sweep * 0.55 * s * e;
-          // Gökkuşağı: topuk geriye ve yukarı savrulur, diz sert kırılır.
-          shin.rotation.x = LE(shin.rotation.x, 0.25 + L.lift * 0.55 + (L.heel || 0) * 1.9, e);
-          shoe.rotation.x = LE(shoe.rotation.x, -0.2 + L.lift * 0.3, e);
-        } else {
-          // Destek bacağı: ağırlık üstünde, diz hafif kırık; koşu adımının yarısı kadar sallanır.
-          thigh.rotation.x = LE(thigh.rotation.x, thigh.rotation.x * 0.5 - 0.12, e);
-          shin.rotation.x = LE(shin.rotation.x, Math.max(0.3, shin.rotation.x * 0.6), e);
-        }
-      }
-      if (vol) {
-        if (s > 0) {
-          thigh.rotation.x = LE(thigh.rotation.x, -1.55, vol);
-          thigh.rotation.z = LE(thigh.rotation.z, 0.55, vol);
-          shin.rotation.x = LE(shin.rotation.x, 0.18, vol);
-          shoe.rotation.x = LE(shoe.rotation.x, 0.35, vol);
-        } else {
-          thigh.rotation.x = LE(thigh.rotation.x, 0.12, vol);
-          shin.rotation.x = LE(shin.rotation.x, 0.4, vol);
-        }
-      }
-      if (slide) {
-        thigh.rotation.x = -0.66;
-        shin.rotation.x = s > 0 ? 0.06 : 1.03;
-      }
-      if (hero && s > 0) {
-        const tap = Math.max(0, Math.cos(time * 4.6)) ** 4;
-        thigh.rotation.x = -0.35 - 0.57 * tap;
-        shin.rotation.x = 0.47 - 0.38 * tap;
-        shoe.rotation.x = -0.22;
-      }
-      arm.rotation.x = (.66+.19*sprint) * Math.sin(stride-.22) * mv + .18 + s*strike*.49;
-      arm.rotation.z = s * (0.26 + mv * 0.18 + (hero ? 0.18 + 0.085 * Math.sin(time * 2 + s) : 0));
-      elbow.rotation.x = -.36 - (.74+.18*sprint+.13*Math.cos(stride))*mv;
-      if (kick) arm.rotation.z += s * 0.76 * Math.sin(kick * PI);
-      if (vol) arm.rotation.z += s * 0.7 * vol;
-      if(p.gk&&!save&&!dive){
-        arm.rotation.z+=s*.56*(1-mv);
-        thigh.rotation.z+=s*.21*(1-mv);
-        shin.rotation.x+=.28*(1-mv);
-        thigh.rotation.x-=.15*(1-mv);
-      }
-      if (save) {
-        arm.rotation.x = -0.65;
-        elbow.rotation.x = -1.58;
-        arm.rotation.z = -s * 0.07;
-      }
-      if (holdThrow || throwing) {
-        const swing = holdThrow ? 0 : Math.sin(CL(throwing * 1.6, 0, 1) * half);
-        arm.rotation.x = -3.05 + 2.1 * swing;
-        arm.rotation.z = s * 0.16;
-        elbow.rotation.x = -0.35 * (1 - swing);
-      }
-      if (cheers || dive) {
-        arm.rotation.z = s * (dive ? 2.93 : celebrating ? 1.69 : 2.46);
-        arm.rotation.x = 0;
-        elbow.rotation.x = -0.15;
-      }
-    }
-    shadow.position.set(x, 0.016, z);
-    shadow.scale.setScalar(1 / (1 + jump * 0.5));
-    cast.position.set(x + 0.46, 0.012, z - 0.62);
   }
   function rebuild(show, S) {
     for(const r of rigs)r.model?.root.removeFromParent();
@@ -567,7 +468,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       rebuild(show, S);
     for (const [i, r] of rigs.entries()) {
       r.base.scale.setScalar(r.p.bd.sc);
-      pose(r, show && i === 6, S);
+      poseFootballer(r, show && i === 6, S);
       r.cast.visible=!shadows;
       if(r.model){
         const {root:body,bones}=r.model;
@@ -596,22 +497,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       m.matrixWorldNeedsUpdate = true;
     }
     const b = S.ball;
-    football.position.set(b.x, 0.254 + b.z, b.y);
-    if (show) football.position.set(FW/2-.01, 0.57 + 0.315 * (1 - Math.cos(S.time * 4.6)), FH/2+.56);
-    {
-      const x = football.position.x,
-        y = football.position.z,
-        mx = roll.x === null ? 0 : x - roll.x,
-        my = y - roll.y,
-        md = Math.hypot(mx, my);
-      if (md > 1e-5 && md < 3) {
-        roll.axis.set(my / md, 0, -mx / md);
-        roll.turn.setFromAxisAngle(roll.axis, md / 0.255);
-        football.quaternion.premultiply(roll.turn);
-      }
-      roll.x = x;
-      roll.y = y;
-    }
+    moveFootball(b,S,show);
     football.material.color.set(S.th.ball || '#ffffff');
     spot.position.set(football.position.x, 0.014, football.position.z);
     spot.scale.setScalar(1 + football.position.y * 0.09);
@@ -641,7 +527,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const p={...sp,src:sp,studio:true,i:1,num:sp.no,bd:bodyOf(sp),gk:sp.pos==='KL',
       x:0,y:0,ph:0,gait:0,slide:0,divDir:1,ang:half,bodyAngle:half};
     const rig=makePlayer(p,kit,false);
-    pose(rig,false,{time:1,phase:'idle',ball:{}});
+    poseFootballer(rig,false,{time:1,phase:'idle',ball:{}});
     pack.sync();
     for(const [m,n] of shirtList){m.matrix.copy(n.matrixWorld);m.matrixWorldNeedsUpdate=true}
     return root;

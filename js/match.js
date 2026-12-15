@@ -73,7 +73,7 @@ function mkPlayer(t, i, sp) {
     fy: 0,
     // Hız puanı oyunda belirgin olsun: 40 hız yaklaşık 6,7 m/s, 76 hız 8,1 m/s.
     spd: i === 0 ? 5.8 + (s.hiz / 100) * 1.7 : 7.25 + (s.hiz / 100 - 0.55) * 4,
-    acc: 0.75 + (s.hiz / 100) * 0.5,
+    acceleration: 0.75 + (s.hiz / 100) * 0.5,
     sht: (s.sut || 40) / 100,
     pas: s.pas / 100,
     drb: (s.cal || 40) / 100,

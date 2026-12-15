@@ -42,11 +42,32 @@ if(quickRoster(9).xi[0]!==reserve||quickRoster(9).shape!==1)throw Error('club sa
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
+// Topun serbest kaldığı an ve temas karesi her tipte aynı zaman çizelgesini izler.
+newMatch('quick');
+for(const id of ['pass','drive','falso','chip','kesme','yaprak','super']){
+ const shot=['drive','falso','yaprak','super'].includes(id);
+ const p={x:2,y:3,fx:1,fy:0,charge:0,pch:0};
+ S.ball.owner=p; S.ball.x=3.2; S.ball.y=3;
+ let hits=0; strike(p,0,.9,shot,()=>hits++,id);
+ const t=p.contactDelay;
+ tickStrike(p,t-.001);p.kick=.34-t;
+ const at=kickMotion(p,0);
+ if(hits||at.turn<.99||at.back>.01||at.follow>.01||t<CONTACT)throw Error('contact '+id);
+ tickStrike(p,.002); tickStrike(p,.02);
+ if(hits!==1)throw Error('release '+id);
+}
+if(poseSample('kick',0,.325,.1,.04)!==0||poseSample('kick',0,.325,.9,.04)<.32)throw Error('timer');
+for(let n=0;n<128;n++){
+ const pose=stridePose(.31,n*PI/32,1,.9,.695,1,0,1);
+ if(!Object.values(pose).every(Number.isFinite)||pose.shin<0||pose.shin>2.9)throw Error('stride');
+}
+S.ball.owner=null;
 // Sekiz koşu yönü ve ani ters dönüş. Kare hızına göre gövde açısını ve takibi kontrol et.
 for(const fps of [30,60,120]){
  G.startCareer();
  const state=__S(), runner=state.T[0].pl[4];
  state.phase='live';
+ if(Math.abs(runner.acceleration-(.75+runner.src.st.hiz*.005))>1e-6)throw Error('accessory');
  state.ball.owner=runner;
  for(const angle of [0,45,90,135,180,-135,-90,-45,135]){
   const rad=angle*Math.PI/180;
@@ -72,6 +93,8 @@ for(const th of THORDER){
 if(WANT3D){
  let crowd=0;
  world3D.scene.traverse(m=>{if(m.name==='Taraftar')crowd+=m.count});
+ const sphere=world3D.scene.getObjectByName('Maç topu');
+ if(!sphere?.material.map||!sphere.quaternion.toArray().every(Number.isFinite))throw Error('ball material');
  if(crowd<600)throw Error('crowd '+crowd);
  if(!world3D.scene.getObjectByName('Kale ağı')||!world3D.renderer.shadowMap.enabled)throw Error('details');
  CFG.graphics=2;G.render(0);
