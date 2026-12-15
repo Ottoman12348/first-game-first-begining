@@ -69,7 +69,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
   - Sert şuttaki yavaşlama çok kısa (0,35 hız), oyun hemen normale döner. Kurtarışta yavaşlama iptal edilir, kaleci topu tutarken oyun duraksamaz.
   - Kaleci: refleksi iyi olan daha erken ve hızlı uçar, kale önüne düşen ortaları çıkıp alır, gövdeye yakın topu tutar, çeldiği topu kanada gönderir. Uzaktan şutta uçuş süresi kurtarışı kolaylaştırır.
   - Otomatik aşırtma pas denendi, isabeti düşürdüğü için kaldırıldı.
-- Top sürme dokunuşlarla olur (`dribble`): oyuncu dokununca top önüne yuvarlanır ve yavaşlar, oyuncu yetişince adımıyla yeniden dokunur. Top ayaktan 0,4-1,0 m açılır, yaklaşık 0,65 sn'de bir dokunulur. Oyuncu yön değiştirirse top bir sonraki dokunuşta döner. Çalım puanı düşük oyuncunun dokunuşu uzun. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
+- Top sürme dokunuşlarla olur (`dribble`): topun yeri oyuncuya göre ileri (hızı `p.dva`) ve yan uzaklıkla tutulur. Dokunulan top 0,3-1,1 m arası açılıp geri gelir (koşarken ortalama 0,73 m). Oyuncu dönünce yan sapmayı ayak hızla kapatır, top yana açılmaz. Vuruş başlarken oyuncu topa yetişir, top ayağın 0,6 m önünden çıkar. Çalım puanı düşük oyuncunun dokunuşu biraz uzun. İniş açısı sekmeyi, temas konumu file esnemesini etkiler.
+- Kamera top sürülürken titreyen topu değil top süreni izler, koşu yönünü yumuşatarak öne bakar (`cam.lvx`). 3D'de hızlı giden topun arkasında ince, solan bir iz var (`updateTrail`, world3d.js). Şutun kalkış açısı en fazla yaklaşık 19°.
 - 3D'de kaleci topun gittiği yana uçar (sağ kaledeki kaleci ters yöne devriliyordu, düzeltildi).
 - Topa vuruş ve file teması çevrimdışı CC0 ses kayıtları kullanıyor. Kaynaklar AUDIO.md içinde.
 - Hisar Park ve Ayışığı Arena hızlı maçta açık. Tribünlü sahalarda maç geniş açıyla başlar.
@@ -163,3 +164,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-14, Codex: İlk 7 sahasını, serbest saha oyuncusu değişimini, kalıcı kondisyonu, sakatlıkları ve sağlık ürünlerini takım kariyerine bağladım.
 - 2026-12-14, Claude: Kaymada faul artık rakip yere düştükten sonra çalınıyor, topa önce değen kayış faul değil. Kendi şutu takım arkadaşına çarpmıyor, her yerden şut kaleye gidebiliyor. Kaleci güçlendi (isabet %28'den %20'ye). Hız, şut, savunma ve çalım puanları oyunda belirgin. Maç boyu kondisyon eklendi.
 - 2026-12-14, Claude: Uzak şut artık havaya dikilmiyor. Şut basılan yön tuşunun yönüne gidiyor. Top sürme dokunuşlarla gerçekçi oldu. 3D'de sağ kalecinin ters uçması ve kurtarışta oyunun duraksaması düzeltildi.
+- 2026-12-15, Claude: Top sürmede top ayağa yakın kalıyor (1,2 m'den uzak kare %25'ten %0,1'e), dönüşte yana açılmıyor. Kamera dönüşlerde titremiyor. Şut ayağın önünden çıkıyor, daha alçak ve düz gidiyor, 3D'de topun arkasında iz var.

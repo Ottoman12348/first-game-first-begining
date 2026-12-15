@@ -37,7 +37,11 @@ function updCam(rdt) {
   const b = S.ball,
     carrier = b.owner || b;
   const goal = S.phase === 'goal';
-  const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(carrier.vx, carrier.vy)));
+  // Kamera koşu yönünü yumuşatarak öne bakar: oyuncu dönünce kadraj sarsılmaz, yavaşça kayar.
+  const lk = -Math.expm1(-(b.owner ? 2.2 : 5) * rdt);
+  cam.lvx = (cam.lvx || 0) + (carrier.vx - (cam.lvx || 0)) * lk;
+  cam.lvy = (cam.lvy || 0) + (carrier.vy - (cam.lvy || 0)) * lk;
+  const lead = goal ? 0 : Math.min(0.23, 4 / Math.max(1, HY(cam.lvx, cam.lvy)));
   const target = cameraScale() * (goal ? 1.1 : 1);
   if (S.intro && S.time < 1.8 && S.phase === 'restart') {
     const u = CL((S.time - 0.45) / 1.35, 0, 1);
@@ -54,9 +58,11 @@ function updCam(rdt) {
     x1 = FW + 10 - vw / 2;
   const y0 = -13 + vh / 2,
     y1 = FH + 5.5 - vh / 2;
-  const focus=S.solo&&!goal?S.ctrl:b;
-  const tx = focus.x + CL(b.x-focus.x,-vw*.32,vw*.32)*.75 + carrier.vx * lead;
-  const ty = focus.y + CL(b.y-focus.y,-vh*.32,vh*.32)*.75 + carrier.vy * lead - 1.25 - Math.min(2, b.z * 0.4);
+  // Top sürülürken top ayakta gidip gelir; kamera topu değil top süreni izler.
+  const ballPt = b.owner && !goal ? b.owner : b;
+  const focus=S.solo&&!goal?S.ctrl:ballPt;
+  const tx = focus.x + CL(ballPt.x-focus.x,-vw*.32,vw*.32)*.75 + cam.lvx * lead;
+  const ty = focus.y + CL(ballPt.y-focus.y,-vh*.32,vh*.32)*.75 + cam.lvy * lead - 1.25 - Math.min(2, b.z * 0.4);
   followAxis('x', 'vx', x0 > x1 ? FW / 2 : CL(tx, x0, x1), rdt);
   followAxis('y', 'vy', y0 > y1 ? (y0 + y1) / 2 : CL(ty, y0, y1), rdt);
   // Dar ekranlarda uzun vuruşlarda bile topu kadrajda tut.
