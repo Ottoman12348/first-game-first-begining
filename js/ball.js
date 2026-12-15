@@ -859,7 +859,8 @@ function gkSave(p, sp) {
   // Özel şutlar (specials.js): falsolu ve ölü yaprak topun yolu geç okunur, vole sert ve ani gelir.
   const oz = b.shotBy && S.time - (b.ozelAt || -9) < 3 ? b.ozel : null;
   if (oz === 'falso') ps -= 0.13;
-  else if (oz === 'yaprak') ps -= 0.06;
+  // Ölü yaprak uzaktan daha etkili: 16 m'den 32 m'ye kaleci giderek daha geç okur.
+  else if (oz === 'yaprak') ps -= 0.03 + 0.12 * CL(((b.ozelD || 20) - 16) / 16, 0, 1);
   else if (oz === 'vole') ps -= 0.08;
   else if (oz === 'kafa') ps -= 0.3;
   ps = CL(ps, 0.04, 0.96);
