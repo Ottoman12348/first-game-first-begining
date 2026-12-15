@@ -2,8 +2,8 @@
 const settingsDialog=$('#settings'),quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const controls={
  ArrowUp:'Yukarı',ArrowDown:'Aşağı',ArrowLeft:'Sol',ArrowRight:'Sağ',
- KeyD:'Pas / pres',KeyW:'Havadan pas',KeyE:'Orta',KeyS:'Şut / müdahale',KeyA:'Özel şut',
- Space:'Çalım',KeyZ:'Makas çalımı',KeyX:'Rulet',KeyR:'Ters köşe',KeyC:'Gökkuşağı',KeyQ:'Oyuncu değiştir / pas iste',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
+ KeyD:'Pas / pres',KeyW:'Havadan pas',KeyE:'Orta',KeyS:'Şut / müdahale / kafa',KeyA:'Özel şut',
+ Space:'Çalım',KeyZ:'Makas çalımı',KeyX:'Rulet',KeyR:'Ters köşe',KeyC:'Gökkuşağı',KeyF:'Ver-kaç',KeyT:'Kesme orta',KeyG:'Falsolu şut',KeyH:'Ölü yaprak',KeyQ:'Oyuncu değiştir / pas iste',ShiftLeft:'Koş',KeyV:'Kamera',KeyP:'Mola',KeyM:'Ses'
 };
 const assigned=action=>CFG.bindings?.[action]||action;
 function keyLabel(action){
