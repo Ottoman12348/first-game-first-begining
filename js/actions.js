@@ -386,11 +386,14 @@ function shootNow(p, pw, aim, key) {
   // Uzaktan ve baskı altında atılan şutlar daha sık kaleyi bulmaz. Sapma yöne dik uygulanır.
   const dev = gn() * e * (placed ? 0.5 : 0.85);
   // Şut puanı yüksek oyuncunun topu belirgin şekilde daha sert gider. Yorgun oyuncunun şutu biraz zayıflar.
+  // Uzaktan (24 m'den, orta sahada en çok) sert vurulan şut daha hızlı çıkar ve havadan kaleye kadar gider.
+  const longK = low || placed ? 0 : CL((dist - 24) / 22, 0, 1);
   const sp =
       (15.4 + pw * 12.5 + (p.sht - 0.55) * 10 + run * 2) *
       qual *
       (0.93 + 0.07 * (p.fit ?? 100) / 100) *
-      (placed ? 0.8 : low ? 0.93 : 1),
+      (placed ? 0.8 : low ? 0.93 : 1) *
+      (1 + 0.2 * longK * (0.4 + 0.6 * pw)),
     T = flightT(dist, sp);
   // Kaleye varış yüksekliği: çoğu şut bel ile omuz arasında gelir, kötü vuruş üst direğe ya da üstüne kaçar.
   let h = CL(R(0.15, 0.85) + pw * R(0, 0.7) + Math.max(0, gn()) * Math.min(e, 2.2) * 0.45, 0.1, 3.6);
@@ -410,7 +413,11 @@ function shootNow(p, pw, aim, key) {
   // Top düz bir çizgiyle kaleye süzülür, sonda hafifçe düşer: kalkış açısı düşük tutulur (sert şutta yaklaşık 8-12°).
   const ts =
     (low ? 0 : placed ? R(0.4, 1.1) : pw * R(0.8, 2.6) * (0.7 + p.sht * 0.5)) * CL(1.5 - dist / 40, 0.3, 1);
-  const vzMax = Math.min(CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5), sp * Math.tan(0.33));
+  // Yakın şutta kalkış en fazla yaklaşık 19°. Uzak şut kaleye havadan ulaşacak kadar (en fazla yaklaşık 23°) yükselir.
+  const vzMax = Math.min(
+    LE(CL(11.5 - Math.max(0, dist - 22) * 0.3, 6.5, 11.5), 13.5, longK),
+    sp * Math.tan(0.33 + 0.07 * longK),
+  );
   b.vz = low ? 0.55 : Math.min(vzMax, (h + ((GRAV + ts) * T * T) / 2) / T);
   b.ts = ts;
   b.spin = spin;

@@ -748,7 +748,10 @@ function take(p) {
   p.pch = 0;
   p.pend = null;
   p.think = R(0.45, 0.9);
-  if (p.ign) p.ignT = Math.min(p.ignT, 0.4);
+  // Top alındı: pas sırasında yok sayılan yön tuşu hemen geçerli olur, oyuncu donmaz.
+  p.ign = null;
+  // Tuşa basılmıyorsa da alıcı bir an koşusunu sürdürür (topu alıp durmaz).
+  p.carryT = 0.45;
   const changed = S.possT !== p.t;
   S.possT = p.t;
   if (S.demo) return;

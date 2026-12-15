@@ -34,7 +34,10 @@ function human(p, dt) {
   const spr = !!(K.ShiftLeft || K.ShiftRight || K.Sprint),
     rest = S.phase === 'restart' && S.rest.p === p,
     hands = has && p.gk;
-  if (n > 0.15) p.lin = [ix / n, iy / n];
+  if (n > 0.15) {
+    p.lin = [ix / n, iy / n];
+    p.carryT = 0;
+  }
   if (rest || hands) {
     p.dvx = p.dvy = 0;
     if (n > 0.15) p.ang = Math.atan2(iy, ix);
@@ -46,6 +49,14 @@ function human(p, dt) {
     p.run = spr ? 1.25 : 1;
     p.dvx = (ix / n) * s;
     p.dvy = (iy / n) * s;
+  } else if (has && p.carryT > 0 && HY(p.vx, p.vy) > 1.5 && !rest) {
+    // Pası yeni alan oyuncu tuşa basılmasa da koşusunu yavaşça sürdürür, sonra durur.
+    p.carryT -= dt;
+    const v = HY(p.vx, p.vy),
+      s = Math.min(v, maxSpeed(p, 1) * 0.8);
+    p.dvx = (p.vx / v) * s;
+    p.dvy = (p.vy / v) * s;
+    p.run = 1;
   } else if (!has && !b.owner && b.intended === p) {
     const ic = intercept(p);
     seekTo(p, ic.x, ic.y, 1.1);
