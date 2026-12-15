@@ -239,6 +239,9 @@ function plan(t, dt) {
       }
       if (rt.type === 'kickoff')
         tx = t.dir > 0 ? Math.min(tx, FW / 2 - 1.2) : Math.max(tx, FW / 2 + 1.2);
+      // Kale vuruşu: rakip ceza alanının dışında bekler.
+      const ko = autOut(p, tx, ty);
+      if (ko) [tx, ty] = ko;
       if (t !== rt.t) {
         const kr = rt.type === 'kickoff' ? 9.3 : 6.5,
           dx = tx - b.x,
@@ -262,6 +265,8 @@ function plan(t, dt) {
         ty += (dy / d) * (5 - d) * 0.5;
       }
     }
+    const ko2 = autOut(p, tx, ty);
+    if (ko2) [tx, ty] = ko2;
     seekTo(p, CL(tx, 1, FW - 1), CL(ty, 1, FH - 1), HY(tx - p.x, ty - p.y) > 10 ? 1.1 : 0.85);
   }
 }
@@ -285,15 +290,15 @@ function aiTackle(p, own, dt, hum) {
     if (p.bitM !== own.move) {
       p.bitM = own.move;
       p.bitten = Math.random() < CL(0.72 - 0.45 * p.def + 0.35 * own.drb, 0.25, 0.85);
-      if (p.bitten) p.wrongT = MOVES[own.move.id].dur * (1 - own.move.u) + 0.5 + 0.3 * (1 - p.def);
+      if (p.bitten) p.wrongT = MOVES[own.move.id].dur * (1 - own.move.u) * 2 + 0.5 + 0.3 * (1 - p.def);
     }
     if (p.bitten) {
       p.jk = 0;
       return false;
     }
   }
+  // wrongT her karede movePlayer içinde azalır.
   if (p.wrongT > 0) {
-    p.wrongT -= dt;
     p.jk = 0;
     return false;
   }
@@ -609,6 +614,9 @@ function aiGK(p, dt) {
     p.dvx = p.dvy = 0;
     p.hold += dt;
     if (S.phase === 'restart' && S.rest.time < 1 + S.D.react) return;
+    // Kale vuruşu: rakipler ceza alanından çıkana kadar (en fazla 5 sn) bekler.
+    if (S.phase === 'restart' && S.rest.type === 'aut' && S.rest.time < 5 && other(t).pl.some((q) => inBox(t, q.x, q.y)))
+      return;
     if (t.human && !S.demo && S.ctrl === p && p.hold < 5) return;
     // Ceza alanı dışında topu ayakla aldıysa beklemeden oyuna verir.
     const lim = S.phase === 'restart' ? 0 : inBox(t, p.x, p.y) ? 1.1 : 0.3;

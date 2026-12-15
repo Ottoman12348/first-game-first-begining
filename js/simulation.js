@@ -51,7 +51,7 @@ function human(p, dt) {
     const s =
       maxSpeed(p, spr ? 1.25 : 1) *
       Math.min(1, n * 1.25) *
-      (has && (p.pch > 0 || p.charge > 0) ? 0.88 : 1);
+      (has && p.superWind > 0 ? 0.55 : has && (p.pch > 0 || p.charge > 0) ? 0.88 : 1);
     p.run = spr ? 1.25 : 1;
     p.dvx = (ix / n) * s;
     p.dvy = (iy / n) * s;
@@ -86,7 +86,7 @@ function human(p, dt) {
   if (has) {
     // Çalım hareketleri: Z makas, X rulet, R ters köşe. Basılı yan tuş çıkılacak tarafı seçer.
     if (p.move) return;
-    const mk = PR.KeyZ ? 'makas' : PR.KeyX ? 'rulet' : PR.KeyR ? 'terskose' : null;
+    const mk = PR.KeyZ ? 'makas' : PR.KeyX ? 'rulet' : PR.KeyR ? 'terskose' : PR.KeyC ? 'gokkusagi' : null;
     if (mk && !rest && !hands) {
       const lat = -ix * p.fy + iy * p.fx;
       // Makas ve ters köşede s sahte taraftır, oyuncu karşı tarafa çıkar. Rulette s çıkış tarafıdır.
@@ -119,17 +119,19 @@ function human(p, dt) {
         p.pch = 0.001;
         p.pk = PR.KeyE ? 'KeyE' : 'KeyS';
       } else if (PR.KeyW && !rest && !hands) doSkill(p);
-      else if ((PR.KeyS || PR.KeyA) && (!rest || direct) && !hands) {
-        // A: özel şut (25 sn'de bir). Hazır değilse uyarı verir, şut çekilmez.
-        if (PR.KeyA && !(PR.KeyS || superReady(p))) {
+      else if (PR.KeyA && (!rest || direct) && !hands && !(p.superWind > 0)) {
+        // A: özel şut (25 sn'de bir). Tek basış yeter: oyuncu hazırlık hareketine girer, sonra tam güçle vurur.
+        if (!superReady(p)) {
           toast('Özel şut ' + Math.ceil(p.superCd - S.time) + ' sn sonra hazır');
           SFX.play('no');
-        } else {
-          p.shotKey = PR.KeyS ? 'KeyS' : 'KeyA';
-          p.charge = 0.001;
-        }
+        } else startSuper(p);
+      } else if (PR.KeyS && (!rest || direct) && !hands) {
+        p.charge = 0.001;
       }
     }
+    // Özel şutun hazırlığı bitince yön tuşunun gösterdiği yere vurulur.
+    if (p.superWind > 0 && b.owner === p && tickSuper(p, dt))
+      doShoot(p, 1, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null, true);
     if (p.pch > 0 && b.owner === p) {
       if (K[p.pk]) p.pch += dt;
       if (UP[p.pk] || !K[p.pk] || p.pch >= 0.85) {
@@ -143,13 +145,13 @@ function human(p, dt) {
       }
     }
     if (p.charge > 0 && b.owner === p) {
-      const key = p.shotKey === 'KeyA' ? 'KeyA' : 'KeyS';
+      const key = 'KeyS';
       if (K[key]) p.charge += dt;
       if (UP[key] || !K[key] || p.charge >= 1.15) {
         const pw = CL(0.25 + p.charge * 0.7, 0.25, 1);
         p.charge = 0;
         // Şut basılı yön tuşunun yönüne gider (sola basıyorsa sola, sağa basıyorsa sağa).
-        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null, key === 'KeyA');
+        doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null);
       }
     }
     if (b.owner === p && ((rest && S.rest.time > 7) || (hands && p.hold > 5))) {
@@ -159,6 +161,8 @@ function human(p, dt) {
   } else {
     p.charge = 0;
     p.pch = 0;
+    // Top kaptırıldı: özel şut hazırlığı iptal (bekleme süresi harcanmaz).
+    p.superWind = 0;
     const own = b.owner && b.owner.t !== p.t && S.phase === 'live' ? b.owner : null;
     if (PR.KeyS) startSlide(p, dx, dy, true);
     // D: rakip 2 m'den yakınsa ayağını uzatıp topa müdahale eder.
@@ -404,6 +408,8 @@ function movePlayer(p, dt) {
   if (p.hop > 0) p.hop -= dt;
   if (p.getUp > 0) p.getUp -= dt;
   if (p.parT > 0) p.parT -= dt;
+  // Çalıma kanıp ters ayakta kalma süresi (ai.js aiTackle, moves.js).
+  if (p.wrongT > 0) p.wrongT -= dt;
   let fixed = false;
   // Çalım sürüyorsa oyuncunun hızını ve yönünü çalım belirler (moves.js).
   if (p.move && moveStep(p, dt)) {
@@ -516,6 +522,14 @@ function movePlayer(p, dt) {
   }
   p.x = CL(p.x + p.vx * dt, -3, FW + 3);
   p.y = CL(p.y + p.vy * dt, -2.5, FH + 2.5);
+  // Kale vuruşunda rakip ceza alanına giremez: kullanıcının oyuncusu da kenarda durur, içerideki oyuncu dışarı yürür.
+  if (S.phase === 'restart' && S.rest.type === 'aut' && p.t !== S.rest.t && inBox(S.rest.t, p.x, p.y)) {
+    const wasIn = inBox(S.rest.t, p.x - p.vx * dt, p.y - p.vy * dt);
+    if (!wasIn) {
+      p.x -= p.vx * dt;
+      p.y -= p.vy * dt;
+    }
+  }
   if (p.gk && S.ball.owner === p) p.x = CL(p.x, 0.8, FW - 0.8);
   // Kaleci uçtuktan sonra filenin içine girmez.
   else if (p.gk) p.x = CL(p.x, 0.25, FW - 0.25);

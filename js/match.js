@@ -9,6 +9,18 @@ const oppGoalX = (t) => (t.dir > 0 ? FW : 0),
   ownGoalX = (t) => (t.dir > 0 ? 0 : FW);
 const other = (t) => S.T[1 - t.id];
 const inBox = (t, x, y) => Math.abs(x - ownGoalX(t)) < BOXD && Math.abs(y - FH / 2) < BOXW / 2;
+/* Kale vuruşunda rakip oyuncular top vurulana kadar ceza alanına giremez (2026-12-15).
+   Ceza alanının içindeki bir noktayı en yakın kenarın 0,6 m dışına taşır; kural yoksa noktayı aynen döndürür. */
+function autOut(p, x, y) {
+  const r = S.phase === 'restart' && S.rest && S.rest.type === 'aut' ? S.rest.t : null;
+  if (!r || p.t === r || !inBox(r, x, y)) return null;
+  const gx = ownGoalX(r),
+    front = gx + r.dir * (BOXD + 0.6),
+    side = FH / 2 + Math.sign(y - FH / 2 || 1) * (BOXW / 2 + 0.6),
+    dFront = BOXD - Math.abs(x - gx),
+    dSide = BOXW / 2 - Math.abs(y - FH / 2);
+  return dFront < dSide ? [front, y] : [x, side];
+}
 const cpuT = (t) => !t.human && !S.demo;
 
 function mkPlayer(t, i, sp) {

@@ -15,7 +15,8 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta 
 | D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma |
 | E | Orta: havadan arkadaşa iner | |
 | S | Şut | Kayarak müdahale |
-| A | Özel şut: %95 daha hızlı, 25 saniyede bir | |
+| A | Özel şut: bir kez bas, oyuncu hazırlanıp %95 daha hızlı vurur. 25 saniyede bir | |
+| C | Gökkuşağı çalımı: top başın üstünden öne aşırtılır | |
 | Boşluk | Yönlü çalım | |
 | Z / X / R | Makas / rulet / ters köşe çalımı (basılı yan tuş çıkış tarafını seçer) | |
 | Q | | Oyuncu değiştir |
