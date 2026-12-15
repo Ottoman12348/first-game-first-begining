@@ -16,21 +16,22 @@ resize();
 addEventListener('resize', resize);
 
 /* ---------- sabitler ---------- */
-const FW = 96,
-  FH = 60,
-  GW = 8.4,
-  GH = 2.95,
+const FW = 102,
+  FH = 64,
+  GW = 9.2,
+  GH = 3.2,
   TILT = 0.79,
   GRAV = 14.5,
-  NET = 2.25,
+  NET = 2.6,
   RK = 0.42,
   RA = 1.25;
 const GY1 = FH / 2 - GW / 2,
   GY2 = FH / 2 + GW / 2,
-  BOXD = 15,
-  BOXW = 32,
-  SIXD = 5,
-  SIXW = 16;
+  PENALTY = 11,
+  BOXD = 16.5,
+  BOXW = 36,
+  SIXD = 5.5,
+  SIXW = 18;
 const R = (a, b) => a + Math.random() * (b - a),
   CL = (v, a, b) => (v < a ? a : v > b ? b : v),
   HY = Math.hypot,

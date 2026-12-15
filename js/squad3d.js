@@ -37,6 +37,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     new T.SphereGeometry(0.255, 28, 20),
     new T.MeshStandardMaterial({ roughness: 0.53 }),
   );
+  football.castShadow=true;
   // Top yuvarlanırken gittiği yöne dik eksen etrafında döner (kaymadan yuvarlanma).
   const roll = { x: null, y: 0, axis: new T.Vector3(), turn: new T.Quaternion() };
   const patchGeo = new T.CircleGeometry(0.101, 5);
@@ -124,6 +125,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       new T.LatheGeometry(shape, 24, -half),
       new T.MeshStandardMaterial({ map: tex }),
     );
+    jersey.castShadow=true;
     jersey.matrixAutoUpdate = false;
     return jersey;
   }
@@ -158,6 +160,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const eyes = [];
     if(ref){
       const surface=faceSurface(T,ref,shared,skin);
+      surface.castShadow=true;
       root.add(surface);shirtList.push([surface,head]);
       eyes.blink=surface.userData.blink;
     }else if(!p.img){
@@ -244,6 +247,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const band=gearStyles[p.src?.gear?.band]?.[1] || (style===5?'#efb731':style===15?'#ce1d36':null);
     if(style!==7||band){
       const cap=hairShell(T,hair,style,band);
+      cap.children.forEach(o=>o.castShadow=true);
       root.add(cap);shirtList.push([cap,head]);
     }
     if (style !== 7) {
@@ -417,8 +421,8 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
         (p.head > 0 ? Math.sin((p.head / 0.35) * PI) * 0.55 : 0) +
         (p.hop > 0 ? Math.sin((p.hop / 0.55) * PI) * 0.45 : 0) +
         (cheers ? Math.abs(Math.sin(time * 6 + p.i)) * 0.36 : 0);
-    const x = hero ? 48 : p.x,
-      z = hero ? 30 : p.y;
+    const x = hero ? FW/2 : p.x,
+      z = hero ? FH/2 : p.y;
     base.position.set(x, jump, z);
     base.rotation.y = hero ? -0.32 + 0.11 * Math.sin(time * 0.82) : half - p.bodyAngle;
     hips.position.y =
@@ -554,7 +558,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
       }),
     );
   }
-  function update(show, S) {
+  function update(show, S, shadows) {
     if (
       !root ||
       (show && heroTeam !== CFG.team) ||
@@ -564,6 +568,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     for (const [i, r] of rigs.entries()) {
       r.base.scale.setScalar(r.p.bd.sc);
       pose(r, show && i === 6, S);
+      r.cast.visible=!shadows;
       if(r.model){
         const {root:body,bones}=r.model;
         body.position.copy(r.base.position);body.rotation.copy(r.base.rotation);
@@ -592,7 +597,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     }
     const b = S.ball;
     football.position.set(b.x, 0.254 + b.z, b.y);
-    if (show) football.position.set(47.99, 0.57 + 0.315 * (1 - Math.cos(S.time * 4.6)), 30.56);
+    if (show) football.position.set(FW/2-.01, 0.57 + 0.315 * (1 - Math.cos(S.time * 4.6)), FH/2+.56);
     {
       const x = football.position.x,
         y = football.position.z,

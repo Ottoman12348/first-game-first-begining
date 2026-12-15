@@ -408,9 +408,6 @@ function drawBanners() {
   }
 }
 
-function kitChip(x, y, kit) {
-  printCrest(ctx,kit,x-4,y-3,27);
-}
 function txt(s, x, y, font, c, al = 'left') {
   ctx.font = font;
   ctx.fillStyle = c;
@@ -424,221 +421,79 @@ function hud() {
     w = W / k,
     h = H / k;
   ctx.setTransform(DPR * k, 0, 0, DPR * k, 0, 0);
-  const A = S.T[0],
-    B = S.T[1];
-  ctx.fillStyle = 'rgba(6,24,13,.88)';
-  rr(14, 14, 344, 48, 13);
-  ctx.fill();
-  kitChip(26, 27, A.kit);
-  txt(A.kit.k, 52, 38, '900 17px Nunito,sans-serif', '#fff');
-  ctx.fillStyle = '#fff';
-  rr(100, 20, 92, 36, 9);
-  ctx.fill();
-  txt(A.score + ' - ' + B.score, 146, 39, '28px "Lilita One",Impact,sans-serif', '#0b1d12', 'center');
-  txt(B.kit.k, 204, 38, '900 17px Nunito,sans-serif', '#fff');
-  kitChip(246, 27, B.kit);
-  const mn = Math.min(90, Math.floor((S.clock / S.dur) * 90));
-  ctx.fillStyle = '#ffd23f';
-  rr(276, 20, 74, 36, 9);
-  ctx.fill();
-  txt(
-    S.mode === 'practice' ? Math.ceil(S.dur - S.clock) + ' sn' : mn + "'",
-    313,
-    39,
-    '900 20px Nunito,sans-serif',
-    '#231a00',
-    'center',
-  );
-  if (SKILLS_ON)
-    for (const [t, x] of [
-      [A, 14],
-      [B, 190],
-    ]) {
-      ctx.fillStyle = 'rgba(6,24,13,.8)';
-      rr(x, 66, 168, 10, 5);
-      ctx.fill();
-      ctx.fillStyle = t.energy >= 40 ? '#ffd23f' : '#8aa894';
-      rr(x + 2, 68, (164 * t.energy) / 100, 6, 3);
-      ctx.fill();
-    }
-  if (S.mode === 'practice') {
-    txt(
-      A.st.pasOk + '/5 pas   ' + A.st.isa + '/2 isabet   ' + A.score + '/1 gol',
-      20,
-      80,
-      '900 16px Nunito,sans-serif',
-      '#fff',
-    );
-  } else
-    txt(
-      S.half === 1 ? '1. yarı' : '2. yarı',
-      366,
-      38,
-      '800 13px Nunito,sans-serif',
-      'rgba(255,255,255,.85)',
-    );
-  if (S.ctrl) {
-    const p = S.ctrl,
-      sk = SKILLS_ON ? SKILLS[p.sk] : null,
-      x = 14,
-      y = h - 104;
-    ctx.fillStyle = 'rgba(6,24,13,.88)';
-    rr(x, y, 318, 96, 14);
-    ctx.fill();
-    // Maç boyu kondisyon çubuğu
-    {
-      const fit = p.fit ?? 100;
-      txt('Kondisyon', x + 22, y + 85, '800 11px Nunito,sans-serif', '#a9d8b6');
-      ctx.fillStyle = 'rgba(255,255,255,.12)';
-      rr(x + 86, y + 81, 216, 7, 3.5);
-      ctx.fill();
-      ctx.fillStyle = fit > 55 ? '#5cc8ff' : '#ffb347';
-      rr(x + 86, y + 81, (216 * fit) / 100, 7, 3.5);
-      ctx.fill();
-    }
-    const jc = p.gk ? p.t.kit.gk : p.t.kit.c1;
-    ctx.fillStyle = jc;
-    circ(x + 34, y + 32, 20);
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,.35)';
-    ctx.stroke();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(0,0,0,.45)';
-    ctx.font = '900 18px Nunito,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeText(p.num, x + 34, y + 33);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(p.num, x + 34, y + 33);
-    txt(p.name, x + 64, y + 24, '900 18px Nunito,sans-serif', '#fff');
-    {
-      const nw = ctx.measureText(p.name).width,
-        rc = RAR[p.rar];
-      ctx.font = '900 11px Nunito,sans-serif';
-      const tw = ctx.measureText(rc.ad).width + 12;
-      ctx.fillStyle = rc.c;
-      rr(x + 72 + nw, y + 16, tw, 17, 8);
-      ctx.fill();
-      txt(rc.ad, x + 78 + nw, y + 25, '900 11px Nunito,sans-serif', '#10180f');
-    }
-    txt(
-      ROLE[p.f.r] + ' · Güç ' + p.ovr + (S.mode === 'career' ? ' · Sv ' + p.lvl : ''),
-      x + 64,
-      y + 44,
-      '800 13px Nunito,sans-serif',
-      '#a9d8b6',
-    );
-    const en = p.t.energy;
-    if (sk) {
-      const cost = skv(p).cost,
-        ready = en >= cost;
-      ctx.fillStyle = sk.c;
-      circ(x + 22, y + 68, 6);
-      ctx.fill();
-      txt(
-        sk.ad + (p.skl > 1 ? ' ' + p.skl : ''),
-        x + 34,
-        y + 68,
-        '900 14px Nunito,sans-serif',
-        ready ? '#fff' : '#a9d8b6',
-      );
-      ctx.fillStyle = 'rgba(255,255,255,.14)';
-      rr(x + 144, y + 62, 40, 14, 5);
-      ctx.fill();
-      txt('W', x + 164, y + 69, '900 12px Nunito,sans-serif', '#fff', 'center');
-      ctx.fillStyle = 'rgba(255,255,255,.1)';
-      rr(x + 192, y + 63, 112, 12, 6);
-      ctx.fill();
-      ctx.fillStyle = ready ? sk.c : '#8aa894';
-      rr(x + 193, y + 64, (110 * en) / 100, 10, 5);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(x + 193 + (110 * cost) / 100, y + 61, 2, 16);
-      if (ready) {
-        ctx.save();
-        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(S.time * 7);
-        ctx.strokeStyle = sk.c;
-        ctx.lineWidth = 2;
-        rr(x + 1, y + 1, 316, 94, 14);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else if (!SKILLS_ON)
-      txt(
-        p.superWind > 0
-          ? 'Özel şut!'
-          : p.charge > 0
-            ? 'Şut'
-          : p.move
-            ? MOVES[p.move.id].ad
-          : p.pch > 0
-            ? p.pk === 'KeyD'
-              ? 'Pas'
-              : 'Orta'
-            : plans[S.plan + 1] +
-              ' · ' +
-              (superReady(p) ? 'Özel şut hazır' : 'Özel şut ' + Math.ceil(ozelLeft(p, 'super')) + ' sn'),
-        x + 22,
-        y + 68,
-        '800 14px Nunito,sans-serif',
-        '#ffd23f',
-      );
-    else if (SKILLS_ON)
-      txt(
-        p.gk ? 'Kalecinin özel hareketi yok' : 'Özel hareket yok (Ender ve üstü)',
-        x + 22,
-        y + 68,
-        '800 14px Nunito,sans-serif',
-        '#a9d8b6',
-      );
+  const A=S.T[0],B=S.T[1],p=S.ctrl,
+    mobile=$('#touch').classList.contains('on'),
+    training=S.mode==='practice',
+    dark='#05132cf0',gold='#ffdb38',ice='#56eafa';
+  function panel(x,y,width,height,bg,r=8){
+    ctx.fillStyle=bg;rr(x,y,width,height,r);ctx.fill();
   }
-  const mobile = $('#touch').classList.contains('on');
-  const toastY = mobile ? h - 150 : h - 78;
-  for (const tt of S.toasts) {
-    const a = tt.t > 1.2 ? (1.6 - tt.t) / 0.4 : 1;
-    ctx.globalAlpha = a;
-    ctx.font = '900 16px Nunito,sans-serif';
-    const tw = ctx.measureText(tt.tx).width + 28;
-    ctx.fillStyle = 'rgba(6,24,13,.88)';
-    rr(w / 2 - tw / 2, toastY, tw, 34, 17);
-    ctx.fill();
-    txt(tt.tx, w / 2, toastY + 17, '900 16px Nunito,sans-serif', '#fff', 'center');
-    ctx.globalAlpha = 1;
+  // Yayın bandı. Skor ve oyuncu bilgileri saha çizgilerinden bağımsız okunur.
+  panel(14,15,355,48,dark);
+  panel(14,14,110,3,A.kit.c1,1.5);
+  panel(186,14,91,3,B.kit.c1,1.5);
+  printCrest(ctx,A.kit,22,22,34);printCrest(ctx,B.kit,232,22,34);
+  txt(A.kit.k,81,39,'900 18px system-ui','#fff','center');
+  txt(B.kit.k,208,39,'900 18px system-ui','#fff','center');
+  panel(108,14,76,49,'#e8f7ff',4);
+  txt(A.score+' – '+B.score,146,38,'italic 1000 24px system-ui','#071832','center');
+  const seconds=Math.min(5400,Math.floor(S.clock/S.dur*5400));
+  const two=v=>String(v).padStart(2,'0');
+  txt(training?'ANTRENMAN':(S.half===1?'1. YARI':'2. YARI'),320,27,'900 10px system-ui','#acc2de','center');
+  txt(training?Math.ceil(S.dur-S.clock)+' sn':two(Math.floor(seconds/60))+':'+two(seconds%60),
+      320,46,'bold 20px monospace',gold,'center');
+  if(training){
+    panel(14,69,302,29,dark);
+    txt(A.st.pasOk+'/5 pas   •   '+A.st.isa+'/2 isabet   •   '+A.score+'/1 gol',
+      30,83,'800 14px system-ui','#fff');
   }
-  if (w > 860 && !mobile && CFG.tips !== false) {
-    const L = [
-      ['Oklar', 'hareket'],
-      ['D', 'pas (tut: güç)'],
-      ['W', 'havadan pas'],
-      ['E', 'orta'],
-      ['S', 'şut / kay / kafa'],
-      ['A', 'özel şut'],
-      ['␣', 'çalım'],
-      ['Z', 'makas'],
-      ['X', 'rulet'],
-      ['R', 'ters köşe'],
-      ['C', 'gökkuşağı'],
-      ['F', 'ver-kaç'],
-      ['T', 'kesme orta'],
-      ['G', 'falsolu şut'],
-      ['H', 'ölü yaprak'],
-      ['Q', 'değiştir'],
-      ['Shift', 'koş'],
-      ['V', 'kamera'],
-      ['P', 'mola'],
-    ];
-    const x = w - 150,
-      y = 14;
-    ctx.fillStyle = 'rgba(6,24,13,.7)';
-    rr(x, y, 136, L.length * 19 + 12, 10);
-    ctx.fill();
-    L.forEach((l, i) => {
-      const actions=['','KeyD','KeyW','KeyE','KeyS','KeyA','Space','KeyZ','KeyX','KeyR','KeyC','KeyF','KeyT','KeyG','KeyH','KeyQ','ShiftLeft','KeyV','KeyP'];
-      const label=i?keyLabel(actions[i]):['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].map(keyLabel).join('');
-      txt(label==='Boşluk'?'␣':label, x + 12, y + 16 + i * 19, '900 12px Nunito,sans-serif', '#ffd23f');
-      txt(l[1], x + 56, y + 16 + i * 19, '700 12px Nunito,sans-serif', '#e5f3ea');
-    });
+  if(p&&!mobile){
+    const x=14,y=h-94;
+    panel(x,y,273,80,dark,11);
+    printCrest(ctx,p.t.kit,x+10,y+11,43);
+    txt('#'+p.num+'  '+p.name,x+63,y+19,'italic 900 18px system-ui','#fff');
+    txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].c,'right');
+    const action=p.superWind>0?'Özel şut':p.charge>0?'Şut':p.move?MOVES[p.move.id].ad:
+      p.pch>0?(p.pk==='KeyD'?'Pas':p.pk==='KeyW'?'Havadan pas':'Orta'):
+      p.gk?plans[S.plan+1]:superReady(p)?'Özel şut hazır':'Özel şut '+Math.ceil(ozelLeft(p,'super'))+' sn';
+    txt(ROLE[p.f.r]+'   /   '+action,x+63,y+41,'750 12px system-ui','#c1d6f0');
+    function gauge(left,name,value,lit){
+      txt(name,x+left,y+63,'800 11px system-ui','#ccddf4');
+      panel(x+left+62,y+60,57,6,'#ffffff27',3);
+      const a=CL(value/100,0,1);
+      if(a>0)panel(x+left+62,y+60,a*57,6,value<33?'#ff7547':lit,Math.min(a*31,3));
+    }
+    gauge(12,'Kondisyon',p.fit??100,ice);gauge(143,'Depar',p.stam,gold);
+  }
+  const toastY = mobile ? h-150 : h-78;
+  for(const tt of S.toasts){
+    ctx.globalAlpha=CL((1.6-tt.t)/.4,0,1);
+    ctx.font='800 16px system-ui';
+    const tw=ctx.measureText(tt.tx).width+28;
+    panel(w/2-tw/2,toastY,tw,34,dark,12);
+    txt(tt.tx,w/2,toastY+17,'800 16px system-ui','#fff','center');
+    ctx.globalAlpha=1;
+  }
+  if(w>860&&!mobile&&CFG.tips!==false){
+    const own=S.ball.owner;
+    const list=own===p&&p?
+      [['KeyD','Pas'],['KeyW','Havadan'],['KeyS','Şut']]:
+      S.ball.z>1&&!own?[['KeyS','Kafa / vole'],['KeyD','Kafa pası']]:
+      S.solo&&own?.t===A?[['KeyQ','Pas iste'],['ShiftLeft','Depar']]:
+      [['KeyD','Pres'],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
+    let x=w-14;
+    for(const [key,label] of [...list,['KeyP','Mola']].reverse()){
+      const cap=keyLabel(key);
+      ctx.font='800 13px system-ui';
+      const keyW=Math.max(22,ctx.measureText(cap).width+9);
+      const wid=ctx.measureText(label).width+keyW+24;
+      x-=wid;
+      panel(x,15,wid,35,'#03122bc9',7);
+      panel(x+7,21,keyW,23,'#e3f2ff',4);
+      txt(cap,x+7+keyW/2,32,'900 12px system-ui','#05152e','center');
+      txt(label,x+keyW+14,32,'800 13px system-ui','#fff');
+      x-=4;
+    }
   }
   setScreen();
 }

@@ -245,7 +245,7 @@ function ballUpdate(dt) {
   if (bh > 3) SFX.play('board', CL(bh / 18, 0.15, 1), b.x);
 }
 /* kale çerçevesi: direkler (x-y düzleminde daire) ve üst direk (x-z düzleminde daire) */
-const PRR = 0.06,
+const PRR = 0.085,
   RRP = BR + PRR;
 function segCircle(x0, y0, x1, y1, cx, cy, r) {
   const dx = x1 - x0,
@@ -517,7 +517,7 @@ function applyRestart(n) {
     const pen = n.type === 'penalty',
       gx = oppGoalX(n.t);
     p = n.t.pl[6];
-    p.x = pen ? gx - n.t.dir * 10 : CL(n.x, 1, FW - 1);
+    p.x = pen ? gx - n.t.dir * PENALTY : CL(n.x, 1, FW - 1);
     p.y = pen ? FH / 2 : CL(n.y, 1, FH - 1);
     p.ang = Math.atan2(FH / 2 - p.y, gx - p.x);
     p.pch = p.charge = 0;

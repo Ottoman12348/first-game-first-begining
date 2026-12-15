@@ -9,6 +9,7 @@ function makeWorld3D(canvas) {
     alpha: false,
     powerPreference: 'high-performance',
   });
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(39, 1, 0.12, 290);
   const primitives = {
@@ -60,7 +61,10 @@ function makeWorld3D(canvas) {
           const m = (group.m = new T.InstancedMesh(group.geo, group.mat, group.items.length));
           parent.add(m);
           m.frustumCulled = false;
-          if (dynamic) m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+          if(dynamic){
+            m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+            m.castShadow=true;
+          }
           group.items.forEach((item, i) => m.setColorAt(i, item[1]));
         }
         group.items.forEach(([o], i) => group.m.setMatrixAt(i, o.matrixWorld));
@@ -88,7 +92,7 @@ function makeWorld3D(canvas) {
     }
     const tx = new T.CanvasTexture(src);
     tx.colorSpace = T.SRGBColorSpace;
-    tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return tx;
   }
   function plane(parent, w, h, tx, x, y, z, rx = 0, ry = 0, options = {}) {
@@ -126,7 +130,14 @@ function makeWorld3D(canvas) {
   sun.position.set(-30, 54, 32);
   const rim = new T.DirectionalLight(0xd7eeff, 1.7);
   rim.position.set(10, 14, -32);
-  scene.add(sky, sun, rim);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-69,right:69,top:62,bottom:-62,near:1,far:245});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias=-.00032;
+  sun.shadow.normalBias=.022;
+  sun.target.position.set(FW/2,0,FH/2);
+  scene.add(sky,sun,sun.target,rim);
   const stadium = makeStadium3D(env),
     squad = makeSquad3D(env);
   let width = 0,
@@ -189,7 +200,7 @@ function makeWorld3D(canvas) {
   /* Otomatik çözünürlük (2026-12-15): zayıf ekran kartında (ör. dahili Intel) sahne kare başına 30 ms'yi aşıp
      oyun kasıyordu. Kareler 1 sn boyunca ortalama 24 ms'den uzun sürerse 3D çizim çözünürlüğü %10 düşer (en az %60).
      5 sn boyunca akıcıysa %5 artar. Artırınca yine kasarsa o seviyeye bir daha çıkılmaz (ceil). */
-  let quality = 1,
+  let profile=-1, quality = 1,
     ceil = 1,
     qAvg = 1 / 60,
     qT = 0,
@@ -201,7 +212,7 @@ function makeWorld3D(canvas) {
       quality = window.__q;
       return;
     }
-    if (!dt || dt >= 0.05 || document.hidden) return;
+    if (!dt || document.hidden) return;
     qAvg += (dt - qAvg) * 0.06;
     qT += dt;
     if (qT < 1) return;
@@ -225,8 +236,16 @@ function makeWorld3D(canvas) {
     return [((pin.x + 1) * W) / 2, ((1 - pin.y) * H) / 2, pin.z];
   }
   function frame(dt, S, film = null) {
-    autoQuality(dt);
-    const scale = Math.min(DPR, 1.5, Math.sqrt(2200000 / (W * H))) * quality;
+    const selected=CFG.graphics||0;
+    if(profile!==selected){
+      profile=selected;quality=ceil=1;qAvg=1/60;qRaised=-1;qGood=qT=0;
+    }
+    if(!profile&&!S.paused) autoQuality(dt);
+    const high=profile===1,fast=profile===2;
+    const shadows=high||(!fast&&quality>.8);
+    renderer.shadowMap.enabled=shadows;
+    const scale=Math.min(high?Math.max(1.25,DPR):DPR,high?2:fast?1:1.5,
+      Math.sqrt((high?4200000:fast?1300000:2500000)/(W*H)))*(fast?.88:quality);
     const w = Math.round(scale * W),
       h = Math.round(scale * H);
     if (!w || !h) return;
@@ -239,7 +258,13 @@ function makeWorld3D(canvas) {
     if (reset) {
       previous = S;
       stadium.prepare(S);
-      sun.color.set(S.th.night ? 0xe2edff : 0xffecd2);
+      const night=S.th.night;
+      sun.color.set(night?0xe2f5ff:0xffefcf);
+      sun.intensity=night?2.15:2.45;
+      sun.position.set(FW/2-(night?30:61),96,FH/2+(night?28:44));
+      sky.intensity=night?1.6:1.86;
+      rim.color.set(night?0x99dfff:0xe2f6ff);
+      rim.intensity=night?2.24:1.52;
     }
     const b = S.ball,
       aspect = W / H;
@@ -247,7 +272,7 @@ function makeWorld3D(canvas) {
     camera.fov = 39;
     const demo = S.mode === 'demo',
       show = demo && $('#menu').classList.contains('on');
-    const hero = squad.update(show, S);
+    const hero = squad.update(show, S, shadows);
 
     const goal = S.phase === 'goal' && S.goalBy && S.stT < 2.65;
     if (film) {
@@ -285,18 +310,18 @@ function makeWorld3D(canvas) {
       const low = CFG.sideline === 1 ? 1 : 0;
       sideView = reset || !dt ? low : LE(sideView, low, 1 - Math.exp(-7 * dt));
       const scale = zoom * CL(1.58 / aspect, 1, 1.65);
-      const distance = LE(LE(35.5, 24, sideView) * scale, 69, intro);
-      const elevation = LE(LE(16, 7.6, sideView) * scale, 38, intro);
+      const distance = LE(LE(35.5,24,sideView)*scale, Math.max(86,146/aspect),intro);
+      const elevation = LE(LE(16,7.6,sideView)*scale,36,intro);
       // Perspektifte yakın çizgi daha hızlı büyür. Topu kadraj içinde tut.
       const margin = distance * aspect * 0.19, anchor=S.solo?S.ctrl:b.owner||b;
       const x = CL(CL(cam.x, 3, FW - 3), anchor.x - margin, anchor.x + margin);
       const z = CL(cam.y + 1.25, anchor.y - distance * 0.16, anchor.y + distance * 0.32);
       const toward = CL((x - FW / 2) / 40, -1, 1);
       // Son üçte kaleyi yandan ve hafif içeriden gör.
-      pos.set(x - toward * distance * 0.26, elevation, z + distance);
-      focus.set(x, 1 + CL(b.z * 0.36, 0, 3), z);
+      pos.set(x - toward * distance * 0.26 - 5*intro, elevation, z + distance);
+      focus.set(x, 1 + CL(b.z * 0.36, 0, 3) + intro*4, z);
     }
-    stadium.update(S, pos.z < FH + 2 && focus.z > pos.z - 8);
+    stadium.update(S, pos.z < FH + 2 && focus.z > pos.z - 8,shadows);
     updateTrail(S.paused ? 0 : dt, b, !show && !reset);
     camera.position.copy(pos);
     camera.lookAt(focus);
@@ -312,7 +337,13 @@ function makeWorld3D(canvas) {
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
     if (S.intro && S.time < 0.85) {
-      txt(S.th.ad, W / 2, H * 0.82, '900 24px Nunito, sans-serif', '#fff', 'center');
+      ctx.save();
+      const x=W/2,y=H*.8;
+      ctx.fillStyle='#071832db';rr(x-195,y-35,390,77,12);ctx.fill();
+      printCrest(ctx,S.T[0].kit,x-183,y-22,52);printCrest(ctx,S.T[1].kit,x+131,y-22,52);
+      txt(S.th.ad,x,y-8,'italic 900 23px system-ui','#fff','center');
+      txt(S.th.night?'GECE   /   7 × 7':'GÜNDÜZ   /   7 × 7',x,y+19,'900 12px system-ui',S.th.rim,'center');
+      ctx.restore();
       return;
     }
     if (S.ctrl && !goal) {
@@ -388,6 +419,7 @@ function makeWorld3D(canvas) {
     cam.updateProjectionMatrix();
     renderer.setSize(target.width,target.height,false);
     width=height=0;
+    renderer.shadowMap.enabled=false;
     renderer.render(room,cam);
     target.getContext('2d').drawImage(canvas,0,0);
   }
