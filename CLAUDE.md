@@ -24,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-16)
 
+- Kadro ve Futbolcum ekranlarında Oyuncu kartını gör ile mevcut oyuncuların kartları da açılır. Ender kırmızı, Destansı mor, Efsane altın.
+
 - B ile Kapan özel kayışı 12 saniyede yenilenir. Menü müziği ilk etkileşimde başlar. CC0 sesler ve kesitleri AUDIO.md içinde.
 
 - Santra taktiği CFG.lineups, takım kariyeri taktiği PRO.plan ile saklanır. Sağlık paketleri marketten açılır, ürünler Kadro ekranında kullanılır.
@@ -229,3 +231,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Güç toplanan pas ve şutlarda tuşun bırakıldığı pozu korudum. Tekrarda temas süresi ile vuruş stili aynı kareden alınıyor.
 - 2026-12-16, Codex: Taktiği moladan kadro ve diziliş ekranlarına taşıdım. Marketin oyuncu listesini kaldırdım. Sağlık ürünleri kadro kartından kullanılıyor.
 - 2026-12-16, Codex: Kayış başına tek top teması sağladım. Kapan kayışı ve dersi, özgün menü müziği, düğme sesi, çim ve gol kayıtlarını ekledim.
+- 2026-12-16, Codex: Paketleri ikiye ayrılan folyo ve kademeli sesle 4,15 saniyeye uzattım. Arka plansız oyuncu, kulüp arması, enderlik rengi ve altı özellikli kart ekledim.

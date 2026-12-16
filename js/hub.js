@@ -143,7 +143,8 @@ function porDraw(c, sp, kit) {
   c.height = Math.round(h * DPR);
   const g=c.getContext('2d');
   if(world3D&&!sp.img){
-    if(f)world3D.portrait(c,sp,kit,-.25);
+    if(c.dataset.m==='card')world3D.portrait(c,sp,kit,.68);
+    else if(f)world3D.portrait(c,sp,kit,-.25);
     else g.drawImage(miniPortrait(sp,kit),0,0,c.width,c.height);
     return;
   }
@@ -283,6 +284,7 @@ function hubHTML() {
     </aside>`,
     players:teamCareer&&careerPage==='players'?lineupView():'',
     profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+   <button class="mini viewCard" data-a="card">Oyuncu kartını gör　↗</button>
    ${teamCareer?xiAct:''}
    ${stats}
    <div class="tyb"><b>${T.ad}</b><span>${T.d}</span></div>
@@ -356,7 +358,15 @@ $('#hubIn').onclick = (e) => {
   const a = b.dataset.a,
     sp = PRO && selP();
   SFX.init();
-  SFX.play('kick', 0.3);
+  if(a==='card'){
+    $('#hubIn').insertAdjacentHTML('beforeend',rewardHTML(sp,true));
+    porDraw($('#reward canvas'),sp,myKit());
+    presentReward(true);
+    return;
+  }
+  if(a==='keep'&&$('#reward')?.dataset.view==='true'){
+    const dialog=$('#reward');dialog.close();dialog.remove();return;
+  }
   if(a==='nav'){
     swapFrom=null;teamNotice='';
     careerPage=b.dataset.page;

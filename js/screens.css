@@ -5,28 +5,47 @@
 #reward::backdrop{background:#030919}
 .rewardStage{display:grid;min-height:100%;place-items:center;position:relative;overflow:hidden;padding:20px;isolation:isolate}
 .rewardStage:before{content:'';position:absolute;inset:-90%;opacity:0;background:repeating-conic-gradient(from 4deg,var(--glow) 0deg,transparent 9deg, transparent 18deg);z-index:-1}
-.shown .rewardStage:before{opacity:.23;animation:spinLight 24s linear infinite}
-#reward .wrapper{width:min(220px,45vw,35vh);animation:unseal 1.85s both;filter:drop-shadow(0 0 30px var(--rim))}
-#reward .foil{width:100%;max-width:none;overflow:hidden}
-#reward .foil img{filter:contrast(1.06)}
-#reward .foil i:after{content:'';position:absolute;inset:0;background:white;animation:shine .45s infinite}
-#skipReward{position:absolute;bottom:9%;right:9%}
-.shown .wrapper{display:none}
-.prize:not([hidden]){display:flex;align-items:center;gap:clamp(18px,4vw,64px);animation:land .65s both}
-.prizeFace{position:relative;display:grid;justify-items:center;background:linear-gradient(130deg,#031226 20%,transparent 50%,#041427 80%),var(--glow);border:4px solid var(--glow);border-radius:28px 8px;box-shadow:0 0 42px color-mix(in srgb,var(--glow) 60%,transparent),inset 0 0 0 5px #fff2;padding:20px 14px;width:clamp(210px,32vw,280px)}
-.prizeFace canvas{max-width:100%;margin:14px 0;filter:drop-shadow(0 8px 7px #0007)}
-.prizeFace b{font:italic 1000 28px system-ui}
-.grade{background:var(--glow);padding:5px 16px;border-radius:14px;color:#081629;font:900 13px system-ui;letter-spacing:1px;text-transform:uppercase}
-.overall{position:absolute;top:60px;left:14px;font:1000 30px system-ui;text-align:center;z-index:1;text-shadow:0 2px 5px #000}
-.overall small{display:block;font:800 13px system-ui}
-.ability{max-width:340px;background:#051326ec;border:1px solid #ffffff2b;padding:22px;border-radius:20px}
-.ability>small{letter-spacing:3px;color:var(--glow);font-weight:900}
-.ability h2{font:900 24px system-ui;margin:5px 0}
-.ability p{margin:4px 0 20px;color:#c6d7e8;font-size:14px}
-.attributes{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:22px}
-.attribute{display:grid;grid-template-columns:1fr auto;gap:4px;font:700 13px system-ui}
-.attribute i{grid-column:1/-1;height:5px;background:linear-gradient(90deg,var(--glow) var(--value),#ffffff22 0);border-radius:8px;animation:fillStat .8s .35s both;transform-origin:left}
-.ability button.mini{width:100%;padding:12px;background:var(--glow);color:#04152a}
+.shown .rewardStage:before{opacity:.16;animation:spinLight 24s linear infinite}
+
+#reward .packSeal{width:min(226px,48vw,40vh);aspect-ratio:.72;display:block;position:relative;animation:floatPack 4.15s both;filter:drop-shadow(0 0 26px var(--rim))}
+#reward .packSeal:after{position:absolute;content:'';inset:4% 45%;background:white;box-shadow:0 0 32px 12px var(--glow);filter:blur(4px);animation:crack 4.15s both}
+#reward .foil{position:absolute;inset:0;width:100%;max-width:none;overflow:hidden;clip-path:polygon(0 0,57% 0,48% 28%,55% 32%,45% 61%,51% 65%,42% 100%,0 100%);animation:splitFoil 4.15s both;--sign:-1}
+#reward .foil+.foil{clip-path:polygon(100% 0,56% 0,47% 28%,54% 32%,44% 61%,50% 65%,41% 100%,100% 100%);--sign:1}
+#reward .foil i:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent,#fff9,transparent);animation:shine 1.4s infinite}
+#skipReward{position:absolute;bottom:8%;right:7%;z-index:2}
+#reward.shown .packSeal{display:none}
+.prize:not([hidden]){display:flex;align-items:center;gap:clamp(18px,5vw,72px);animation:land .85s both;z-index:1}
+.prizeFace{width:clamp(258px,min(43vw,52vh),340px);container-type:inline-size;isolation:isolate;overflow:hidden;position:relative;border:3px solid var(--glow);border-radius:18px;box-shadow:0 16px 40px #02082099,0 0 44px color-mix(in srgb,var(--glow) 55%,transparent),inset 0 0 0 2px #fff7;background:linear-gradient(155deg,var(--glow),#100b24 75%);font-family:system-ui}
+.prizeFace:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 36%,#fff6 48%,transparent 60%);animation:shine 4s 1s infinite both}
+.prizeArt{height:83cqw;position:relative;overflow:hidden;background:repeating-radial-gradient(ellipse at 82% 86%,transparent 0 7px,#fff1 8px 9px),radial-gradient(ellipse at 63% 56%,#fff 0%,var(--glow) 43%,transparent 84%),linear-gradient(145deg,#130728,#231038)}
+.prizeArt:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-39deg,transparent 0 24px,#fff2 25px,transparent 31px,transparent 40px,#fff3 41px,transparent 42px)}
+.prizeArt canvas{position:absolute;right:-4%;bottom:0;width:auto!important;height:101%!important;filter:drop-shadow(0 4px 4px #10082299)}
+.overall,.grade,.stars{position:absolute;z-index:1;font-weight:1000;text-shadow:1px 2px 4px #170526}
+.overall{top:4%;left:5%;font-size:16cqw;line-height:1;text-align:center;letter-spacing:-.06em}
+.overall small{display:block;font-size:6cqw;letter-spacing:0;margin-top:1cqw}
+.grade{right:4%;top:4%;font-size:4cqw;letter-spacing:.1em}
+.stars{bottom:4%;left:4%;font-size:5cqw;color:#fff3b4;letter-spacing:1px}
+.nameplate{position:relative;display:grid;grid-template-columns:19% 1fr 19%;align-items:center;padding:2cqw 3cqw;line-height:1.1;background:linear-gradient(105deg,#070926,color-mix(in srgb,var(--glow) 43%,#0c051e));border-block:1px solid #fffa;text-align:center}
+.nameplate .kit{grid-row:span 2;width:16cqw;height:16cqw}
+.nameplate b{font-size:7.5cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nameplate small{color:#ffe7c4;font-size:4.2cqw}
+.nameplate em{grid-row:1/3;grid-column:3;font:italic 900 6cqw system-ui;color:#fff}
+.attributes{display:grid;gap:1.25cqw;padding:4cqw 5cqw 5cqw;background:#04081cad}
+.attribute{display:grid;grid-template-columns:29% 1fr 10%;align-items:center;gap:2%;font:800 4.2cqw/1.15 system-ui}
+.attribute strong{grid-column:3;text-align:right}
+.attribute i{grid-area:1/2;height:2.35cqw;border-radius:2px;background:linear-gradient(90deg,#ff9a17,#ffe96d var(--value),#ffffff26 var(--value));animation:fillStat .92s .48s both;transform-origin:left}
+.ability{width:min(285px,39vw);text-shadow:0 2px 6px #000}
+.ability>small{letter-spacing:2px;color:var(--glow);font:900 13px system-ui}
+.ability h2{font:italic 950 clamp(24px,4vw,38px)/1.06 system-ui;margin:10px 0}
+.ability p{margin:6px 0 16px;color:#e6efff;font:600 16px/1.4 system-ui}
+.roleBadge{font:750 14px system-ui;color:#bed8f9}
+.ability button.mini{width:100%;margin-top:26px;padding:14px;background:var(--glow);color:#04152a;font-weight:900}
+.viewCard{width:100%;margin-bottom:5px}
+#reward[data-view=true] .sparks{display:none}
+#reward[data-view=true] .prize{animation:none}
+@keyframes floatPack{from{transform:translateY(50vh) scale(.3);opacity:0}22%,42%{transform:rotate(-6deg)}64%{transform:translateY(-14px) rotate(6deg) scale(1.1)}76%,84%{transform:rotate(-3deg) scale(1.14)}80%,88%{transform:rotate(3deg) scale(1.14)}100%{transform:scale(1.3)}}
+@keyframes splitFoil{0%,82%{transform:none}90%{transform:translateX(calc(var(--sign)*7%))}100%{opacity:0;transform:translateX(calc(var(--sign)*125%)) rotate(calc(var(--sign)*20deg))}}
+@keyframes crack{0%,82%{opacity:0;transform:scaleY(.05)}90%{opacity:.9}100%{transform:scale(15,1.3);opacity:0}}
 .sparks{position:absolute;inset:50%;pointer-events:none}
 .shown .sparks i{position:absolute;width:7px;height:12px;background:var(--glow);box-shadow:0 0 13px var(--glow);animation:burst 1.6s var(--wait) both}
 [data-rarity="0"] .sparks i{border-radius:50%}
@@ -34,14 +53,21 @@
 [data-rarity="2"] .sparks i{height:42px;width:3px}
 [data-rarity="3"] .sparks i{transform:skew(20deg);animation-iteration-count:2}
 [data-rarity="4"] .sparks i{clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);width:22px;height:22px;animation-iteration-count:3}
-[data-rarity="4"] .prizeFace:before{content:'♛';position:absolute;top:-48px;color:var(--glow);font-size:48px}
 @keyframes burst{from{transform:rotate(var(--angle)) translateY(0)}to{transform:rotate(var(--angle)) translateY(var(--distance)) rotate(180deg);opacity:0}}
 @keyframes spinLight{to{transform:rotate(360deg)}}
 @keyframes fillStat{from{transform:scaleX(0)}}
 @keyframes shine{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
-@keyframes unseal{0%{transform:translateY(70px) scale(.55);opacity:0}32%{transform:rotate(-7deg)}60%{transform:rotate(7deg) scale(1.08)}70%,82%{transform:rotate(-5deg)}76%,88%{transform:rotate(5deg)}100%{transform:scale(1.32);filter:brightness(3);opacity:0}}
 @keyframes land{from{opacity:0;transform:perspective(900px) rotateY(65deg) scale(.6)}70%{transform:scale(1.04)}}
-@media(max-width:570px){.prize:not([hidden]){flex-direction:column}.prizeFace canvas{height:135px!important;width:auto!important;margin:3px}.prizeFace{padding:10px}.ability{padding:14px}.rewardStage{padding:52px 10px 16px}}
+
+@media(max-width:570px){
+ .prize:not([hidden]){flex-direction:column;gap:14px}
+ .prizeFace{width:min(75vw,43vh)}
+ .ability{width:85vw;text-align:center}
+ .ability p{font-size:14px;margin:3px}
+ .ability h2{margin:4px 0}
+ .ability button.mini{margin-top:10px;padding:10px}
+ .rewardStage{padding:14px 4px}
+}
 @media(prefers-reduced-motion:reduce){#reward *,#reward *:before{animation:none!important}}
 
 #reward [hidden],#settings [hidden]{display:none!important}

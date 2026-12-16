@@ -405,9 +405,9 @@ const hashS = (s) => {
 const RAR = [
   { ad: 'Sıradan', c: '#aab4bb', g: [42, 50], cap: 68, skMax: 0, sell: 40 },
   { ad: 'Normal', c: '#5fd17a', g: [51, 59], cap: 76, skMax: 0, sell: 90 },
-  { ad: 'Ender', c: '#3fa8ff', g: [60, 68], cap: 85, skMax: 2, sell: 220 },
+  { ad: 'Ender', c: '#ff4956', g: [60, 68], cap: 85, skMax: 2, sell: 220 },
   { ad: 'Destansı', c: '#b46bff', g: [69, 78], cap: 93, skMax: 3, sell: 500 },
-  { ad: 'Efsane', c: '#ffb020', g: [79, 88], cap: 99, skMax: 3, sell: 1100 },
+  { ad: 'Efsane', c: '#ffc83d', g: [79, 88], cap: 99, skMax: 3, sell: 1100 },
 ];
 const rarOf = (r) => (r >= 79 ? 4 : r >= 69 ? 3 : r >= 60 ? 2 : r >= 51 ? 1 : 0);
 const PROMO = [

@@ -225,6 +225,10 @@ for(let id=0;id<3;id++){
  document.querySelector('.pk [data-p="'+id+'"]').click();
  if(PRO.coins!==0||PRO.squad.length!==size+1)throw Error('pack '+id);
  const dialog=document.querySelector('#reward');
+ if(WANT3D){
+   const c=dialog.querySelector('canvas');
+   if(c.getContext('2d').getImageData(0,0,1,1).data[3])throw Error('opaque portrait');
+ }
  if(!dialog.open||+dialog.dataset.rarity!==PRO.squad[size].rar)throw Error('reward');
  document.querySelector('#skipReward').click();
  if(dialog.querySelector('.prize').hidden||dialog.querySelector('.prizeFace b').textContent!==PRO.squad[size].name||!dialog.querySelector('.attribute'))throw Error('reveal');
@@ -242,6 +246,11 @@ document.querySelector('[data-a=keep]').click();
 G.newPro(0);G.openHub();
 pr=PRO;
 goPage('players');if(document.querySelector('[data-a=face-ed]'))throw Error('team editor');
+const cardSave=JSON.stringify(PRO);
+$('.viewCard').click();
+if(!$('#reward[open]')||$('#reward .prize').hidden||$('#reward').querySelectorAll('.attribute').length!==6)throw Error('view card');
+$('#reward [data-a=keep]').click();
+if($('#reward')||JSON.stringify(PRO)!==cardSave)throw Error('view mutated');
 const modern=PRO;
 PRO={...modern,week:4,fx:mkFixtures(rngOf(2),8),tbl:newTbl().slice(0,8)};
 PRO.tbl[0].g=3;

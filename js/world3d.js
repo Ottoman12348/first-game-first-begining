@@ -6,7 +6,7 @@ function makeWorld3D(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: false,
+    alpha: true,
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -428,17 +428,18 @@ function makeWorld3D(canvas) {
         model:makeSquad3D({...env,scene:new T.Group()}),camera:new T.PerspectiveCamera(30,1,.1,20)};
     }
     const {room,model,camera:cam}=studio;
+    const card=target.dataset.m==='card';
     // Sürükleme sırasında aynı iskeleti döndür. Yüz ve forma dokularını tekrar üretme.
     if(!reuse||sp!==studio.source||kit!==studio.kit){
-      studio.actor=model.studioModel(sp,kit);
+      studio.actor=model.studioModel(sp,kit,card);
       studio.source=sp;studio.kit=kit;room.add(studio.actor);
     }
     const stage=target.id==='edCv';
-    room.background=stage&&!close?studio.backdrop:studio.plain;
+    room.background=stage?(close?studio.plain:studio.backdrop):null;
     studio.actor.rotation.y=angle;
     const size=bodyOf(sp).sc;
     const y=(close?1.84+(visualShape(sp).leg-1)*.62:1.23)*size;
-    cam.position.set(0,y+.17,(close?2.72:stage?5.65:5.35)*size);
+    cam.position.set(0,y+.17,(close?2.72:stage?5.65:card?5.08:5.35)*size);
     cam.lookAt(0,y,0);
     cam.aspect=target.width/target.height;
     cam.updateProjectionMatrix();

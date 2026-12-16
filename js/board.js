@@ -81,7 +81,7 @@ function boardCard(j,slot=-1){
   const where=point?`left:${point[0]}%;top:${point[1]}%;`:'';
   const fit=readiness(sp),hurt=unavailable(sp);
   const status=hurt?'✚ '+sp.injury+' maç':'%'+fit;
-  return `<button class="footballer ${boardCanSwap(draft.selected,j)?'possible':''}" data-player="${j}" draggable="true"
+  return `<button data-rarity="${sp.rar}" class="footballer ${boardCanSwap(draft.selected,j)?'possible':''}" data-player="${j}" draggable="true"
     aria-pressed="${draft.selected===j}" title="${esc(sp.name)} · ${tyName(sp)} · ${healthLabel(sp)}"
     style="${where}--club:${draft.kit.c1};--rim:${RAR[sp.rar].c};--fit:${fit}%;--bar:${hurt?'#ff867b':fit<65?'#ffcd54':'#50f4bc'}">
     <span>${sp.pos} <strong>${ovr(sp)}</strong></span>
@@ -240,7 +240,7 @@ function lineupView(){
  function tile(j,i){
    const sp=PRO.squad[j],pt=locations[i];
    const role=pt?ROLE[FORM[i].r]:sp.pos;
-   return `<button class="lineCard" data-a="inspect" data-i="${j}" draggable="true" aria-pressed="${HSEL===j}" style="${pt?'left:'+pt[0]+'%;top:'+pt[1]+'%;':''}" title="${esc(sp.name)} · ${role} · ${healthLabel(sp)}">
+   return `<button class="lineCard" data-rarity="${sp.rar}" data-a="inspect" data-i="${j}" draggable="true" aria-pressed="${HSEL===j}" style="--rim:${RAR[sp.rar].c};${pt?'left:'+pt[0]+'%;top:'+pt[1]+'%;':''}" title="${esc(sp.name)} · ${role} · ${healthLabel(sp)}">
    <span><b>${ovr(sp)}</b> ${sp.pos}</span>${porHTML('r'+j,42,39,'h')}<strong>${esc(sp.name)}</strong>
    <small class="${unavailable(sp)?'hurt':readiness(sp)<60?'tired':''}">${healthLabel(sp)}</small></button>`;
  }
