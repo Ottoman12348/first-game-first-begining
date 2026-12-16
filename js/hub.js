@@ -158,7 +158,7 @@ function porDraw(c, sp, kit) {
 function drawPortraits() {
   if (!PRO) return;
   const kit = myKit();
-  for (const c of document.querySelectorAll('canvas.por')) {
+  for (const c of $('#hubIn').querySelectorAll('canvas.por')) {
     const sp = c.dataset.s==='r-1'?HNEW:PRO.squad[+c.dataset.s.slice(1)];
     if (sp) porDraw(c, sp, kit);
   }
@@ -291,11 +291,7 @@ function hubHTML() {
   ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
 ${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
-    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`<section class="box medical"><h3>SAĞLIK MERKEZİ · SINIRSIZ ALTIN</h3>
- <select id="patient" aria-label="Sağlık ürünü kullanacağın oyuncu">${PRO.squad.map((s,j)=>`<option value="${j}" ${j===HSEL?'selected':''}>${esc(s.name)} · %${readiness(s)}${unavailable(s)?' · '+healthLabel(s):''}</option>`).join('')}</select>
- <div class="medItems"><button data-a="heal" ${unavailable(sp)?'':'disabled'}>✚ Tedavi kiti<small>Sakatlığı kaldır</small></button>
- <button data-a="restoreFit" ${readiness(sp)===100?'disabled':''}>ϟ Enerji içeceği<small>Kondisyonu %100 yap</small></button></div>
- <small role="status">${esc(teamNotice||'Ücretsiz · Seçili futbolcuya hemen uygulanır.')}</small></section>
+    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf(sp)}
  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
@@ -383,13 +379,8 @@ $('#hubIn').onclick = (e) => {
   if(teamCareer&&a==='formation'){
     PRO.shape=+b.dataset.i;savePro();renderHub();return;
   }
-  if(teamCareer&&(a==='heal'||a==='restoreFit')){
-    const old=[sp.injury,sp.fitness];
-    if(a==='heal')sp.injury=0;
-    else sp.fitness=100;
-    if(!savePro()){[sp.injury,sp.fitness]=old;return}
-    teamNotice=sp.name+(a==='heal'?' tekrar oynayabilir.':' · Kondisyon %100');
-    renderHub();return;
+  if(a==='supply'||a==='heal'||a==='restoreFit'){
+    supplyAction(a==='supply'?b.dataset.kind:a,a==='supply',sp);return;
   }
   if(a==='gearTab'||a==='equip'){
     if(teamCareer||careerPage!=='market'||!sp)return;
