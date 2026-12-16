@@ -27,10 +27,12 @@ function kickMotion(p, wind) {
   const approach = ease(win(elapsed,0,hit));
   const through = ease(win(elapsed,hit,hit+(shot?.091:.07)));
   const settle = ease(win(elapsed,hit+(shot?.091:.07),.34));
-  const amount = (1-settle)*Math.max(p.windStart||0, ease(win(elapsed,0,hit*.48)));
-  const back = (1-approach)*(p.kw||.6);
-  return { amount, back, follow:through, turn:approach*amount, strength,
-    open:inside?.63:.04, curve:curve?1:0, loft:loft?1:0 };
+  // Tuş bırakıldığında bacağı, gövdeyi ve omuzları hazırlandıkları açıdan başlat.
+  const start = p.windStart || 0, swing = ease(win(elapsed,0,hit*.48));
+  const amount = (1-settle)*LE(start,1,swing);
+  const back = (1-approach)*LE(start,Math.max(start,p.kw||.6),swing);
+  return { amount, back, follow:through, turn:approach*amount, strength:LE(start,strength,approach),
+    open:inside?.63:.04, curve:curve?swing:0, loft:loft?approach:0 };
 }
 function keeperMotion(p) {
   const flying = p.dive>0;

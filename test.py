@@ -59,6 +59,18 @@ function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]'
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
 // Topun serbest kaldığı an ve temas karesi her tipte aynı zaman çizelgesini izler.
 newMatch('quick');
+for(const key of ['KeyD','KeyW','KeyE','KeyS']){
+ const p=S.T[0].pl[4];
+ S.phase='live'; S.ctrl=p; S.ball.owner=p; p.fx=1;p.fy=0;
+ p.kick=0;p.strike=null;
+ const prop=key==='KeyS'?'charge':'pch';
+ p[prop]=.52;p.pk=key;
+ const before=kickMotion(p,p[prop]*1.3);
+ human(p,1/60);
+ const after=kickMotion(p,0);
+ if(!p.strike||p[prop]||['back','amount','strength'].some(k=>Math.abs(before[k]-after[k])>1e-6))
+   throw Error('windup '+key);
+}
 for(const id of ['pass','drive','falso','chip','kesme','yaprak','super']){
  const shot=['drive','falso','yaprak','super'].includes(id);
  const p={x:2,y:3,fx:1,fy:0,charge:0,pch:0};

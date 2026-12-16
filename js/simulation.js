@@ -152,11 +152,12 @@ function human(p, dt) {
       if (UP[p.pk] || !K[p.pk] || p.pch >= 0.85) {
         const pw = CL((p.pch - 0.06) / 0.72, 0, 1),
           kd = p.pk;
-        p.pch = 0;
         // D yerden pas, W havadan pas, E orta. Kalecinin elindeki top ve duran topta S uzun toptur.
         const kind = corner ? 'cross' : kd === 'KeyD' ? 'short' : kd === 'KeyW' ? 'chip' : kd === 'KeyE' ? 'cross' : 'long';
         const q = pickReceiver(p, dx, dy, kind === 'short' || kind === 'chip' ? kind : 'cross', pw);
         if (q) doPass(p, kind, q, pw);
+        // Önce strike hazırlık pozunu alır. Hedef yoksa da tuş serbest kalır.
+        p.pch = 0;
       }
     }
     if (p.charge > 0 && b.owner === p) {
@@ -164,9 +165,9 @@ function human(p, dt) {
       if (K[key]) p.charge += dt;
       if (UP[key] || !K[key] || p.charge >= 1.15) {
         const pw = CL(0.25 + p.charge * 0.7, 0.25, 1);
-        p.charge = 0;
         // Şut basılı yön tuşunun yönüne gider (sola basıyorsa sola, sağa basıyorsa sağa).
         doShoot(p, pw, n > 0.15 && !direct ? { x: ix / n, y: iy / n } : Math.abs(iy) > 0.3 ? iy : null);
+        p.charge = 0;
       }
     }
     if (b.owner === p && ((rest && S.rest.time > 7) || (hands && p.hold > 5))) {
