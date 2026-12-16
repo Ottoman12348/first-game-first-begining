@@ -442,7 +442,12 @@ function hud() {
   txt(training?'ANTRENMAN':(S.half===1?'1. YARI':'2. YARI'),320,27,'900 10px system-ui','#acc2de','center');
   txt(training?Math.ceil(S.dur-S.clock)+' sn':two(Math.floor(seconds/60))+':'+two(seconds%60),
       320,46,'bold 20px monospace',gold,'center');
-  if(training){
+  if(S.lesson){
+    const {item,hits}=S.lesson;
+    panel(14,69,298,29,dark);
+    txt(item.name+(hits?'   ✓  '+hits+' başarılı':'   /   '+keyLabel(item.key)+' ile dene'),30,83,
+      '850 14px system-ui',hits?'#70ffd0':'#fff');
+  }else if(training){
     panel(14,69,302,29,dark);
     txt(A.st.pasOk+'/5 pas   •   '+A.st.isa+'/2 isabet   •   '+A.score+'/1 gol',
       30,83,'800 14px system-ui','#fff');
@@ -474,7 +479,7 @@ function hud() {
     txt(tt.tx,w/2,toastY+17,'800 16px system-ui','#fff','center');
     ctx.globalAlpha=1;
   }
-  if(w>860&&!mobile&&CFG.tips!==false){
+  if(!S.lesson&&w>860&&!mobile&&CFG.tips!==false){
     const own=S.ball.owner;
     const list=own===p&&p?
       [['KeyD','Pas'],['KeyW','Havadan'],['KeyS','Şut']]:

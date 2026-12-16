@@ -45,25 +45,6 @@
 @media(prefers-reduced-motion:reduce){#reward *,#reward *:before{animation:none!important}}
 
 #reward [hidden],#settings [hidden]{display:none!important}
-#menu{background:radial-gradient(ellipse at 76% 43%,#126d89,transparent 52%),repeating-linear-gradient(119deg,#ffffff05 0 1px,transparent 1px 23px),linear-gradient(118deg,#041226 42%,#0d3552 42%,#09172e 77%,#051124 77%)}
-#menu .pan{gap:16px;padding:clamp(26px,10vh,106px) 28px 28px}
-#menu h1{margin-bottom:14px;font-size:clamp(40px,7vw,66px)}
-#menu .pan button{border-radius:18px;box-shadow:inset 0 1px #fff4,0 6px 0 #010c2099,0 12px 26px #0003;transition:transform .2s,filter .2s}
-#menu .pan button:hover{transform:translateY(-3px)}
-#menu .pan button:active{transform:translateY(2px)}
-#menu #toHub{background:linear-gradient(112deg,#008d76,#08b79b 73%,#0ab196 73%);padding:21px 24px;font:italic 1000 32px system-ui}
-#menu #toHub:after{content:'★';top:-20px;right:6px;font-size:110px}
-#menu #toHub small{font:750 13px system-ui}
-#menu .actions{gap:14px}
-#menu #start,#menu #practice{font:italic 950 20px system-ui;min-height:78px}
-#menu #start{background:linear-gradient(125deg,#ffe876,#ffab25);color:#25160a}
-#menu #practice{background:linear-gradient(125deg,#9057fb,#5941d0);border:none}
-#menu #clubs{background:linear-gradient(112deg,#155fc1,#207bc8);padding:16px 22px;font-size:20px}
-#clubs small{color:#c7e9ff}
-#clubs b{color:#fff}
-#preferences{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;background:#152d48;border:1px solid #507395;font:850 17px system-ui}
-#preferences small{font:650 12px system-ui;color:#aacae4}
-.collectible{overflow:hidden}
 #settings,#santra{color:#fff;background:linear-gradient(140deg,#163c5a,#06162d 69%);border:1px solid #45607e;border-radius:24px;padding:clamp(14px,3vw,32px);width:min(740px,96vw);max-height:94dvh;box-shadow:0 24px 100px #0008}
 #settings::backdrop,#santra::backdrop{background:#020c1bea}
 #settings header,#santra header,#keyGrid button{display:flex;align-items:center;justify-content:space-between}
@@ -79,7 +60,6 @@
 #keyGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:16px}
 #keyGrid kbd{color:#ffda46;font:900 15px system-ui}
 #keyGrid button:hover{background:#24638c}
-@media(max-width:730px){#menu .pan{padding:14px;gap:10px}#menu h1{margin:0}#menu #start,#menu #practice{min-height:54px;font-size:17px}#menu #toHub{padding:14px 18px}#preferences small{font-size:10px}}
 @media(max-width:510px){#keyGrid{grid-template-columns:1fr}#settings nav button{padding:8px;font-size:12px}}
 
 #hub{background:radial-gradient(ellipse at 20% 0,#163d61,transparent 70%),#051223}
@@ -126,7 +106,6 @@
 .careerPage button:disabled{opacity:.65}
 .profilePane .st{grid-template-columns:70px 1fr 26px 32px 63px;gap:5px}
 .profilePane .st button{padding:6px}
-#menu #toHub{font-size:clamp(21px,3.5vw,30px)}
 @media(max-width:760px){
  #hubIn{padding:12px;gap:12px}
  .careerPage,.careerPage.home{grid-template-columns:minmax(0,1fr)}
@@ -169,11 +148,6 @@
 @media(max-width:680px){#edit #edCv{height:21vh;width:auto}}
 
 /* Kariyer seçimleri ve kişisel oyuncu kartı */
-#menu #toTeam,#menu #toHub{font:italic 1000 clamp(20px,3vw,27px) system-ui;padding:14px 20px;text-align:left}
-#menu #toTeam{background:linear-gradient(112deg,#4435ac,#7861f7 73%,#6853dd 73%)}
-#menu #toTeam:after{content:'VII';font:bold italic 82px system-ui;top:-15px;right:6px}
-#menu #toTeam small{font:750 13px system-ui}
-#menu .pan{gap:12px;padding-top:clamp(18px,5vh,64px)}
 .teamHub .careerNav [aria-pressed=true]{background:#ad9cff;color:#130c41}
 .teamHub .careerPage .matchHero{background:radial-gradient(ellipse at 50% 115%,#553baa,transparent 76%),linear-gradient(120deg,#192955,#0d142f)}
 .teamHub .careerTop small{color:#b9acff}
@@ -186,7 +160,6 @@
 .soloPortrait strong{position:absolute;top:0;right:5%;font:italic 1000 36px system-ui;color:#79ffe0}
 .soloPortrait canvas{mask-image:radial-gradient(ellipse,black 57%,transparent 75%)}
 @media(min-width:761px){.soloHub .careerPage.home,.soloHub .careerPage.players{grid-template-columns:minmax(265px,1fr) minmax(0,1.55fr)}}
-@media(max-height:660px){#menu .pan{gap:9px}#menu #start,#menu #practice{min-height:52px}}
 
 #soundPrefs label{display:block;margin:18px 0;font-weight:800}
 #soundPrefs input{accent-color:#48e6bc}
@@ -201,7 +174,7 @@
 #santra .teams .kit{width:20px;height:20px;flex:none}
 #santra .chip{min-height:38px;padding-block:5px}
 #santra .teams .chip{display:flex;flex-direction:row;align-items:center;gap:6px;padding-left:10px}
-#santra .chip.sel{background:#55edc7;color:#082232}
+#santra .chip.sel{background-color:#55edc7;color:#082232}
 #opps .chip.sel{background:#b6a6ff}
 #santra .ths{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
 @media(max-width:600px){#setup{grid-template-columns:1fr}#santra{padding:14px}.versus strong{flex-direction:column}}
@@ -275,7 +248,7 @@
 .teamHub .profilePane .pfb,.teamHub .profilePane .pfb canvas{width:72px!important;height:86px!important}
 .teamHub .profilePane .tyb{margin-top:15px}
 
-.clubBadge.kit,.clubBadge.crest{display:inline-block;background-image:var(--crests);background-size:521.84% 205.44%;background-repeat:no-repeat;box-shadow:none;vertical-align:middle;border-radius:0;clip-path:none;flex:none}
+.clubBadge.kit,.clubBadge.crest{display:inline-block;background-size:521.84% 205.44%;background-repeat:no-repeat;box-shadow:none;vertical-align:middle;border-radius:0;clip-path:none;flex:none}
 .matchHero .path{display:grid;grid-template-columns:repeat(var(--half),minmax(0,1fr));max-width:350px;margin:16px auto 0}
 .matchHero .path i{width:auto;min-width:0}
 .historyBox{grid-column:1/-1}

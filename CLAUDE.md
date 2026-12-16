@@ -24,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-15)
 
+- Ana menüden Hareketler ile 10 ders açılır. Ayarlanan tuşla veya ekran düğmesiyle dene. İlerleme ayarlara kaydedilir. Santra’da takım, saha ve ilk 7 seçilir.
+
 - Uyluk, diz, krampon, omuz ve dirsek hareketleri js/motion.js içinde. Vuruş animasyonu strike ile aynı temas süresini kullanıyor. 3D tekrarlar özel hareketleri ve topun falsosunu da saklıyor.
 
 - Sunrise Park gündüz, Nova Arena gece oynanır. Grafik ayarı Otomatik, Yüksek veya Performans olabilir. Yüksek ayarda gölge haritası ve artırılmış çözünürlük kullanılır.
@@ -213,3 +215,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-15, Codex: 10 özgün hayvan arması, iki stadyum ve 18 haftalık lig ekledim. Kulüp rehberini kaldırdım.
 - 2026-12-15, Codex: Sahayı ve kaleleri büyüttüm. İki farklı tribün, çim, ağ, gölge, dinamik bayrak, yayın skoru ve kısa ipuçları ekledim.
 - 2026-12-16, Codex: Koşu, yan adım, vuruş, kayma, çalım ve kaleci pozlarını ortak iskelete taşıdım. Aksesuarın hızlanmayı değiştirmesini düzelttim. Dikişli top, falso, süreye bağlı iz ve daha sık tekrar örnekleri ekledim.
+- 2026-12-16, Codex: Giriş logosunu ve ana menüyü yeniledim. Santra’ya stadyum görüntüleri ile diziliş düğmesini, Hareket Okulu’na 10 uygulamalı ders ekledim.

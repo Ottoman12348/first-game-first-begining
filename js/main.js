@@ -44,6 +44,7 @@ function startMatch() {
   SFX.play('whistle');
 }
 function toMenu() {
+  $('#drillPad').hidden=true;
   newMatch('demo');
   show('#end', false);
   show('#pause', false);
@@ -54,6 +55,7 @@ function toMenu() {
 function togglePause() {
   if (!S || S.demo || S.phase === 'over') return;
   S.paused = !S.paused;
+  if(S.lesson)$('#drillPad').hidden=S.paused;
   if (S.paused) pausePanel();
   else if (S.phase === 'half') S.stT = 0;
   show('#pause', S.paused);
@@ -84,6 +86,12 @@ function showEnd() {
       ' isabet · ' +
       A.score +
       ' gol';
+  }
+  if(S.lesson){
+    const {item,hits}=S.lesson;
+    $('#drillPad').hidden=true;
+    $('#again').onclick=()=>startLesson(item);
+    $('#eRes').textContent=item.name+' · '+hits+' başarılı deneme';
   }
   const tp = A.st.pos + B.st.pos || 1,
     pa = (s) => (s.pas ? Math.round((s.pasOk / s.pas) * 100) : 0);
@@ -122,6 +130,7 @@ SFX.setMute(!!CFG.mute);
 $('#sound').onchange = () => {
   CFG.mute = !$('#sound').checked;
   SFX.setMute(CFG.mute);
+  syncMenuSound();
   save();
 };
 $('#tips').checked = CFG.tips !== false;
@@ -158,7 +167,7 @@ $('#quit2').onclick = toMenu;
 $('#resume').onclick = togglePause;
 $('#tp').onclick = togglePause;
 addEventListener('keydown', (e) => {
-  if(santra.open||settingsDialog.open||$('#reward')?.open)return;
+  if(academy.open||santra.open||settingsDialog.open||$('#reward')?.open)return;
   const c = gameCode(e.code);
   if (cinema) {
     if (c === 'Escape') endFilm();
@@ -200,7 +209,7 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keyup', (e) => {
-  if(santra.open||settingsDialog.open||$('#reward')?.open)return;
+  if(academy.open||santra.open||settingsDialog.open||$('#reward')?.open)return;
   const c=gameCode(e.code);
   K[c] = false;
   UP[c] = true;
@@ -267,33 +276,8 @@ for (const b of document.querySelectorAll('#tb button')) {
   joy.addEventListener('pointercancel', end);
 }
 
-// Menü fotoğrafları maç simülasyonundan bağımsızdır.
-{
-  const rail = $('#facesRail'), photo = $('#starPlayer');
-  const names = ['Kaleci','Beyaz formalı 10 numara','Çizgili formalı oyuncu','Kıvırcık saçlı 10 numara','Sarı saçlı 8 numara'];
-  for (const id of [2,1,4,0]) {
-    const button = document.createElement('button');
-    button.setAttribute('aria-label',names[id]);
-    const img = new Image();
-    img.alt='';
-    img.src=matchSources[id];
-    button.append(img);
-    rail.append(button);
-    button.onclick=()=>{
-      photo.src=img.src;
-      photo.alt=names[id];
-      if(!quietMotion.matches)photo.animate([{opacity:.2,transform:'translateX(12%) scale(.94)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
-      for(const b of rail.children)b.setAttribute('aria-pressed',String(b===button));
-    };
-  }
-  rail.firstChild.click();
-  setInterval(()=>{
-    if(document.hidden||!$('#cycle').checked||quietMotion.matches||!$('#menu').classList.contains('on')||
-       document.querySelector('dialog[open]')||rail.matches(':hover,:focus-within'))return;
-    const current=rail.querySelector('[aria-pressed=true]');
-    (current.nextElementSibling||rail.firstChild).click();
-  },5200);
-}
+syncMenuSound();
+introScreen();
 let last = performance.now();
 function loop(now) {
   const rdt = Math.min(0.05, (now - last) / 1000);
@@ -315,11 +299,6 @@ function loop(now) {
         }
       }
       if (!inMenu) render(rdt);
-      const boot=$('#boot');
-      if(boot&&!boot.classList.contains('ready')){
-        boot.classList.add('ready');
-        setTimeout(()=>boot.remove(),950);
-      }
     }
   } catch (err) {
     console.error(err);

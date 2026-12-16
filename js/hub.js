@@ -13,6 +13,10 @@ function chips(el, items, sel, on) {
         `<button class="chip${i === sel ? ' sel' : ''}" data-i="${i}" ${it.dis ? 'disabled' : ''}>${it.html}</button>`,
     )
     .join('');
+  for(const btn of el.children){
+    btn.setAttribute('aria-pressed',String(btn.classList.contains('sel')));
+    btn.title=btn.textContent.trim();
+  }
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
@@ -96,7 +100,7 @@ function drawMenu() {
     try{data=JSON.parse(localStorage.getItem(playerKey+(team?'_takim':'')))}catch{}
     $(team?'#teamSub':'#hubSub').textContent=data&&KITS[data.team]
       ? KITS[data.team].ad+' · Sezon '+data.season+' · Hafta '+(data.week+1)
-      : team?'İlk 7’yi kur, tüm takımı yönet':'Sadece kendi futbolcunu kontrol et';
+      : team?'Kadro kur ve takımı yönet':'Kendi futbolcunu oluştur';
   }
 }
 try {
