@@ -29,7 +29,7 @@ function quickRoster(id,off=8){
  const valid=saved?.xi?.length===7&&new Set(saved.xi).size===7&&saved.xi.every((n,i)=>squad[n]?.pos===SLOTPOS[i]);
  const xi=valid?[...saved.xi]:autoXI(squad);
  dressQuickSquad(squad,autoXI(squad),id);
- return {id,squad,kit:KITS[id],xi,shape:shapes[saved?.shape]?saved.shape:0,selected:null};
+ return {id,squad,plan:planOf(saved?.plan),kit:KITS[id],xi,shape:shapes[saved?.shape]?saved.shape:0,selected:null};
 }
 function openQuick(id){
  draft=quickRoster(id);
@@ -38,7 +38,7 @@ function openQuick(id){
 }
 $('#clubs').onclick=()=>openQuick(CFG.team);
 function openBoard() {
-  draft = { squad:PRO.squad,kit:myKit(),xi: [...PRO.xi], shape: shapes[PRO.shape] ? PRO.shape : 0, selected: null };
+  draft = { plan:planOf(PRO.plan),squad:PRO.squad,kit:myKit(),xi: [...PRO.xi], shape: shapes[PRO.shape] ? PRO.shape : 0, selected: null };
   board.showModal();
   renderBoard();
 }
@@ -111,6 +111,7 @@ function renderBoard(message=''){
   ${tabs}<div class="squadBody"><section>
   <div class="formationTabs">${['2–3–1','2–1–3','3–2–1'].map((s,i)=>`<button class="mini ${shape===i?'y':''}" data-shape="${i}" aria-pressed="${shape===i}">${s}</button>`).join('')}
   <button class="mini" data-cmd="auto">En iyi 7</button><button class="mini" data-cmd="undo" aria-label="Geri al" title="Geri al" ${draft.history?.length?'':'disabled'}>↶</button></div>
+  ${planChooser(draft.plan)}
   <div class="turf">${xi.map(boardCard).join('')}</div></section>
   <aside><div class="benchTitle">Yedekler <b>${bench.length}</b></div>
   <p role="status">${esc(message||(sp?'Vurgulanan bir kartı seçerek değiştir.':'Karşılaştırmak için bir kart seç. Sürükleyerek de değiştirebilirsin.'))}</p>
@@ -133,7 +134,7 @@ board.addEventListener('pointerout',e=>{
 });
 board.addEventListener('focusin',e=>{if(e.target.closest('[data-player]'))previewSwap(e)});
 function rememberBoard(){
- (draft.history??=[]).push({xi:draft.xi.slice(),shape:draft.shape});
+ (draft.history??=[]).push({xi:draft.xi.slice(),shape:draft.shape,plan:draft.plan});
  draft.dirty=true;
 }
 function swapCards(a,b){
@@ -152,24 +153,33 @@ board.onclick = (e) => {
   if (!btn) return;
   const { player, shape, cmd } = btn.dataset;
   if(btn.closest('.imports'))return;
+  if(btn.dataset.plan!=null){
+    if(draft.plan!==+btn.dataset.plan){
+      rememberBoard();
+      draft.plan=+btn.dataset.plan;
+      renderBoard(['Kanatlar geriye döner, savunma derinde kalır.','Kanatlar orta sahaya destek verir.','Kanatlar ileri çıkar, savunma çizgisi yükselir.'][draft.plan+1]);
+    }
+    return;
+  }
   if(btn.dataset.team!=null){
     if(draft.dirty&&!confirm('Kaydedilmemiş değişiklikler silinsin mi?'))return;
     return openQuick(+btn.dataset.team);
   }
   if(cmd==='save'&&draft.id!=null){
     CFG.lineups??={};
-    CFG.lineups[draft.id]={xi:[...draft.xi],shape:draft.shape};
+    CFG.lineups[draft.id]={xi:[...draft.xi],shape:draft.shape,plan:draft.plan};
     save();board.close();drawMenu();return;
   }
   if (cmd === 'cancel') return board.close();
   if (cmd === 'save') {
     const prev = PRO.xi,
-      old = PRO.shape;
+      old = PRO.shape,oldPlan=PRO.plan;
+    PRO.plan=draft.plan;
     PRO.xi = draft.xi;
     PRO.shape = draft.shape;
     if (!savePro()) {
       PRO.xi = prev;
-      PRO.shape = old;
+      PRO.shape = old; PRO.plan=oldPlan;
       renderBoard('Kayıt başarısız. Kadro değiştirilmedi.');
       return;
     }
@@ -235,6 +245,7 @@ function lineupView(){
    <small class="${unavailable(sp)?'hurt':readiness(sp)<60?'tired':''}">${healthLabel(sp)}</small></button>`;
  }
  return `<div class="teamSheet"><div class="shapeRow">${['2–3–1','2–1–3','3–2–1'].map((s,i)=>`<button class="mini" data-a="formation" data-i="${i}" aria-pressed="${i===shape}">${s}</button>`).join('')}</div>
+ ${planChooser(PRO.plan,true)}
  <div class="lineField">${PRO.xi.map(tile).join('')}</div>
  <h3>Yedekler · ${PRO.squad.length-7}</h3><div class="benchCards">${PRO.squad.map((sp,j)=>PRO.xi.includes(j)?'':tile(j,-1)).join('')}</div></div>`;
 }

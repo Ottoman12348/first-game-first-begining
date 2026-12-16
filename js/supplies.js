@@ -13,26 +13,28 @@ function stock(id){
 function needsSupply(sp,id){
  return id==='heal'?unavailable(sp):readiness(sp)<100;
 }
-function supplyShelf(sp){
+function supplyShelf(){
  return `<section class="box medical">
   <header><h3>SAĞLIK PAKETLERİ</h3><small>Ücretsiz</small></header>
   <div class="supplyPacks">${Object.entries(supplies).map(([id,s])=>
    `<button data-a="supply" data-kind="${id}" class="supply ${id}">
     <span class="wrapper"><svg viewBox="0 0 96 96" aria-hidden="true">${s.icon}</svg><i>×${s.qty}</i></span>
-    <span><b>${s.title} paketi</b><small>${s.qty} × ${s.unit}</small><strong>Paket aç　›</strong></span>
+    <span><b>${s.title} paketi</b><small>${s.qty} × ${s.unit} · Stok ${stock(id)}</small><strong>Paket aç　›</strong></span>
    </button>`).join('')}</div>
-  <div class="supplyBag">
-   <label>Futbolcu<select id="patient">${PRO.squad.map((s,j)=>`<option value="${j}" ${j===HSEL?'selected':''}>${esc(s.name)} · %${readiness(s)}${unavailable(s)?' · '+healthLabel(s):''}</option>`).join('')}</select></label>
+  <small role="status">${esc(teamNotice||'Paket içeriğini Kadro’da seçtiğin futbolcuya uygulayabilirsin.')}</small>
+  <button class="mini" data-a="nav" data-page="players">Kadroya git　›</button>
+ </section>`;
+}
+function supplyBag(sp){
+ return `<div class="supplyBag">
    ${Object.entries(supplies).map(([id,s])=>`<button class="apply ${id}" data-a="${id}" ${stock(id)&&needsSupply(sp,id)?'':'disabled'}>
     <span>${s.unit} <b>×${stock(id)}</b></span>
     <small>${!needsSupply(sp,id)?(id==='heal'?'Sakatlık yok':'Kondisyon tam'):stock(id)?s.action:'Önce paket aç'}</small>
    </button>`).join('')}
-  </div>
-  <small role="status">${esc(teamNotice||'Paket içeriği çantana eklenir. Kullanmak için bir futbolcu seç.')}</small>
- </section>`;
+  </div>`;
 }
 function supplyAction(id,open,sp){
- if(!teamCareer||careerPage!=='market'||!Object.hasOwn(supplies,id))return;
+ if(!teamCareer||careerPage!==(open?'market':'players')||!Object.hasOwn(supplies,id))return;
  const s=supplies[id],qty=stock(id);
  if(!open&&(!qty||!needsSupply(sp,id)))return;
  const old=PRO.supplies,prior=[sp.injury,sp.fitness];

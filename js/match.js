@@ -176,12 +176,13 @@ function newMatch(mode) {
     th,
     dur = CFG.dur,
     D = DIFF[CFG.diff];
-  let lg = null,quickShapes;
+  let lg = null,quickShapes,plan=0,awayPlan;
   if (mode === 'career') {
     const m = nextFx(),
       home = m[0] === PRO.team,
       oi = home ? m[1] : m[0];
     lg = { oi, home, h: m[0] };
+    if(teamCareer)plan=planOf(PRO.plan);
     ka = myKit();
     kb = KITS[oi];
     ra = xiOf(PRO.squad, PRO.xi);
@@ -204,6 +205,8 @@ function newMatch(mode) {
     ra=xiOf(home.squad,home.xi);
     rb=xiOf(away.squad,away.xi);
     quickShapes=[home.shape,away.shape];
+    plan=home.plan;
+    if(CFG.lineups?.[CFG.opp]?.plan!=null)awayPlan=away.plan;
     th = THEMES[CFG.th] ? CFG.th : 'stadyum';
   }
   S = {
@@ -211,7 +214,7 @@ function newMatch(mode) {
     goals: [],
     frames: [],
     captureAt: 0,
-    plan: 0,
+    plan,awayPlan,
     off: [],
     demo,
     T: [],

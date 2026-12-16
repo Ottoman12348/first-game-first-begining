@@ -235,6 +235,7 @@ function hubHTML() {
     <div class="skr"><button class="mini y" data-a="swap">${swapFrom==null?'Yer değiştir':'Vazgeç'}</button>
     <button class="mini" data-a="nav" data-page="market">Sağlık ürünleri</button>
     ${canSell?`<button class="mini" data-a="sell">Sat · ${coinTx(sellOf(sp))}</button>`:''}</div>
+    ${teamCareer?supplyBag(sp):''}
     <small role="status">${esc(teamNotice||'Bir kartı sürükle veya Yer değiştir düğmesini kullan.')}</small></div>`;
   const rev = HNEW ? rewardHTML(HNEW) : '';
   const full = PRO.squad.length >= SQMAX;
@@ -293,7 +294,7 @@ function hubHTML() {
   ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
 ${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
-    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf(sp)}
+    market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf()}
  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
   <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Sınırsız altın · Paket açmak ücretsiz</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
 `,
@@ -343,9 +344,6 @@ function openHub() {
   renderHub();
 }
 $('#hubIn').onchange = (e) => {
-  if(e.target.id==='patient'){
-    HSEL=+e.target.value;teamNotice='';renderHub();return;
-  }
   if (e.target.id === 'careerDifficulty' && PRO) {
     PRO.difficulty = Number(e.target.value);
     savePro();
@@ -380,6 +378,12 @@ $('#hubIn').onclick = (e) => {
   }
   if(teamCareer&&a==='formation'){
     PRO.shape=+b.dataset.i;savePro();renderHub();return;
+  }
+  if(a==='mentality'&&teamCareer&&careerPage==='players'){
+    const old=PRO.plan;
+    PRO.plan=planOf(+b.dataset.plan);
+    if(!savePro())PRO.plan=old;
+    renderHub();return;
   }
   if(a==='supply'||a==='heal'||a==='restoreFit'){
     supplyAction(a==='supply'?b.dataset.kind:a,a==='supply',sp);return;
