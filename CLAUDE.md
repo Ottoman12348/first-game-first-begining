@@ -22,7 +22,9 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - İki takımı da bilgisayara oynatmak için `S.demo=true` yap. Demo kapalıyken kontrol edilen oyuncu klavye bekler.
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
-## Oyunun şu anki durumu (2026-12-15)
+## Oyunun şu anki durumu (2026-12-16)
+
+- Oyuncu kariyerinin başındaki stüdyoda Oyuncu, Yüz ve Stil sekmeleri bulunur. 3D önizleme sürüklenerek veya ok tuşlarıyla döner. Oyuncu kariyeri kaydı ancak Kariyere başla ile oluşur.
 
 - Takım kariyerinde ücretsiz tedavi ve enerji paketleri üçer ürün verir. PRO.supplies kayıtla saklanır. En iyi 7 sakatları dışarıda bırakıp mevki ve kondisyonu hesaba katar.
 
@@ -37,15 +39,15 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 3D oyuncularda yüz, göz kırpma, saç ve bant aynı kafa hareketini takip eder. Takım kariyerinde ilk 7 ve yedekler kadro sahasından yönetilir. Maç sonrası kondisyon ve sakatlıklar kaydedilir.
 - Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette ücretsiz kit ve enerji içeceği bulunur.
 - Kulüp sekmesi kaldırıldı. Kariyer özeti ve sıfırlama Lig sekmesinde.
-- Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Vitrin 5,2 saniyede bir değişir.
+- Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Ana menü efektleri kapatılabilir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
 - Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
 - Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. Krampon, saç bandı ve bileklik kozmetiktir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
-- Menüde demo simülasyonu durur. Vitrinde 4 oyuncu, paketlerde yazısız görsel ve fiyat bulunur. Çekiliş oranları değişmedi.
+- Menüde demo simülasyonu durur. Kapak çizimi js/cover.png, logo js/wordmark.svg. Paketler görsel ve fiyat gösterir. Çekiliş oranları değişmedi.
 - Kadroda GLB içe aktarma kulüp ve forma numarasıyla IndexedDB içine kaydedilir. js/models.js önden ayakta duran modele oyun iskeletini uyarlar.
-- Ana menüde 10 kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
+- Santra’da 10 kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
@@ -219,3 +221,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Koşu, yan adım, vuruş, kayma, çalım ve kaleci pozlarını ortak iskelete taşıdım. Aksesuarın hızlanmayı değiştirmesini düzelttim. Dikişli top, falso, süreye bağlı iz ve daha sık tekrar örnekleri ekledim.
 - 2026-12-16, Codex: Giriş logosunu ve ana menüyü yeniledim. Santra’ya stadyum görüntüleri ile diziliş düğmesini, Hareket Okulu’na 10 uygulamalı ders ekledim.
 - 2026-12-16, Codex: İlk 7 tahtasına sağlık çubukları, oyuncu karşılaştırma ve geri alma ekledim. Sağlık malzemelerini açılabilen, stoklu paketlere dönüştürdüm.
+- 2026-12-16, Codex: Kulüp seçimini ve futbolcu stüdyosunu yeniledim. Sürükleyerek döndürme, isimli forma ve başlangıç özellikleri ekledim. Oyun rehberini güncelledim.

@@ -120,11 +120,19 @@
 <div id="hub" class="ov"><div class="hw" id="hubIn"></div></div>
 
 <div id="edit" class="ov" role="dialog" aria-modal="true" aria-labelledby="edTitle"><div class="ed">
- <div class="edl"><h2 id="edTitle">Oyuncu tasarımı</h2><canvas id="edCv" width="480" height="520"></canvas>
- <div id="edViews"><button data-view="0">Ön</button><button data-view="1.57">Yan</button><button data-view="3.14">Arka</button><button data-view="face">Yüz</button></div>
- <small id="edInfo"></small></div>
- <div class="edr"><label>Oyuncu adı<input id="edName" maxlength="12"></label><div id="edBody"></div></div>
- <div class="btns edb"><button id="edRnd">Rastgele</button><button id="edCancel">Vazgeç</button><button class="pri" id="edSave">Kaydet</button></div>
+ <header class="studioHeader"><div><small>OYUNCU KARİYERİ</small><h2 id="edTitle">Futbolcunu oluştur</h2></div><strong id="edClub"></strong></header>
+ <div class="edl">
+  <div class="podium"><canvas id="edCv" width="576" height="624" tabindex="0" aria-label="Futbolcu önizlemesi. Sürükleyerek veya yön tuşlarıyla çevir."></canvas>
+   <div id="edCaption"></div>
+  </div>
+  <div id="edViews"><button data-view="0">Ön</button><button data-view="1.57">Yan</button><button data-view="3.14">Arka</button><button data-view="face">Yüz</button></div>
+  <small id="edInfo"></small>
+ </div>
+ <div class="edr">
+  <div id="edTabs" role="group" aria-label="Futbolcu ayarları"><button data-panel="player">Oyuncu</button><button data-panel="faces">Yüz</button><button data-panel="style">Stil</button></div>
+  <div class="studioForm"><label id="edLabel">Forma adı<input id="edName" maxlength="12" autocomplete="off"></label><div id="edBody"></div></div>
+ </div>
+ <div class="btns edb"><button id="edCancel">Kulüp seçimine dön</button><button id="edRnd">Rastgele görünüm</button><button class="pri" id="edSave">Kariyere başla</button></div>
 </div></div>
 
 <div id="touch" class="ov">

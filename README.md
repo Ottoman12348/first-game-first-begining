@@ -6,7 +6,7 @@ Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css`
 
 ## İlk maç
 
-Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. Hızlı maçta takım, rakip, süre ve saha seçebilirsin. Kariyerin zorluk ayarı ayrıdır.
+Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekranında takım, rakip, süre ve saha seçebilirsin. **Hareketler** ile 10 özel hareketi sahada deneyebilirsin. Kariyerin zorluk ayarı ayrıdır.
 
 | Tuş | Top sendeyken | Savunmada |
 | --- | --- | --- |
@@ -33,25 +33,30 @@ Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın
 
 ## Kamera ve gol tekrarı
 
-**V** ile geniş yayın açısı ve alçak saha kenarı açısı arasında geçiş yap. Ana menüde **Görüntü ve ses** bölümünden uzaklığı ayarla.
+**V** ile geniş yayın açısı ve alçak saha kenarı açısı arasında geçiş yap. **Ayarlar → Görüntü** bölümünden uzaklığı ayarla. En ayrıntılı gölge ve görüntü için **Yüksek** seç. Oyun takılırsa **Otomatik** veya **Performans** seçeneğini dene.
 
 Gollü bir maçın sonuç ekranında golü seç ve **3D tekrar** düğmesine bas. Kamera düğmesi veya **V** ile şut, saha kenarı ve kale arkası açılarını değiştir. Vuruş anı otomatik yavaşlar. Zaman çubuğuyla istediğin anı bulabilir, **Esc** ile sonuçlara dönebilirsin. Tekrarlar sadece o maçın sonuç ekranında saklanır.
 
 ## Kadro ve saha
 
-Ana menüde **Takım kadroları** bölümünden bir kulüp seç. Aynı mevkide iki kart seçip **Kaydet** düğmesine bas. Hızlı maçta iki taraf da kendi kaydedilmiş dizilişini kullanır.
+**Santra → Dizilişi düzenle** bölümünden bir kulüp seç. Yer değiştirmesi için iki kart seçip **Kaydet** düğmesine bas. Hızlı maçta iki taraf da kendi kaydedilmiş dizilişini kullanır.
 
 **GLB model seç** düğmesi bir kartı seçince görünür. Ayakta, öne bakan, dokuları dosyanın içinde olan sıkıştırılmamış bir GLB kullan. Oyun modelin boyunu ayarlar ve kendi hareket iskeletini uygular. Farklı oranlar, kapalı kollar ve aksiyon pozları eklemlerde bozulma yapabilir. Model kendi kıyafetini korur. Model ayarı kulüp ve forma numarasına bağlıdır, yerel tarayıcıya hemen kaydedilir. **Kaldır** ile varsayılan görünüme dönebilirsin.
 
 Kadro portreleri ve hızlı maçtaki bazı yüzler klasöre eklenen beş PNG üzerinden çizilir. Çift tıklayarak açıldığında da çalışmaları için görseller js/faceAssets.js içine gömülüdür.
 
-Kariyerde **Kadroyu düzenle** düğmesine bas. Aynı mevkiden iki kartı seçerek veya birini diğerinin üzerine sürükleyerek yer değiştir. Dizilişini seç ve **Kaydet** düğmesine bas. Oyuncunun portresini **Yüzü düzenle** menüsünde değiştirebilirsin. Her kulüp kendi sabit formasını giyer.
+10 kulübün her biri kendi arması ve renkleriyle oynar. Maçlar gündüz **Sunrise Park** veya gece **Nova Arena** sahasında yapılır. Maç seslerinin kaynakları [AUDIO.md](AUDIO.md), kapak ve arma bilgileri [ART.md](ART.md) dosyasındadır.
 
-Hızlı maç ayarlarında Ayışığı Arena ve Hisar Park açıktır. Maç seslerinin kaynakları [AUDIO.md](AUDIO.md) dosyasındadır.
+## Kariyer
+
+- **Oyuncu kariyeri** başında kulübünü seç. Oyuncu, Yüz ve Stil sekmelerinde mevkini, adını ve görünümünü belirle. Modeli sürükleyerek çevirebilirsin. Sahada sadece kendi oyuncunu yönetirsin. Takım arkadaşından Q ile pas iste.
+- **Takım kariyerinde** ilk 7 ve yedekler arasında kartları seçerek ya da sürükleyerek oyuncu değiştir. Kaleciler kendi aralarında değişir. Kondisyonu ve özellikleri karşılaştır veya **En iyi 7** seçeneğini dene. **Kaydet** ile onayla.
+- **Market** bölümünde oyuncu kariyerinde ekipman, takım kariyerinde transfer, oyuncu paketleri ve sağlık paketleri bulunur. Paketi açtıktan sonra tedavi kitini sakat, enerji içeceğini yorgun futbolcuya uygula.
+- Yeni sezon 18 haftadır. Başlamış 8 takımlı sezonda puanlar korunur. Sonraki sezon 10 takımla başlar.
 
 ## Kayıtlar
 
-Tarayıcıda üç ayrı yuva var. Eski kayıt ilk yuvada kalır. Son işlemi geri almak için ana menüde **Önceki kayda dön** seçeneğini kullan. Yedek de aynı tarayıcıdadır. Tarayıcı verilerini silmek ikisini de silebilir. Dosyayı taşımak, başka profilden veya localhost üzerinden açmak farklı bir kayıt alanı gösterebilir. Git oyun kodunu saklar, kariyer verilerini saklamaz.
+Tarayıcıda üç ayrı yuva var. Eski kayıt ilk yuvada kalır. Son işlemi geri almak için **Ayarlar → Oyun** bölümünde kariyer türünü seçip **Önceki kayda dön** düğmesine bas. Yedek de aynı tarayıcıdadır. Tarayıcı verilerini silmek ikisini de silebilir. Dosyayı taşımak, başka profilden veya localhost üzerinden açmak farklı bir kayıt alanı gösterebilir. Git oyun kodunu saklar, kariyer verilerini saklamaz.
 
 ## Geliştirme
 
@@ -59,16 +64,16 @@ Dosyalar index.html sonundaki sırayla yüklenir. Klasik tarayıcı betiklerinin
 
 | js/ altındaki dosyalar | Sorumluluk |
 | --- | --- |
-| core, career, club | Sabitler, takım ve oyuncu üretimi, kayıt, lig, pazar ve hedefler |
-| match, ball, actions | Maç başlangıcı, top fiziği, pas ve şut |
+| core, career, club, crests | Sabitler, takım ve oyuncu üretimi, kayıt, lig, pazar ve hedefler |
+| match, ball, actions, specials | Maç başlangıcı, top fiziği, pas ve şut |
 | ai, simulation, tactics | Kararlar, hareket, zaman, taktik ve değişiklik |
-| world3d, stadium3d, squad3d | WebGL kamerası, saha ve tribünler, oyuncu modelleri ve animasyonlar |
+| world3d, stadium3d, squad3d, motion | WebGL kamerası, saha ve tribünler, oyuncu modelleri ve animasyonlar |
 | textures, pitch, players, hud, audio | Saha, karakter, arayüz ve ses |
-| hub, editor, results, replay, main | Kariyer ekranı, editör, sonuçlar, tekrar, girişler ve ana döngü |
+| lobby, hub, board, editor, results, replay, main | Kariyer ekranı, editör, sonuçlar, tekrar, girişler ve ana döngü |
 
 Windows'ta Python ve Chrome ile proje klasöründe çalıştırılabilecek testler geçici profil kullanır.
 
 - `python test.py` kısa maçlarla ekranları, kayıtları, saha hareketlerini ve sezon geçişini kontrol eder.
 - `python test.py --webgl` Chrome yazılım çizicisiyle 3D sahayı ve gol tekrarını da doğrular.
-- `python test.py --season` 14 adet üç dakikalık maçı hızlandırarak oynatır.
+- `python test.py --season` 18 adet üç dakikalık maçı hızlandırarak oynatır.
 - `python test.py --balance --season` bunlara 24 eşit kadrolu karşılaşma ekler. Sayılar rastgeleliğe bağlı değişir.

@@ -399,25 +399,50 @@ function makeWorld3D(canvas) {
     hud();
   }
   let studio;
-  function portrait(target,sp,kit,angle=0,close=false){
+  function portrait(target,sp,kit,angle=0,close=false,reuse=false){
     if(!studio){
       const room=new T.Scene();
-      room.background=new T.Color('#102941');
-      room.add(sky.clone(),sun.clone(),rim.clone());
-      studio={room, model:makeSquad3D({...env,scene:new T.Group()}),
-        camera:new T.PerspectiveCamera(30,1,.1,20)};
+      const fill=new T.HemisphereLight(0xfff7f3,0xaabbef,1.77);
+      const key=new T.DirectionalLight(0xfff4dc,2.45),edge=new T.DirectionalLight(0xb1eaff,3.5);
+      key.position.set(-3,5,5);edge.position.set(3,4,-4);
+      room.add(fill,key,edge);
+      const backdrop=paint(512,512,(c,w,h)=>{
+        const halo=c.createRadialGradient(260,221,8,260,221,338);
+        halo.addColorStop(0,'#2874a9');halo.addColorStop(.6,'#124172');halo.addColorStop(1,'#061835');
+        c.fillStyle=halo;c.fillRect(0,0,w,h);
+        c.strokeStyle='#b6efff1a';
+        for(let n=-3;n<14;n++){
+          c.beginPath();c.moveTo(n*56,-10);c.lineTo(n*56-214,520);c.stroke();
+        }
+        c.fillStyle='#7cefff0f';
+        for(let i of [50,480,521]){
+          c.beginPath();c.moveTo(i,0);c.lineTo(i+31,0);c.lineTo(i-180,h);c.lineTo(i-210,h);c.fill();
+        }
+        for(let i=0;i<3;i++){
+          c.beginPath();c.ellipse(256,464,172+i*24,21+i*5,0,0,2*PI);
+          c.strokeStyle=i?'#75faff4d':'#87f5ffc4';c.lineWidth=i?1:3;c.stroke();
+          if(!i){c.fillStyle='#65e8ff27';c.fill()}
+        }
+      });
+      studio={room,backdrop,plain:new T.Color('#102941'),
+        model:makeSquad3D({...env,scene:new T.Group()}),camera:new T.PerspectiveCamera(30,1,.1,20)};
     }
     const {room,model,camera:cam}=studio;
-    const actor=model.studioModel(sp,kit);
-    room.add(actor);
-    actor.rotation.y=angle;
+    // Sürükleme sırasında aynı iskeleti döndür. Yüz ve forma dokularını tekrar üretme.
+    if(!reuse||sp!==studio.source||kit!==studio.kit){
+      studio.actor=model.studioModel(sp,kit);
+      studio.source=sp;studio.kit=kit;room.add(studio.actor);
+    }
+    const stage=target.id==='edCv';
+    room.background=stage&&!close?studio.backdrop:studio.plain;
+    studio.actor.rotation.y=angle;
     const size=bodyOf(sp).sc;
     const y=(close?1.84+(visualShape(sp).leg-1)*.62:1.23)*size;
-    cam.position.set(0,y+.17,(close?2.72:5.35)*size);
+    cam.position.set(0,y+.17,(close?2.72:stage?5.65:5.35)*size);
     cam.lookAt(0,y,0);
     cam.aspect=target.width/target.height;
     cam.updateProjectionMatrix();
-    renderer.setSize(target.width,target.height,false);
+    if(canvas.width!==target.width||canvas.height!==target.height)renderer.setSize(target.width,target.height,false);
     width=height=0;
     renderer.shadowMap.enabled=false;
     renderer.render(room,cam);
