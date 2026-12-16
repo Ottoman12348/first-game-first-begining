@@ -19,6 +19,7 @@ for(const item of lessons){
  $('#trainSkill').click(); __sim(20);
  if(!S.lesson.waiting||S.clock>0)throw Error('skill wait '+item.id);
  $('#tryMove').click();__sim(60);
+ if(!S.T[0].pl[6].flare)throw Error('missing aura '+item.id);
  if(!S.lesson.hits||!CFG.mastered?.[item.id])throw Error('skill '+item.id);
  $('#resetMove').click();if(!S.lesson.waiting||S.lesson.hits)throw Error('retry');
  $('#exitMove').click();
@@ -46,6 +47,7 @@ if(KITS.length!==10||new Set(KITS.map(t=>t.badge)).size!==10||THORDER.length!==2
 for(let i=0;i<KITS.length;i++){
  board.querySelector('[data-team="'+i+'"]').click();
  if(new Set(draft.xi.map(j=>draft.squad[j].faceId).filter(n=>n!=null)).size<4)throw Error('faces');
+ if(![2,3,4].every(v=>draft.squad.some(p=>p.rar===v)))throw Error('quick rarity');
  if(draft.id!==i||board.querySelectorAll('[data-player]').length!==12)throw Error('club '+i);
 }
 const reserve=draft.xi.includes(7)?0:7;
@@ -96,6 +98,15 @@ for(const id of ['pass','drive','falso','chip','kesme','yaprak','super']){
  if(hits||at.turn<.99||at.back>.01||at.follow>.01||t<CONTACT)throw Error('contact '+id);
  tickStrike(p,.002); tickStrike(p,.02);
  if(hits!==1)throw Error('release '+id);
+}
+for(const tier of [0,1,2,3,4]){
+ const kicker={rar:tier},mate={rar:0};
+ flare(kicker,'falso');
+ if((auraPower(kicker,S.time)>0)!==(tier>=2)||auraPower(kicker,S.time+3)!==0)throw Error('flare '+tier);
+ if(tier<2)continue;
+ const ball={owner:null,last:kicker,ozel:'falso'};
+ if(ballAura(ball,S.time)!==tier||ballAura({...ball,owner:mate},S.time)!==0||
+    ballAura({ozel:'verkac',last:mate,intended:kicker},S.time)!==tier)throw Error('trail '+tier);
 }
 if(poseSample('kick',0,.325,.1,.04)!==0||poseSample('kick',0,.325,.9,.04)<.32)throw Error('timer');
 for(let n=0;n<128;n++){

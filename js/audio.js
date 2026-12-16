@@ -40,9 +40,19 @@ const SFX = {
     src.playbackRate.value = speed;
     const end = now + Math.min(duration, (clip.buffer.duration - clip.offset) / speed);
     gain.gain.setValueAtTime(volume / clip.peak, now);
-    gain.gain.setValueAtTime(volume / clip.peak, Math.max(now, end - 0.065));
+    if(key==='grass'){
+      // Hız düştükçe çime sürtünmenin tiz kısmı ve ses seviyesi birlikte azalır.
+      const surface=ac.createBiquadFilter();
+      surface.type='lowpass';
+      surface.frequency.setValueAtTime(5500,now);
+      surface.frequency.exponentialRampToValueAtTime(1120,end);
+      gain.gain.setValueAtTime(.73*volume/clip.peak,now+(end-now)*.35);
+      src.connect(surface);surface.connect(gain);
+    }else{
+      gain.gain.setValueAtTime(volume / clip.peak, Math.max(now, end - 0.065));
+      src.connect(gain);
+    }
     gain.gain.linearRampToValueAtTime(0, end);
-    src.connect(gain);
     gain.connect(this.o || this.m);
     if (this.rv && S?.th.bg === 'crowd') gain.connect(this.rv);
     src.start(now, clip.offset);

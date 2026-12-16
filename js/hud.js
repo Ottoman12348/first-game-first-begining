@@ -16,6 +16,15 @@ function drawPlayer(p) {
   const sx = SX(p.x),
     sy = SY(p.y);
   if (sx < -80 || sx > W + 80 || sy < -120 || sy > H + 80) return;
+  if(p.rar>=2){
+    const color=RAR[p.rar].c,k=auraPower(p,S.time),r=u*(1.42+k*.61);
+    ctx.save();
+    const glow=ctx.createRadialGradient(sx,sy-u,0,sx,sy-u,r);
+    glow.addColorStop(0,color);glow.addColorStop(1,color+'00');
+    ctx.fillStyle=glow;ctx.fillRect(sx-r,sy-u-r,2*r,2*r);
+    ctx.strokeStyle=color;ctx.lineWidth=2+k*2;ctx.beginPath();
+    ctx.ellipse(sx,sy,r*.59,r*.59*TILT,0,0,PI*2);ctx.stroke();ctx.restore();
+  }
   const kit = p.t.kit,
     jc = p.gk ? kit.gk : kit.c1,
     sec = p.gk ? '#18221c' : kit.c2;
@@ -46,28 +55,6 @@ function drawPlayer(p) {
     ctx.ellipse(sx, sy, u * 0.62, u * 0.62 * TILT, 0, 0, PI * 2);
     ctx.stroke();
     ctx.restore();
-  }
-  if (p.rar >= 2) {
-    const rc = RAR[p.rar].c;
-    ctx.save();
-    if (p.rar >= 3) {
-      const pr = 1 + 0.12 * Math.sin(S.time * 4 + p.ph),
-        g = ctx.createRadialGradient(sx, sy, 0, sx, sy, u * 0.95 * pr);
-      g.addColorStop(0, rc + '88');
-      g.addColorStop(1, rc + '00');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, u * 0.95 * pr, u * 0.95 * pr * TILT, 0, 0, PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = rc;
-    ctx.globalAlpha = 0.75;
-    ctx.lineWidth = Math.max(1.5, u * 0.05);
-    ctx.beginPath();
-    ctx.ellipse(sx, sy, u * 0.5, u * 0.5 * TILT, 0, 0, PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    if (p.rar === 4 && Math.random() < 0.06) spark(p.x + R(-0.4, 0.4), p.y, R(0.4, 2), rc);
   }
   // duruş: koşu döngüsü, eğilme, vuruş, sevinç, kaleci duruşu ve uçuşu
   const spr = p.sprintBlend;
@@ -331,13 +318,14 @@ function drawTrail() {
     T = b.trail;
   if (T.length < 2) return;
   const u = cam.ppm,
-    c = b.special === 'roket' ? '255,120,30' : b.special === 'sihir' ? '63,224,255' : '255,255,255';
+    tier=ballAura(b,S.time),
+    c = tier>=2?RAR[tier].c.slice(1).match(/../g).map(s=>parseInt(s,16)).join(','):b.special === 'roket' ? '255,120,30' : b.special === 'sihir' ? '63,224,255' : '255,255,255';
   ctx.lineCap = 'round';
   for (let i = 1; i < T.length; i++) {
     const a = i / T.length,
       p = P3(T[i - 1].x, T[i - 1].y, T[i - 1].z),
       q = P3(T[i].x, T[i].y, T[i].z);
-    ctx.strokeStyle = `rgba(${c},${a * (b.special ? 0.8 : 0.35)})`;
+    ctx.strokeStyle = `rgba(${c},${a * (tier>=2||b.special ? 0.8 : 0.35)})`;
     ctx.lineWidth = Math.max(1, u * 0.3 * a * (b.special ? 1.6 : 1));
     ctx.beginPath();
     ctx.moveTo(p[0], p[1]);

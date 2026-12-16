@@ -71,11 +71,19 @@ function poseFootballer(r, hero, S) {
   const throwing = !hero && p.thr>0 ? 1-p.thr/.45 : 0;
   const cheers = !hero && S.phase==='goal' && S.goalBy?.t===p.t;
   const celebrating = cheers && p===S.goalBy;
+  const age=cheers?3.6-S.stT:0, style=celebrating?S.celebration:-1;
+  const joy=ease(win(age,.36,.98)), finish=ease(win(age,1.05,1.59));
+  const knee=style===1?finish:0, beat=Math.sin(age*10);
+  const leap=style===2?Math.sin(PI*win(age,1.41,2.06)):0;
+  const spin=style===3?ease(win(age,1.16,2.12)):0;
+  const dance=style===4?finish:0;
   const jump = hero?0:gk.lift+Math.sin(headU*PI)*.55+
-    (p.hop>0?Math.sin((p.hop/.55)*PI)*.45:0)+(cheers?Math.abs(Math.sin(time*6+p.i))*.36:0);
+    (p.hop>0?Math.sin((p.hop/.55)*PI)*.45:0)+
+    (cheers&&!celebrating?joy*Math.max(0,Math.sin(age*7+p.i))*.3:leap*.7+Math.abs(beat)*dance*.09);
   const x=hero?FW/2:p.x,z=hero?FH/2:p.y;
   base.position.set(x,jump,z);
   base.rotation.y=hero?-.32+.11*Math.sin(time*.82):PI/2-p.bodyAngle;
+  base.rotation.y+=PI*2*spin+.29*dance*beat;
   // Basan diz hafifçe kırılır. İleri uzanan bacak ve havadaki topuk gövdeyi yükseltir.
   const bounce=mv*((.062+.03*sprint)*cycle*cycle-.039);
   const standing = .1+2*leg+bounce-.04*action.amount-.078*crouch-.058*ready;
@@ -94,6 +102,12 @@ function poseFootballer(r, hero, S) {
     hero?.15*Math.sin(time*.93):CL(Math.sin(p.bodyAngle-p.ang),-.52,.52)+cycle*mv*.11-.28*action.turn,
     hero?-.064:-.14*lean-.16*gk.side*gk.dive
   );
+  if(celebrating){
+    hips.position.y=LE(hips.position.y,leg+.086,knee);
+    torso.rotation.x-=.34*knee+.18*leap;
+    torso.rotation.z+=.17*beat*dance+(style===0?.21*joy*Math.sin(age*5):0);
+    head.rotation.x-=.18*joy;
+  }
   if(eyes.blink){
     const t=(time+p.i*.61)%4.2;
     eyes.blink.value=p.studio?0:Math.max(0,1-Math.abs(t-.16)/.085);
@@ -190,9 +204,38 @@ function poseFootballer(r, hero, S) {
       arm.rotation.z=s*.09;
       elbow.rotation.x=-.35*(1-toss);
     }
-    if(cheers) {
-      arm.rotation.z=s*(celebrating?1.69+.05*Math.sin(time*7):2.46);
-      arm.rotation.x=0;elbow.rotation.x=-.15;
+    if(slide&&p.powerSlide){
+      thigh.rotation.x-=.28*slide;
+      arm.rotation.z+=s*.53*slide;
+      shoe.rotation.y+=s*.51*slide;
+    }
+    if(cheers){
+      let reach=2.32+.31*Math.sin(age*7+p.i+s),forward=0,bend=-.26;
+      if(celebrating){
+        // Uçak, diz kayışı, yumruk, dönüş ve ritmik dans.
+        if(style===0)reach=1.55+.07*Math.cos(age*5);
+        if(style===1){
+          thigh.rotation.x=LE(thigh.rotation.x,-.12,knee);
+          shin.rotation.x=LE(shin.rotation.x,1.72,knee);
+          shoe.rotation.x=LE(shoe.rotation.x,-.19,knee);
+          reach=1.52+.62*knee;forward=.38*knee;
+        }
+        if(style===2){
+          reach=s>0?1.29+1.03*finish:.63;
+          forward=s>0?.38*leap:0;
+          bend=s>0?-1.3+1.14*leap:-.8;
+          thigh.rotation.x-=leap*(s>0?1.16:.35);shin.rotation.x+=leap*.85;
+        }
+        if(style===3){reach=1.47+spin*1.05;forward=-.36}
+        if(style===4){
+          reach=1.03+s*beat*.51;forward=-.76-.35*beat*s;
+          bend=-1.32;
+          thigh.rotation.z+=s*.27*dance;
+        }
+      }
+      arm.rotation.z=LE(arm.rotation.z,s*reach,joy);
+      arm.rotation.x=LE(arm.rotation.x,forward,joy);
+      elbow.rotation.x=LE(elbow.rotation.x,bend,joy);
     }
   }
   shadow.position.set(x,.016,z);

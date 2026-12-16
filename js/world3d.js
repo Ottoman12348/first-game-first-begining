@@ -145,6 +145,7 @@ function makeWorld3D(canvas) {
   sun.shadow.normalBias=.022;
   sun.target.position.set(FW/2,0,FH/2);
   scene.add(sky,sun,sun.target,rim);
+  const updateAuras=createAuras(env);
   const stadium = makeStadium3D(env),
     squad = makeSquad3D(env);
   let width = 0,
@@ -169,7 +170,10 @@ function makeWorld3D(canvas) {
   }));
   trail.frustumCulled=false;
   const normal=new V(),eye=new V();
-  function updateTrail(t,b,reset){
+  const trailInk=new T.Color();
+  function updateTrail(t,b,reset,tier){
+    const lit=tier>=2;
+    if(lit)trailInk.set(RAR[tier].c);
     if(reset || b.owner || t<points[0]?.t || t-points[0]?.t>life) points.length=0;
     if(!b.owner && points[0]?.t!==t){
       const pt=points.length===capacity?points.pop():{v:new V()};
@@ -183,14 +187,15 @@ function makeWorld3D(canvas) {
       const cur=points[i],a=points[Math.max(0,i-1)],end=points[Math.min(points.length-1,i+1)];
       normal.subVectors(a.v,end.v);
       const speed=normal.length()/(a.t-end.t);
-      if(speed>88||speed<12)break;
+      if(speed>88||speed<(lit?4:12))break;
       normal.cross(eye.subVectors(camera.position,cur.v)).normalize();
-      const f=1-(t-cur.t)/life, strength=ease(win(speed,12,28));
-      normal.multiplyScalar(.157*f*strength);
+      const f=1-(t-cur.t)/life, strength=lit?.9:ease(win(speed,12,28));
+      normal.multiplyScalar((lit?.27:.157)*f*strength);
       for(let side=0;side<2;side++){
         const s=side?1:-1;
         coords.setXYZ(i*2+side,cur.v.x+s*normal.x,cur.v.y+s*normal.y,cur.v.z+s*normal.z);
-        alpha.setXYZW(i*2+side,.91,.96,1,.38*f*f*strength);
+        if(lit)alpha.setXYZW(i*2+side,trailInk.r,trailInk.g,trailInk.b,.97*f);
+        else alpha.setXYZW(i*2+side,.91,.96,1,.38*f*f*strength);
       }
       count++;
     }
@@ -299,9 +304,11 @@ function makeWorld3D(canvas) {
       const g = S.goalBy;
       const t = 2.65 - S.stT;
       // Golcünün köşeye doğru koşusunu sabit hızla yay çizerek izle.
-      const angle = (g.y < FH / 2 ? -1 : 1) * (1.33 + 0.27 * t * g.t.dir);
-      pos.set(g.x + Math.cos(angle) * 4.7, 1.22 + t * 0.44, g.y + Math.sin(angle) * 4.7);
-      focus.set(g.x, 1.24, g.y);
+      const angle = S.celebrateSide * (1.33 + .24*t*g.t.dir);
+      const lift=S.celebration===1?-.25:S.celebration===2?.28:0;
+      const distance=S.celebration===2?5.65:5.1;
+      pos.set(g.x+Math.cos(angle)*distance,1.22+t*.4+lift,g.y+Math.sin(angle)*distance);
+      focus.set(g.x,1.24+lift,g.y);
       // Yakın planda kamera kale içinden bakmasın.
       if (pos.x < 0 || pos.x > FW) pos.set(g.x + g.t.dir * -1.8, 1.9, g.y + 4.7);
     } else {
@@ -323,7 +330,9 @@ function makeWorld3D(canvas) {
     }
     stadium.update(S, pos.z < FH + 2 && focus.z > pos.z - 8,shadows);
     camera.position.copy(pos);
-    updateTrail(S.time,b,show||reset);
+    const tier=film?b.aura:ballAura(b,S.time);
+    updateAuras(S,show,tier);
+    updateTrail(S.time,b,show||reset,tier);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

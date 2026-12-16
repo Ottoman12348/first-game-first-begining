@@ -42,7 +42,8 @@ const menuMusic=(()=>{
    const c=SFX.ac;
    if(!c)return;
    const t=c.currentTime;
-   if(!$('#menu').classList.contains('on')||SFX.mute||CFG.music===false||document.hidden){
+   const inLobby=$('#menu').classList.contains('on')||$('#hub').classList.contains('on');
+   if(!inLobby||$('#reward[open]')||SFX.mute||CFG.music===false||document.hidden){
      if(bus){
        const old=bus;bus=null;clearInterval(timer);
        old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.055);
@@ -59,7 +60,9 @@ const menuMusic=(()=>{
 $('#music').checked=CFG.music!==false;
 $('#music').onchange=e=>{CFG.music=e.target.checked;save();menuMusic.sync()};
 document.addEventListener('visibilitychange',menuMusic.sync);
-new MutationObserver(menuMusic.sync).observe($('#menu'),{attributeFilter:['class']});
+const audioScreens=new MutationObserver(menuMusic.sync);
+for(const id of ['#menu','#hub'])audioScreens.observe($(id),{attributeFilter:['class']});
+audioScreens.observe($('#hubIn'),{childList:true,subtree:true,attributeFilter:['open']});
 function unlockAudio(){
  SFX.init();
  if(SFX.ac?.state==='suspended')SFX.ac.resume().catch(()=>{});

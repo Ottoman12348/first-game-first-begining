@@ -750,7 +750,13 @@ function celebratePlan(t) {
   const g = S.goalBy;
   for (const p of t.pl) {
     if (S.phase === 'goal' && g && g.t === t) {
-      if (p === g) seekTo(p, oppGoalX(t) - t.dir * 6, p.y < FH / 2 ? 4 : FH - 4, 1);
+      if (p === g){
+        const elapsed=3.6-S.stT;
+        const speed=S.celebration===0?1:
+          1-ease(win(elapsed,1.17,S.celebration===1?2.55:1.83));
+        seekTo(p,oppGoalX(t)-t.dir*6,S.celebrateSide===-1?4:FH-4,1);
+        p.dvx*=speed;p.dvy*=speed;
+      }
       else seekTo(p, g.x - t.dir * 1.6 + ((p.i % 3) - 1) * 1.4, g.y + (p.i % 2 ? 1.3 : -1.3), 1.15);
     } else {
       const w = toW(t, Math.min(p.f.a, 0.45), p.f.b);

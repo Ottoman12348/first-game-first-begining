@@ -712,6 +712,9 @@ function goalScored(st) {
   if (b.shotBy === st) st.st.isa++;
   b.shotBy = null;
   S.goalBy = last && last.t === st ? last : null;
+  // Her maçın ilk sevinci farklı olabilir. Sonraki gollerde aynı hareket tekrarlanmaz.
+  S.celebration=S.celebration==null?Math.floor(Math.random()*5):(S.celebration+1)%5;
+  S.celebrateSide=S.goalBy?.y<FH/2?-1:1;
   S.kickT = other(st);
   if (S.goalBy) {
     S.goalBy.ms.g++;

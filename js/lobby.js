@@ -97,6 +97,7 @@ function startLesson(item){
   S.phase='live';S.rest=null;S.banners.length=0;
   const a=S.T[0],p=a.pl[6],b=S.ball;
   // İlk topu ve iki pas seçeneğini derse uygun konumda hazırla.
+  p.rar=MOVES[item.id]?3:['kapan','kesme','verkac'].includes(item.id)?2:4;
   const cross=item.id==='kesme';
   p.x=FW-(cross?16:item.id==='yaprak'?28:22);
   p.y=FH/2+(cross?21:item.id==='falso'?10:0);

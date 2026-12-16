@@ -384,6 +384,7 @@ const superReady = (p) => hasOzel(p, 'super') && ozelLeft(p, 'super') <= 0;
    Bu sırada top kaptırılırsa şut iptal olur, bekleme süresi harcanmaz. */
 const SUPER_WIND = 0.55;
 function startSuper(p) {
+  flare(p,'super',SUPER_WIND+.24);
   p.superWind = SUPER_WIND;
   p.charge = p.pch = 0;
 }
