@@ -13,7 +13,7 @@ const wasMute=!!CFG.mute;
 $('#menuSound').click();if(!!CFG.mute===wasMute)throw Error('sound');$('#menuSound').click();
 SFX.play=SFX.init=()=>{};
 $('#learn').click();
-if(!academy.open||$('#lessons').children.length!==10)throw Error('school');
+if(!academy.open||$('#lessons').children.length!==11)throw Error('school');
 for(const item of lessons){
  $('#lessons [data-lesson="'+item.id+'"]').click();
  $('#trainSkill').click(); __sim(20);
@@ -59,6 +59,20 @@ function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]'
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
 // Topun serbest kaldığı an ve temas karesi her tipte aynı zaman çizelgesini izler.
 newMatch('quick');
+{
+ const p=S.T[0].pl[3],q=S.T[1].pl[3],b=S.ball;
+ const play=SFX.play,hits=[];
+ SFX.play=k=>hits.push(k);
+ S.phase='live';
+ for(const owner of [null,q]){
+   hits.length=0;p.dragT=0;
+   Object.assign(b,{owner,last:q,x:p.x+.65,y:p.y,z:0,special:null});
+   startSlide(p,1,0,false);
+   for(let i=0;i<25;i++)slideHit(p);
+   if(hits.join()!==(owner?'slide,tackle':'slide,pass'))throw Error('slide contact '+hits);
+ }
+ SFX.play=play;
+}
 for(const key of ['KeyD','KeyW','KeyE','KeyS']){
  const p=S.T[0].pl[4];
  S.phase='live'; S.ctrl=p; S.ball.owner=p; p.fx=1;p.fy=0;

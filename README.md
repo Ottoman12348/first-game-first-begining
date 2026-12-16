@@ -6,7 +6,7 @@ Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css`
 
 ## İlk maç
 
-Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekranında takım, rakip, süre ve saha seçebilirsin. **Hareketler** ile 10 özel hareketi sahada deneyebilirsin. Kariyerin zorluk ayarı ayrıdır.
+Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekranında takım, rakip, süre ve saha seçebilirsin. **Hareketler** ile 11 hareketi sahada deneyebilirsin. Kariyerin zorluk ayarı ayrıdır.
 
 | Tuş | Top sendeyken | Savunmada |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekra
 | Shift | Depar | Depar |
 | D | Yerden pas, arkadaşa gider | Basılı tutarak pres, rakibe 2 m'den yakınken ayak uzatma. Top havada gelirken kafayla pas |
 | E | Orta: havadan arkadaşa iner | |
+| B | | Kapan özel kayışı. Yön vermezsen yakındaki topa yönelir. 12 saniyede yenilenir. |
 | S | Şut. Top havada gelirken kafa vuruşu, tam yukarıdan düşen topta vole | Kayarak müdahale. Top havada gelirken kafa vuruşu |
 | A | Özel şut: bir kez bas, oyuncu hazırlanıp %60 daha hızlı vurur. 25 saniyede bir | |
 | W | Havadan pas: top alçak bir kavisle arkadaşın ayağına iner | |
@@ -25,7 +26,7 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekra
 | Boşluk | Yönlü çalım | |
 | Z / X / R | Makas / rulet / ters köşe çalımı (basılı yan tuş çıkış tarafını seçer) | |
 | Q | | Oyuncu değiştir: topa en yakın oyuncuya geçer. Savunmada bu kendiliğinden de olur |
-| P / Esc | Mola ve taktik | Mola ve taktik |
+| P / Esc | Mola | Mola |
 | M | Ses | Ses |
 | V | Yan kamera değiştir | Yan kamera değiştir |
 

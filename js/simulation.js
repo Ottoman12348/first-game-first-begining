@@ -186,7 +186,13 @@ function human(p, dt) {
       p.airQ = { kind: PR.KeyS ? 'shot' : 'pass', until: S.time + 1.6, aim: n > 0.15 ? { x: ix / n, y: iy / n } : null };
     else if (p.airQ && !p.airQ.auto && n > 0.15) p.airQ.aim = { x: ix / n, y: iy / n };
     if (p.airQ && air && p.head <= 0 && air.t < 0.18 && air.z > 1.25) p.head = 0.35;
-    if (air && (PR.KeyS || PR.KeyD)) {
+    if (PR.KeyB && S.phase==='live' && b.owner?.t!==p.t && b.z<.7 && ozelCan(p,'kapan')) {
+      const d=HY(b.x-p.x,b.y-p.y);
+      const aim=d>.15 && d<6.5 && n<.15;
+      p.airQ=null;
+      ozelUse(p,'kapan');
+      startSlide(p,aim?(b.x-p.x)/d:dx,aim?(b.y-p.y)/d:dy,true,true);
+    } else if (air && (PR.KeyS || PR.KeyD)) {
       // Sıraya alındı: kayma ya da ayak uzatma yok.
     } else if (PR.KeyS) startSlide(p, dx, dy, true);
     // D: rakip 2 m'den yakınsa ayağını uzatıp topa müdahale eder.
@@ -240,10 +246,10 @@ function nearestMate(c, withSelf) {
 
 /* ---------- müdahaleler ---------- */
 /* Kayarak müdahale. assist: insan oyuncu topa aşağı yukarı doğru kayıyorsa yön topun 0,2 sn sonraki yerine düzeltilir. */
-function startSlide(p, dx, dy, assist) {
+function startSlide(p, dx, dy, assist, power=false) {
   const b = S.ball;
   // Koşarak giren oyuncu daha uzağa kayar; ıslak zeminde de kayma uzar. Savunma puanı yüksek oyuncu daha hızlı kayar.
-  const sv = Math.max(10, HY(p.vx, p.vy) + 4.5) * Math.sqrt(S.th.slip || 1) * (0.85 + 0.3 * p.def);
+  const sv = (power?1.38:1)*Math.max(10, HY(p.vx, p.vy) + 4.5) * Math.sqrt(S.th.slip || 1) * (0.85 + 0.3 * p.def);
   if (assist && (b.owner ? b.owner.t !== p.t : b.z < 0.6)) {
     // Ayağın topa varacağı ana göre topun o anki yerine nişan alır.
     const o = b.owner,
@@ -262,6 +268,8 @@ function startSlide(p, dx, dy, assist) {
       dy = (ty - p.y) / d;
     }
   }
+  p.powerSlide=power;
+  p.slideHit=false;
   p.sv = sv;
   p.slide = 0.45;
   p.sdx = dx;
@@ -351,10 +359,11 @@ function fallDown(q, ax, ay) {
    düştükten sonra hakem düdüğü çalar (S.foul). Savunma puanı yüksek oyuncunun ayağı topa daha kolay ulaşır. */
 function slideHit(p) {
   const b = S.ball;
-  if (b.owner === p || p.slideFoul) return;
+  // Aynı ayak sürüklediği topu her fizik adımında yeniden pas olarak göndermesin.
+  if (b.owner === p || p.slideFoul || p.slideHit || b.last?.dragT>0) return;
   const fx = p.x + p.sdx * 0.65,
     fy = p.y + p.sdy * 0.65,
-    reachB = 0.65 + 0.35 * p.def,
+    reachB = (p.powerSlide?.88:.65) + 0.35 * p.def,
     db = HY(b.x - fx, b.y - fy);
   if (b.owner && b.owner.t !== p.t) {
     const q = b.owner;
@@ -547,7 +556,6 @@ function movePlayer(p, dt) {
     p.vy *= Math.pow(0.05, dt);
     fixed = true;
   } else if (p.slide > 0) {
-    if (p.slide >= 0.45) p.slideHit = false;
     p.slide -= dt;
     // Kayış hızla başlar, çimde sürtünerek yavaşlar.
     const k = 0.25 + 0.75 * (Math.max(0, p.slide) / 0.45) ** 1.5;
@@ -557,7 +565,7 @@ function movePlayer(p, dt) {
     // Topa değmeyen kayış daha uzun toparlanma ister.
     if (p.slide <= 0) {
       // Topu temiz alan oyuncu çabuk kalkar (top önünde bekliyor).
-      p.rec = p.slideHit ? 0.15 : 0.7;
+      p.rec = p.slideHit ? (p.powerSlide?.06:.15) : .7;
       dust(p.x, p.y, 3);
     }
     fixed = true;

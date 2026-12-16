@@ -24,13 +24,15 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-16)
 
+- B ile Kapan özel kayışı 12 saniyede yenilenir. Menü müziği ilk etkileşimde başlar. CC0 sesler ve kesitleri AUDIO.md içinde.
+
 - Santra taktiği CFG.lineups, takım kariyeri taktiği PRO.plan ile saklanır. Sağlık paketleri marketten açılır, ürünler Kadro ekranında kullanılır.
 
 - Oyuncu kariyerinin başındaki stüdyoda Oyuncu, Yüz ve Stil sekmeleri bulunur. 3D önizleme sürüklenerek veya ok tuşlarıyla döner. Oyuncu kariyeri kaydı ancak Kariyere başla ile oluşur.
 
 - Takım kariyerinde ücretsiz tedavi ve enerji paketleri üçer ürün verir. PRO.supplies kayıtla saklanır. En iyi 7 sakatları dışarıda bırakıp mevki ve kondisyonu hesaba katar.
 
-- Ana menüden Hareketler ile 10 ders açılır. Ayarlanan tuşla veya ekran düğmesiyle dene. İlerleme ayarlara kaydedilir. Santra’da takım, saha ve ilk 7 seçilir.
+- Ana menüden Hareketler ile 11 ders açılır. Ayarlanan tuşla veya ekran düğmesiyle dene. İlerleme ayarlara kaydedilir. Santra’da takım, saha ve ilk 7 seçilir.
 
 - Uyluk, diz, krampon, omuz ve dirsek hareketleri js/motion.js içinde. Vuruş animasyonu strike ile aynı temas süresini kullanıyor. 3D tekrarlar özel hareketleri ve topun falsosunu da saklıyor.
 
@@ -226,3 +228,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Kulüp seçimini ve futbolcu stüdyosunu yeniledim. Sürükleyerek döndürme, isimli forma ve başlangıç özellikleri ekledim. Oyun rehberini güncelledim.
 - 2026-12-16, Codex: Güç toplanan pas ve şutlarda tuşun bırakıldığı pozu korudum. Tekrarda temas süresi ile vuruş stili aynı kareden alınıyor.
 - 2026-12-16, Codex: Taktiği moladan kadro ve diziliş ekranlarına taşıdım. Marketin oyuncu listesini kaldırdım. Sağlık ürünleri kadro kartından kullanılıyor.
+- 2026-12-16, Codex: Kayış başına tek top teması sağladım. Kapan kayışı ve dersi, özgün menü müziği, düğme sesi, çim ve gol kayıtlarını ekledim.
