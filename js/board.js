@@ -42,64 +42,116 @@ function openBoard() {
   board.showModal();
   renderBoard();
 }
-function boardCard(j, slot = -1) {
-  const p = draft.squad[j],
-    pos = slot < 0 ? null : shapes[draft.shape][slot];
-  const active = draft.selected === j;
-  const match = draft.selected !== null && (draft.id==null?eligiblePair(draft.squad[draft.selected],p):draft.squad[draft.selected].pos === p.pos);
-  const where = pos ? 'left:' + pos[1] * 100 + '%;top:' + (91 - pos[0] * 120) + '%;' : '';
-  return `<button class="footballer ${active ? 'chosen' : match ? 'possible' : ''}" draggable="true" data-player="${j}" style="${where}--rim:${RAR[p.rar].c};--club:${draft.kit.c1}" title="${esc(p.name)} · ${tyName(p)}">
- <span>${p.pos} <strong>${ovr(p)}</strong></span>${porHTML('r' + j, 66, 60, 'h')}<b>${esc(p.name)}${draft.id==null?' · '+(unavailable(p)?'✚':readiness(p)+'%'):''}</b></button>`;
+// Tahta ve kariyer sayfası aynı yedi konumu gösterir.
+const lineupPositions=[
+ [[50,87],[24,64],[76,64],[16,33],[50,39],[84,33],[50,12]],
+ [[50,87],[24,65],[76,65],[16,17],[50,43],[84,17],[50,12]],
+ [[50,87],[16,62],[84,62],[30,36],[50,62],[70,36],[50,12]]
+];
+function boardCanSwap(a,b){
+  const {squad,xi,id}=draft;
+  if(a==null||a===b||!squad[a]||!squad[b]||(!xi.includes(a)&&!xi.includes(b)))return false;
+  if(id!=null)return squad[a].pos===squad[b].pos;
+  return eligiblePair(squad[a],squad[b])&&!(xi.includes(a)&&unavailable(squad[b]))&&!(xi.includes(b)&&unavailable(squad[a]));
 }
-function renderBoard(message = '') {
-  const { xi, selected, shape } = draft;
-  const p = draft.squad[selected];
-  const tabs=draft.id==null?'':`<nav class="clubTabs">${KITS.map((k,i)=>`<button class="mini" data-team="${i}" aria-pressed="${i===draft.id}">${kitHtml(k)}</button>`).join('')}</nav>`;
-  board.innerHTML = tabs+`<header><b>${draft.kit.ad} · İlk 7</b><span>Güç ${rosterOvr(xiOf(draft.squad, xi))}</span><button class="mini" data-cmd="cancel">Vazgeç</button><button class="mini y" data-cmd="save">Kaydet</button></header>
- <div class="squadBody"><section><div class="formationTabs">${['2–3–1', '2–1–3', '3–2–1'].map((n, i) => `<button class="mini ${shape === i ? 'y' : ''}" data-shape="${i}">${n}</button>`).join('')}<button class="mini" data-cmd="auto">En iyi 7</button></div>
- <div class="turf"><i></i>${xi.map((j, k) => boardCard(j, k)).join('')}</div></section>
- <aside><b>YEDEKLER</b><p role="status">${message || (p ? esc(p.name) + ' · ' + tyName(p) + (draft.id==null?' · '+healthLabel(p):' · Aynı mevkiden bir kart seç.') : 'İki kart seç veya sürükle. '+(draft.id==null?'Kaleciler kendi aralarında değişir.':'Mevkileri aynı olmalı.'))}</p>
- <div class="reserveGrid">${draft.squad.map((_, j) => (xi.includes(j) ? '' : boardCard(j))).join('')}</div>
- ${
-   p
-     ? `<h3>${esc(p.name)} · ${ovr(p)}</h3>${statKeys(p.pos === 'KL')
-         .map(
-           (k) =>
-             `<div class="measure">${STATDEF[k]}<meter max="100" value="${p.st[k]}"></meter>${p.st[k]}</div>`,
-         )
-         .join('')}`
-     : ''
- }</aside></div>`;
-  modelControls(p);
-  for(const c of board.querySelectorAll('canvas.por')){
-    const sp=draft.squad[+c.dataset.s.slice(1)];
-    porDraw(c,sp,draft.kit);
-  }
+// Atama puanında kondisyon ve asıl mevki de hesaba katılır. Her futbolcu yalnızca bir kez seçilir.
+function bestAvailable(squad){
+  const best=new Array(128);
+  best[0]={score:0,xi:[]};
+  squad.forEach((sp,j)=>{
+    if(unavailable(sp))return;
+    const base=ovr(sp)-(100-readiness(sp))*.29;
+    for(let mask=126;mask>=0;mask--){
+      const prev=best[mask];
+      if(!prev)continue;
+      for(let i=0;i<7;i++){
+        const slot=1<<i;
+        if((mask&slot)||((i===0)!==(sp.pos==='KL')))continue;
+        const score=prev.score+base+(sp.pos===SLOTPOS[i]?8:0);
+        if(score<=(best[mask|slot]?.score??-Infinity))continue;
+        const xi=prev.xi.slice();xi[i]=j;
+        best[mask|slot]={score,xi};
+      }
+    }
+  });
+  return best[127]?.xi;
 }
-function swapCards(a, b) {
-  const xi = draft.xi;
-  if (a === b) {
-    draft.selected = null;
-    renderBoard();
-    return;
-  }
-  if(draft.id==null&&((xi.includes(a)&&unavailable(draft.squad[b]))||(xi.includes(b)&&unavailable(draft.squad[a])))){
-    draft.selected=null;renderBoard('Sakat oyuncu sahaya giremez.');return;
-  }
-  if ((draft.id==null?!eligiblePair(draft.squad[a],draft.squad[b]):draft.squad[a].pos !== draft.squad[b].pos) || (!xi.includes(a) && !xi.includes(b))) {
-    draft.selected = b;
-    renderBoard('Kalecileri kendi aralarında değiştir. En az bir kart sahada olmalı.');
-    return;
-  }
-  draft.dirty=true;
-  draft.xi = xi.map((j) => (j === a ? b : j === b ? a : j));
-  draft.selected = null;
-  renderBoard('Kadro değişti. Onaylamak için Kaydet düğmesine bas.');
+function boardCard(j,slot=-1){
+  const sp=draft.squad[j],point=lineupPositions[draft.shape][slot];
+  const where=point?`left:${point[0]}%;top:${point[1]}%;`:'';
+  const fit=readiness(sp),hurt=unavailable(sp);
+  const status=hurt?'✚ '+sp.injury+' maç':'%'+fit;
+  return `<button class="footballer ${boardCanSwap(draft.selected,j)?'possible':''}" data-player="${j}" draggable="true"
+    aria-pressed="${draft.selected===j}" title="${esc(sp.name)} · ${tyName(sp)} · ${healthLabel(sp)}"
+    style="${where}--club:${draft.kit.c1};--rim:${RAR[sp.rar].c};--fit:${fit}%;--bar:${hurt?'#ff867b':fit<65?'#ffcd54':'#50f4bc'}">
+    <span>${sp.pos} <strong>${ovr(sp)}</strong></span>
+    ${porHTML('r'+j,68,68,'h')}<b>${esc(sp.name)}</b>
+    <small>${hurt?'':'<i></i>'}${status}</small></button>`;
+}
+function playerReport(sp,other){
+ const pair=!!other;
+ return `<div class="compareTitle"><b>${esc(sp.name)} · ${ovr(sp)}</b>
+  <span>${pair?'↔ '+esc(other.name)+' · '+ovr(other):tyName(sp)}</span></div>
+  <div class="comparison">${statKeys(sp.pos==='KL').map(key=>{
+    const v=sp.st[key],d=pair?other.st[key]-v:0;
+    return `<span>${STATDEF[key]} <b>${v}</b>${pair?`<em class="${d<0?'minus':''}">${d>0?'+':''}${d}</em>`:''}
+      <i style="--rating:${v}%"></i></span>`;
+  }).join('')}</div>`;
+}
+function renderBoard(message=''){
+ const scroll=board.querySelector('.reserveGrid')?.scrollTop||0;
+ const {xi,squad,selected,shape,kit}=draft,career=draft.id==null;
+ const sp=squad[selected],bench=squad.map((_,j)=>j).filter(j=>!xi.includes(j));
+ const fit=Math.round(xi.reduce((v,j)=>v+readiness(squad[j]),0)/7);
+ const tabs=career?'':`<nav class="clubTabs">${KITS.map((k,i)=>`<button data-team="${i}" title="${k.ad}" aria-label="${k.ad}" aria-pressed="${i===draft.id}">${crestHtml(k)}</button>`).join('')}</nav>`;
+ board.innerHTML=`<header>${crestHtml(kit)}<b>${kit.ad} <small>İlk 7</small></b>
+  <span>Güç <strong>${rosterOvr(xiOf(squad,xi))}</strong></span>
+  <span>Kondisyon <strong>%${fit}</strong></span>
+  <button class="mini" data-cmd="cancel">Vazgeç</button><button class="mini y" data-cmd="save">Kaydet</button></header>
+  ${tabs}<div class="squadBody"><section>
+  <div class="formationTabs">${['2–3–1','2–1–3','3–2–1'].map((s,i)=>`<button class="mini ${shape===i?'y':''}" data-shape="${i}" aria-pressed="${shape===i}">${s}</button>`).join('')}
+  <button class="mini" data-cmd="auto">En iyi 7</button><button class="mini" data-cmd="undo" aria-label="Geri al" title="Geri al" ${draft.history?.length?'':'disabled'}>↶</button></div>
+  <div class="turf">${xi.map(boardCard).join('')}</div></section>
+  <aside><div class="benchTitle">Yedekler <b>${bench.length}</b></div>
+  <p role="status">${esc(message||(sp?'Vurgulanan bir kartı seçerek değiştir.':'Karşılaştırmak için bir kart seç. Sürükleyerek de değiştirebilirsin.'))}</p>
+  <div class="reserveGrid">${bench.map(j=>boardCard(j)).join('')}</div>
+  <div class="report">${playerReport(sp||squad[xi[6]])}</div></aside></div>`;
+ board.querySelector('.reserveGrid').scrollTop=scroll;
+ modelControls(sp);
+ for(const c of board.querySelectorAll('canvas.por'))porDraw(c,squad[+c.dataset.s.slice(1)],kit);
+}
+function previewSwap(e){
+ const btn=e.target.closest('[data-player]');
+ const j=btn?+btn.dataset.player:null;
+ const {squad,selected,xi}=draft;
+ const target=selected??j??xi[6];
+ board.querySelector('.report').innerHTML=playerReport(squad[target],boardCanSwap(selected,j)?squad[j]:null);
+}
+board.addEventListener('pointerover',e=>{if(e.target.closest('[data-player]'))previewSwap(e)});
+board.addEventListener('pointerout',e=>{
+ if(e.target.closest('[data-player]')&&board.querySelector('.report'))previewSwap({target:board});
+});
+board.addEventListener('focusin',e=>{if(e.target.closest('[data-player]'))previewSwap(e)});
+function rememberBoard(){
+ (draft.history??=[]).push({xi:draft.xi.slice(),shape:draft.shape});
+ draft.dirty=true;
+}
+function swapCards(a,b){
+ if(a===b){draft.selected=null;return renderBoard()}
+ if(!boardCanSwap(a,b)){
+   const hurt=[a,b].some(i=>!draft.xi.includes(i)&&unavailable(draft.squad[i]));
+   return renderBoard(hurt?'Sakat oyuncu sahaya giremez.':draft.id!=null?'Aynı mevkiden bir saha oyuncusu seç.':'İki yedek değişemez. Kaleciler kendi aralarında değişir.');
+ }
+ rememberBoard();
+ draft.xi=draft.xi.map(j=>j===a?b:j===b?a:j);
+ draft.selected=null;
+ renderBoard('Kadro değişti. Onaylamak için Kaydet düğmesine bas.');
 }
 board.onclick = (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
   const { player, shape, cmd } = btn.dataset;
+  if(btn.closest('.imports'))return;
   if(btn.dataset.team!=null){
     if(draft.dirty&&!confirm('Kaydedilmemiş değişiklikler silinsin mi?'))return;
     return openQuick(+btn.dataset.team);
@@ -126,18 +178,23 @@ board.onclick = (e) => {
     renderHub();
     return;
   }
-  if(cmd==='auto'||shape!=null)draft.dirty=true;
-  if (cmd === 'auto') {
-    if(draft.id==null){
-      const fit=draft.squad.map((sp,i)=>i).filter(i=>!unavailable(draft.squad[i])).sort((a,b)=>ovr(draft.squad[b])-ovr(draft.squad[a]));
-      const keeper=fit.find(i=>draft.squad[i].pos==='KL');
-      const field=fit.filter(i=>draft.squad[i].pos!=='KL').slice(0,6);
-      if(keeper==null||field.length<6)return renderBoard('Yeterli sağlıklı oyuncu yok. Marketten tedavi al.');
-      draft.xi=[keeper,...field];
-    }else draft.xi=autoXI(draft.squad);
-    draft.selected = null;
+  if(cmd==='undo'&&draft.history?.length){
+    Object.assign(draft,draft.history.pop());
+    draft.dirty=!!draft.history.length;
+    draft.selected=null;
+    return renderBoard('Son değişiklik geri alındı.');
   }
-  if (shape != null) draft.shape = +shape;
+  if(cmd==='auto'){
+    const xi=draft.id==null?bestAvailable(draft.squad):autoXI(draft.squad);
+    if(!xi)return renderBoard('Yeterli sağlıklı oyuncu yok. Marketten tedavi paketi aç.');
+    rememberBoard();
+    draft.xi=xi;draft.selected=null;
+    return renderBoard('İlk 7 hazır. Kaydet ile onayla.');
+  }
+  if(shape!=null&&draft.shape!==+shape){
+    rememberBoard();
+    draft.shape=+shape;
+  }
   if (player != null) {
     if (draft.selected !== null) return swapCards(draft.selected, +player);
     draft.selected = +player;
@@ -164,16 +221,12 @@ board.ondrop = (e) => {
   if (target && dragging !== null) swapCards(dragging, +target.dataset.player);
   dragging = null;
 };
-board.onclose = () => board.replaceChildren();
+board.onclose = () => {if(!board.open)board.replaceChildren()};
 
 let swapFrom=null,teamNotice='';
 function lineupView(){
  const shape=PRO.shape||0;
- const locations=[
-  [[50,87],[26,65],[74,65],[16,36],[50,41],[84,36],[50,12]],
-  [[50,87],[24,66],[76,66],[16,20],[50,48],[84,20],[50,12]],
-  [[50,87],[16,61],[84,61],[31,36],[50,63],[69,36],[50,12]]
- ][shape];
+ const locations=lineupPositions[shape];
  function tile(j,i){
    const sp=PRO.squad[j],pt=locations[i];
    const role=pt?ROLE[FORM[i].r]:sp.pos;

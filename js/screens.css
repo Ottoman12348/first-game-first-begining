@@ -215,8 +215,8 @@
 @media(min-width:761px){.soloHub .market{grid-template-columns:1fr 1.25fr}}
 
 .teamSheet{min-width:0}
-.shapeRow,.medItems{display:flex;gap:6px;margin-bottom:9px}
-.shapeRow button,.medItems button{flex:1}
+.shapeRow{display:flex;gap:6px;margin-bottom:9px}
+.shapeRow button{flex:1}
 .shapeRow [aria-pressed=true]{background:#b2a4ff;color:#151134}
 .lineField{position:relative;height:402px;border-radius:18px;background:linear-gradient(transparent 49.7%,#e4ffed66 49.7% 50.3%,transparent 50.3%),repeating-linear-gradient(#137054 0 10%,#14654e 10% 20%);box-shadow:inset 0 0 50px #042f39;outline:2px solid #ffffff59;outline-offset:-10px}
 .lineField:before,.lineField:after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:48%;height:16%;border:2px solid #ffffff65}
@@ -237,9 +237,6 @@
 .readiness meter{width:100%;accent-color:#63edcd}
 .medical{grid-column:1/-1}
 #patient{width:100%;color:white;font-weight:800;background:#07192a;border:1px solid #467693;padding:11px;border-radius:11px}
-.medItems{margin-top:10px}.medItems button{border-radius:12px;padding:12px;background:#9aeed5;color:#051627;font-weight:900}
-.medItems button:first-child{background:#ffbdab}
-.medItems small{display:block;margin-top:4px}
 .medical>small{color:#bcd6ec}
 @media(max-width:760px){.teamHub .players .profilePane{grid-row:2}.lineCard{width:74px}}
 
