@@ -34,6 +34,8 @@ function poseSample(key,from,to,u,span){
   }
   return LE(from,to,u);
 }
+const kickKey = poseKeys.indexOf('kick');
+const kickParams = ['kt','kw','kp','contactDelay','windStart'].map(k=>poseKeys.indexOf(k));
 function trackPlay(goal = false) {
   if (S.demo) return;
   const tail = !goal && S.phase === 'goal' && S.goals.at(-1);
@@ -229,11 +231,17 @@ function renderFilm(dt) {
   model.T[goal.team].score = goal.lineup[goal.team].score - Number(c.time < goal.at);
   players.forEach((p,j)=>{
     const prev=a.actions[j],next=b.actions[j];
-    p.kickStyle=prev.style;
+    // Vuruş iki örnek arasında başladıysa o vuruşun süresini ve stilini birlikte al.
+    const from=a.poses[j],to=b.poses[j],span=b.time-a.time;
+    const started=to[kickKey]>from[kickKey];
+    const striking=started && poseSample('kick',from[kickKey],to[kickKey],u,span)>0;
+    p.kickStyle=striking?next.style:prev.style;
     p.move=prev.move?{...prev.move}:null;
     if(p.move && next.move?.id===p.move.id)p.move.u=LE(p.move.u,next.move.u,u);
     poseKeys.forEach((k,n)=>{
-      p[k]=poseSample(k,a.poses[j][n],b.poses[j][n],u,b.time-a.time);
+      if (striking && kickParams.includes(n)) p[k]=to[n];
+      else if (started && !striking && (k==='charge'||k==='pch'||k==='superWind')) p[k]=from[n];
+      else p[k]=poseSample(k,from[n],to[n],u,span);
     });
   });
   $('#filmSeek').value = end === start ? 1000 : (1000 * (c.time - start)) / (end - start);

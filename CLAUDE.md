@@ -222,3 +222,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Giriş logosunu ve ana menüyü yeniledim. Santra’ya stadyum görüntüleri ile diziliş düğmesini, Hareket Okulu’na 10 uygulamalı ders ekledim.
 - 2026-12-16, Codex: İlk 7 tahtasına sağlık çubukları, oyuncu karşılaştırma ve geri alma ekledim. Sağlık malzemelerini açılabilen, stoklu paketlere dönüştürdüm.
 - 2026-12-16, Codex: Kulüp seçimini ve futbolcu stüdyosunu yeniledim. Sürükleyerek döndürme, isimli forma ve başlangıç özellikleri ekledim. Oyun rehberini güncelledim.
+- 2026-12-16, Codex: Güç toplanan pas ve şutlarda tuşun bırakıldığı pozu korudum. Tekrarda temas süresi ile vuruş stili aynı kareden alınıyor.
