@@ -95,3 +95,86 @@
  .turf .footballer b{font-size:11px}
 }
 #squadBoard:focus-visible{outline:none}
+
+/* Kariyer başlangıcı */
+.selectClub{max-width:920px;margin:clamp(0px,5vh,70px) auto;padding:clamp(16px,3vw,36px);border-radius:22px;background:linear-gradient(132deg,#113872,#061832);font-family:system-ui,sans-serif;border:1px solid #7ccfff42}
+.selectClub header,.studioHeader,#edClub{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.selectClub header small,.studioHeader small{color:#88eaff;font:900 11px system-ui;letter-spacing:2px}
+.selectClub h2,#edit #edTitle{margin:1px 0;font:italic 950 clamp(23px,3.3vw,37px)/1.12 system-ui;letter-spacing:-.04em}
+.selectClub p{color:#bbd7f4;font:650 14px system-ui}
+.selectClub .teams{grid-template-columns:repeat(5,1fr);gap:9px}
+.selectClub .chip{border:1px solid #ffffff30;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--team) 56%,#041639),#081735 85%);padding:14px 0;gap:4px;font:900 clamp(11px,1.65vw,16px) system-ui}
+.selectClub .chip[aria-pressed=true],.selectClub .chip:hover{border-color:#ffe24d;box-shadow:inset 0 0 0 1px #ffcf08;color:#ffe45b}
+.selectClub .chip small{font:650 11px system-ui;color:#c3d7f3}
+.selectClub .kit{width:clamp(56px,8vw,92px);height:auto;aspect-ratio:1}
+.selectClub .go{margin-top:16px;width:100%;font:italic 950 20px system-ui}
+#edit .ed{grid-template-columns:1fr 1.05fr;grid-template-rows:auto minmax(0,1fr) auto;gap:14px 20px;width:min(100%,972px);height:min(94dvh,740px);background:linear-gradient(136deg,#0e3566,#05132b);font-family:system-ui,sans-serif}
+.studioHeader{grid-column:1/-1}
+#edClub{font:italic 900 clamp(14px,2.1vw,24px) system-ui}
+#edClub .kit{height:46px;width:46px}
+#edit .edl{min-height:0;gap:7px}
+#edit .podium{display:flex;position:relative;flex:1;width:100%;align-items:center;justify-content:center;overflow:hidden;background:#102a4b;border:1px solid #448ce464;border-radius:18px}
+#edit #edCv{max-height:100%;height:100%;width:100%;aspect-ratio:576/624;cursor:grab;touch-action:none;object-fit:contain}
+#edit #edCv:active{cursor:grabbing}
+#edCaption{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#04183bf0;padding:5px 14px;border-radius:8px;color:#ecfbff;font:800 13px system-ui;white-space:nowrap;pointer-events:none}
+#edInfo{font:650 11px system-ui;color:#afd0f2}
+#edit #edViews button{padding:6px 16px}
+#edit .edr{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+#edTabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:#03142e}
+#edTabs button{flex:1;font:800 14px system-ui;border-radius:9px;color:#b2cae9;padding:10px 0}
+#edTabs button[aria-pressed=true]{background:#1874e5;color:white}
+.studioForm{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:12px 4px 8px}
+#edit .starterGrid button{font-weight:850;min-height:56px}
+#edit .starterGrid b{font-size:16px}
+#edit .starterGrid small{font-size:11px}
+#edit .comparison{gap:10px 16px}
+#edit .comparison span{font-size:13px}
+#edit .comparison i{height:5px}
+#edit .faceSet{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#edit .featuredFaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+#edit .pickFace{aspect-ratio:1;width:100%;height:auto;border:1px solid #ffffff29;border-radius:12px}
+#edit .pickFace.active{outline:2px solid #fed739}
+#edit .lookChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#edit .lookChoices button{font-size:14px;padding:11px 4px}
+#edit .palette{gap:9px;padding:4px}
+#edit [data-f=reset]{margin-top:18px}
+#edit .edb button{padding:12px 4px}
+#edBody h3:first-child{margin-top:8px}
+#edLabel:not([hidden]){display:block;margin-top:0}
+@media(max-height:722px) and (min-width:681px){
+ #edit .ed{padding:14px 18px;gap:10px 17px}
+ #edit .faceSet{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #edit .featuredFaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #edit .edr h3{margin:12px 0 6px}
+ #edit .starterGrid button{min-height:51px;padding-block:5px}
+ #edit .studioForm{padding-block:7px 4px}
+ #edit .comparison{gap:7px 12px}
+ #edit .lookChoices button{padding:8px 2px}
+}
+@media(max-width:680px){
+ #edit{padding:6px}
+ #edit .ed{height:98dvh;gap:8px;padding:11px}
+ #edit #edTitle{font-size:19px}
+ #edit #edClub{font-size:0}
+ .studioHeader small{font-size:9px}
+ #edit .edl{height:30dvh}
+ #edit .podium{flex:1;min-height:0}
+ #edit #edViews button{font-size:11px;padding:5px 14px}
+ #edInfo,#edCaption{font-size:10px}
+ #edit .starterGrid button{font-size:12px;padding:6px}
+ #edit .edb{gap:6px;display:grid;grid-template-columns:1fr 1fr 1.25fr}
+ #edit .edb button{font-size:12px;padding:6px 2px}
+ #edit .edr{flex:1}
+ #edit .faceSet{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #edit .featuredFaces{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .selectClub .teams{grid-template-columns:repeat(2,1fr)}
+ .selectClub .chip{padding:6px 1px;font-size:12px}
+ .selectClub .kit{width:42px}
+ .selectClub .go{position:sticky;bottom:4px}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #edit .ed{display:grid;grid-template-columns:1fr 1.3fr;grid-template-rows:minmax(0,1fr) auto;padding:8px}
+ #edit .studioHeader,#edInfo{display:none}
+ #edit .edl{height:auto}
+ #edit #edViews button{padding:5px 7px}
+}

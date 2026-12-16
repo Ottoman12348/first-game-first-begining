@@ -185,10 +185,12 @@ let careerPage='home';
 const careerTabs={home:'Maç günü',players:'Oyuncular',league:'Lig',market:'Market'};
 function hubHTML() {
   if (!PRO)
-    return `<div class="hh"><h2>${teamCareer?'Takım':'Oyuncu'} kariyeri</h2><span class="sp"></span><button class="back" data-a="back">Geri</button></div>
-  <div class="box" style="max-width:620px"><h3>YENİ KARİYER</h3><p class="desc" style="margin:0 0 12px">${teamCareer?'Dizilişi kur, transfer yap ve maçta tüm takımı kontrol et. Devre arasında üç oyuncu değiştirebilirsin.':'Kulübünü seç, sonra ilk 7’den kendi futbolcunu belirle. Sahada sadece onu yöneteceksin.'}</p>
-  <div class="lab">Takımını seç</div><div class="teams" style="margin-bottom:14px">${KITS.map((k, i) => `<button class="chip${i === HKIT ? ' sel' : ''}" data-a="kit" data-i="${i}">${kitSw(k)}${k.ad}<small style="display:block;font-size:11px;opacity:.7">${THEMES[k.th].ad}</small></button>`).join('')}</div>
-  <button class="go" data-a="new" style="width:100%">${teamCareer?'Kariyere başla':'Futbolcunu oluştur　→'}</button></div>`;
+    return `<section class="selectClub">
+     <header><div><small>YENİ KARİYER</small><h2>${teamCareer?'Takım':'Oyuncu'} kariyeri</h2></div><button class="mini" data-a="back">Ana menü</button></header>
+     <p>${teamCareer?'Kulübünü seç, ilk 7’yi kur ve tüm takımı yönet.':'Kulübünü seç. Sonraki adımda kendi futbolcunu oluşturacaksın.'}</p>
+     <div class="teams">${KITS.map((k,i)=>`<button class="chip" data-a="kit" data-i="${i}" aria-pressed="${i===HKIT}" style="--team:${k.c1}">${kitSw(k)}${k.ad}<small>${THEMES[k.th].ad}</small></button>`).join('')}</div>
+     <button class="go" data-a="new">${teamCareer?'Kariyere başla':'Futbolcunu oluştur'}　→</button>
+    </section>`;
   if(!teamCareer) HSEL=PRO.xi[heroSlot()];
   if (!PRO.squad[HSEL]) HSEL = PRO.xi[4];
   const kit = myKit(),

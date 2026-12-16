@@ -32,26 +32,31 @@ function visualShape(p){
 }
 function openEd(fresh=false){
  if(teamCareer||!PRO||PRO.hero!=null)return;
- ED={fresh,angle:-.24,close:false};
+ ED={fresh,angle:-.24,close:false,panel:'player',named:false,custom:false};
  $('#edTitle').textContent='Futbolcunu oluştur';
- $('#edSave').textContent='Kariyere başla';
  $('#edCancel').textContent=fresh?'Kulüp seçimine dön':'Ana menü';
+ $('#edClub').innerHTML=kitHtml(myKit());
  $('#hub').inert=true;
  show('#edit',true);
  pickStarter(heroSlot());
- $('#edit .edr').scrollTop=0;
  $('#edName').focus();
 }
 function pickStarter(slot){
+ const appearance=ED.custom && ED.f;
  ED.slot=slot;
  ED.sp=PRO.squad[PRO.xi[slot]];
  ED.f={...ED.sp,look:{...ED.sp.look}};
- $('#edName').value=ED.sp.name;
+ if(appearance){
+   const {look,portrait,faceId,img}=appearance;
+   Object.assign(ED.f,{look,portrait,faceId,img});
+ }
+ if(!ED.named)$('#edName').value=ED.sp.name;
  edRender();
 }
 function edClose(saved=false){
  if(!ED)return;
  const fresh=ED.fresh;
+ clearTimeout(nameTimer);
  ED=null;
  show('#edit',false);
  $('#hub').inert=false;
@@ -65,18 +70,28 @@ function edRender(){
    `<button class="mini" data-f="${field}" data-v="${value}" aria-pressed="${value===current}">${name}</button>`).join('')}</div>`;
  const colors=(field,palette,current)=>`<div class="palette">${palette.map(c=>
    `<button aria-label="${field} ${c}" data-f="${field}" data-v="${c}" style="background:${c}" aria-pressed="${c===current}"></button>`).join('')}</div>`;
- $('#edBody').innerHTML=`<h3>Mevki ve forma · ${esc(myKit().ad)}</h3>
- <div class="starterGrid">${PRO.xi.slice(1).map((j,i)=>`<button class="mini" data-f="starter" data-v="${i+1}" aria-pressed="${ED.slot===i+1}"><b>#${PRO.squad[j].no}</b> ${ROLE[FORM[i+1].r]}<small>${esc(PRO.squad[j].name)} · ${ovr(PRO.squad[j])}</small></button>`).join('')}</div>
+ const styles=[[0,'Dikenli'],[1,'Örgü'],[2,'Kıvırcık'],[4,'Yana taralı'],[8,'Kısa'],[10,'Topuz'],[12,'İbik'],[7,'Saçsız']];
+ const style=l.style??id;
+ const hairProfile=[0,1,2,0,4,2,0,7,8,2,10,1,12,0,8,2][style]??0;
+ const tab=ED.panel;
+ for(const btn of $('#edTabs').children)btn.setAttribute('aria-pressed',btn.dataset.panel===tab);
+ $('#edLabel').hidden=tab!=='player';
+ $('#edBody').innerHTML=tab==='player'?
+ `<h3>Mevki ve forma</h3>
+ <div class="starterGrid">${PRO.xi.slice(1).map((j,i)=>`<button class="mini" data-f="starter" data-v="${i+1}" aria-pressed="${ED.slot===i+1}"><b>#${PRO.squad[j].no}</b>${ROLE[FORM[i+1].r]}<small>${tyName(PRO.squad[j])} · ${ovr(PRO.squad[j])}</small></button>`).join('')}</div>
+ <h3>Başlangıç özellikleri</h3><div class="comparison">${statKeys(false).map(key=>`<span>${STATDEF[key]}<b>${p.st[key]}</b><i style="--rating:${p.st[key]}%"></i></span>`).join('')}</div>`
+ :tab==='faces'?`
  <h3>Öne çıkan yüzler</h3><div class="faceSet featuredFaces">${matchFaces.map((ref,i)=>
   `<button aria-label="Yıldız ${i+1}" data-f="faceId" data-v="${i}" class="pickFace ${p.faceId===i?'active':''}"></button>`).join('')}</div>
  <h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16},(_,i)=>
   `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&p.faceId==null&&id===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
- <h3>Vücut</h3>${choices('build',builds.map((b,i)=>[i,b.name]),l.build??defaultBuild(p))}
- <h3>Ten</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}
- <h3>Saç modeli</h3>${choices('style',[[0,'Dikenli'],[1,'Örgü'],[2,'Kıvırcık'],[8,'Kısa'],[10,'Topuz'],[7,'Saçsız']],l.style??id)}
- <h3>Saç rengi</h3>${colors('hair',[...new Set([ref?.tone||hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2'])].filter(Boolean),l.hair||ref?.tone||hairTones[id])}
-`;
+ <h3>Ten tonu</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}`
+ :`<h3>Vücut</h3>${choices('build',builds.map((b,i)=>[i,b.name]),l.build??defaultBuild(p))}
+ <h3>Saç modeli</h3>${choices('style',styles,hairProfile)}
+ <h3>Saç ve sakal rengi</h3>${colors('hair',[...new Set([ref?.tone||hairTones[id],'#211819','#613822','#ac5929','#ebb361','#c8c7c2','#6750b7','#098e9c'])].filter(Boolean),l.hair||ref?.tone||hairTones[id])}
+ <button class="mini" data-f="reset">İlk görünüme dön</button>`;
  for(const button of document.querySelectorAll('.faceSet button')){
+   button.setAttribute('aria-pressed',button.classList.contains('active'));
    if(!world3D){
      if(button.dataset.f==='faceId')button.style.background='url('+matchSources[button.dataset.v]+') top center / 200%';
      continue;
@@ -87,7 +102,7 @@ function edRender(){
    paintHead(button,sample,myKit());
  }
  $('#edViews').hidden=!world3D;
- $('#edInfo').textContent=!world3D?'3D önizleme için WebGL gerekli.':clubModels.has(modelKey(myKit(),p.no))?'Sahada özel GLB etkin. Bu tasarımı kullanmak için kadrodan GLB’yi kaldır.':'';
+ $('#edInfo').textContent=!world3D?'Yüz ve stil için tam 3D önizleme WebGL gerektirir.':clubModels.has(modelKey(myKit(),p.no))?'Sahada özel GLB etkin. Bu tasarımı kullanmak için kadrodan GLB’yi kaldır.':'Çevirmek için futbolcuyu sürükle';
  edPreview();
 }
 // Küçük portreler maçtaki aynı iskeletten üretilir.
@@ -109,24 +124,71 @@ function paintHead(container,sp,kit){
  c.getContext('2d').drawImage(miniPortrait(sp,kit),0,0);
  container.replaceChildren(c);
 }
-function edPreview(){
+function edCaption(){
+ const p=ED.f;
+ $('#edCaption').textContent='#'+p.no+'  '+($('#edName').value.trim()||ED.sp.name)+'   ·   '+ROLE[FORM[ED.slot].r];
+}
+function edPreview(reuse=false){
  if(!ED)return;
- const canvas=$('#edCv');
- if(world3D)world3D.portrait(canvas,ED.f,myKit(),ED.angle,ED.close);
+ const canvas=$('#edCv'),p=ED.f;
+ edCaption();
+ p.name=$('#edName').value.trim().slice(0,12)||ED.sp.name;
+ if(world3D)world3D.portrait(canvas,p,myKit(),ED.angle,ED.close,reuse);
  else{
-   const g=canvas.getContext('2d'),i=Math.max(0,ED.f.portrait||0);
-   g.clearRect(0,0,480,520);
-   if(headAtlas.naturalWidth)g.drawImage(headAtlas,i%4*headAtlas.naturalWidth/4,Math.floor(i/4)*headAtlas.naturalHeight/4,headAtlas.naturalWidth/4,headAtlas.naturalHeight/4,60,80,360,360);
+   const g=canvas.getContext('2d'),i=p.portrait||0;
+   g.clearRect(0,0,canvas.width,canvas.height);
+   const ref=matchFaces[p.faceId];
+   if(ref?.image.naturalWidth)g.drawImage(ref.image,0,0,canvas.width,canvas.width);
+   else if(headAtlas.naturalWidth)g.drawImage(headAtlas,i%4*headAtlas.naturalWidth/4,Math.floor(i/4)*headAtlas.naturalHeight/4,headAtlas.naturalWidth/4,headAtlas.naturalHeight/4,60,66,456,456);
  }
 }
+let nameTimer;
+$('#edName').oninput=()=>{
+ ED.named=true;edCaption();
+ clearTimeout(nameTimer);
+ nameTimer=setTimeout(()=>edPreview(),150);
+};
+$('#edTabs').onclick=e=>{
+ const panel=e.target.dataset.panel;
+ if(!panel||!ED)return;
+ ED.panel=panel;ED.close=panel==='faces';ED.angle=ED.close?0:-.24;
+ $('.studioForm').scrollTop=0;
+ edRender();
+};
+const turntable=$('#edCv');
+let rotateFrame;
+function rotateActor(angle){
+ if(!ED||!world3D)return;
+ ED.angle=angle;
+ if(!rotateFrame)rotateFrame=requestAnimationFrame(()=>{rotateFrame=null;edPreview(true)});
+}
+turntable.onpointerdown=e=>{
+ if(!ED||!world3D)return;
+ turntable.setPointerCapture(e.pointerId);
+ ED.drag={x:e.clientX,a:ED.angle};
+};
+turntable.onpointermove=e=>{
+ if(ED?.drag&&turntable.hasPointerCapture(e.pointerId))
+   rotateActor(ED.drag.a+(e.clientX-ED.drag.x)*PI*1.6/turntable.clientWidth);
+};
+turntable.onlostpointercapture=()=>{if(ED)ED.drag=null};
+turntable.onkeydown=e=>{
+ if(!ED||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();rotateActor(ED.angle+(e.key==='ArrowLeft'?-.3:.3));
+};
 $('#edBody').onclick=e=>{
  const btn=e.target.closest('[data-f]');
  if(!btn||!ED)return;
  const {f,v}=btn.dataset;
  if(f==='starter'){if(+v!==ED.slot)pickStarter(+v);return}
+ if(f==='reset'){
+   ED.custom=false;pickStarter(ED.slot);return;
+ }
+ ED.custom=true;
  if(f==='faceId'||f==='portrait'){
+   const build=ED.f.look.build;
    ED.f.faceId=null;
-   ED.f.portrait=+v; ED.f.img=null; ED.f.look={};
+   ED.f.portrait=+v; ED.f.img=null; ED.f.look={build};
    if(f==='faceId')assignReference(ED.f,+v);
  }else ED.f.look[f]=v.startsWith('#')?v:+v;
  edRender();
@@ -136,9 +198,10 @@ $('#edViews').onclick=e=>{
  if(!btn||!ED)return;
  ED.close=btn.dataset.view==='face';
  ED.angle=Number(btn.dataset.view)||0;
- edPreview();
+ edPreview(true);
 };
 $('#edRnd').onclick=()=>{
+ ED.custom=true;
  ED.f.faceId=null;
  ED.f.portrait=Math.floor(Math.random()*16);
  ED.f.img=null;
