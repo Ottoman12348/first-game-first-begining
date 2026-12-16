@@ -28,7 +28,10 @@ function quickRoster(id,off=8){
  const saved=CFG.lineups?.[id];
  const valid=saved?.xi?.length===7&&new Set(saved.xi).size===7&&saved.xi.every((n,i)=>squad[n]?.pos===SLOTPOS[i]);
  const xi=valid?[...saved.xi]:autoXI(squad);
- dressQuickSquad(squad,autoXI(squad),id);
+ // Santra vitrininde her kulübün kendi kadrosundan üç yıldız. Kariyer kayıtlarına dokunma.
+ const base=autoXI(squad);
+ dressQuickSquad(squad,base,id);
+ [2,4,6].forEach((slot,i)=>squad[base[slot]].rar=i+2);
  return {id,squad,plan:planOf(saved?.plan),kit:KITS[id],xi,shape:shapes[saved?.shape]?saved.shape:0,selected:null};
 }
 function openQuick(id){

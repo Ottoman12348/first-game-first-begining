@@ -32,6 +32,12 @@ Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekra
 
 Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın topa değdiği anda çıkar. Gövden kaleye dönükken ve koşarak vurduğun şut daha sert ve isabetli gider. Paslarda uzun basış daha uzaktaki arkadaşı seçer. Penaltıda yukarı veya aşağı yön ve S kullan. Özel hareketlerin (F, T, G, H, A ve vole) her birinin kendi bekleme süresi var. Şimdilik bütün saha oyuncuları hepsini kullanabiliyor; ileride her oyuncuya kendi özel hareketleri verilecek. Falsolu şutla ölü yaprak serbest vuruşta da kullanılabilir, kesme orta kornerde de. Devre arasında kariyer kadrosundan aynı mevkide üç oyuncu değiştirebilirsin. Değişiklikler o maç için geçerlidir.
 
+## Müzik, aura ve kartlar
+
+İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Paket açarken ve maç oynarken menü müziği durur.
+
+Ender oyuncular kırmızı, Destansı oyuncular mor, Efsane oyuncular altın renkli ışık taşır. Özel hareket sırasında ışık güçlenir. Santra'da her kulübün üç farklı renkte yıldızı vardır. Kariyerde paket, transfer ve terfiyle elde ettiğin enderlik geçerlidir. **Kadro → Oyuncu kartını gör** ile kartı tekrar açabilirsin.
+
 ## Kamera ve gol tekrarı
 
 **V** ile geniş yayın açısı ve alçak saha kenarı açısı arasında geçiş yap. **Ayarlar → Görüntü** bölümünden uzaklığı ayarla. En ayrıntılı gölge ve görüntü için **Yüksek** seç. Oyun takılırsa **Otomatik** veya **Performans** seçeneğini dene.

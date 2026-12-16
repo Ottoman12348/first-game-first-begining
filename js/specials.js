@@ -3,7 +3,7 @@
    Her özel hareket OZEL içinde bir kayıttır: ad (geçici; kullanıcı sonra değiştirecek), tuş ve bekleme süresi (cd, sn).
    Bir oyuncunun hangi özel hareketlere sahip olduğu p.ozel listesinde durur (ör. ['falso', 'verkac']).
    Kartlar dağıtılana kadar test için her saha oyuncusu hepsini kullanır (OZEL_HERKES). Kaleci özel hareket kullanmaz.
-   Efekt (ateş, iz, yazı) yok; kullanıcı sonra ekleyecek. b.ozel topun hangi özel hareketle gittiğini tutar (kaleci okur).
+   Enderlik ışığı js/aura.js içinde. b.ozel topun hangi özel hareketle gittiğini tutar (kaleci okur).
    Şimdilik yalnızca kullanıcı kullanır; bilgisayar takımı kullanmaz.
 
    - Ver-kaç (F): yerden pas, pası atan boşluğa koşar, arkadaş topu ilk dokunuşta koşunun önüne geri verir.
@@ -25,6 +25,7 @@ const OZEL = {
 const hasOzel = (p, id) => !p.gk && (OZEL_HERKES || !!p.ozel?.includes(id));
 const ozelLeft = (p, id) => Math.max(0, (p.ozCd?.[id] || 0) - S.time);
 function ozelUse(p, id) {
+  flare(p,id,id==='kapan'?.78:1.15);
   if(S.lesson)lessonHit(p,id);
   (p.ozCd ??= {})[id] = S.time + OZEL[id].cd;
 }
@@ -432,6 +433,7 @@ function verkacReturn(q) {
   b.passer = q;
   b.passTeam = t;
   b.ozel = 'verkac';
+  flare(q,'verkac');
   t.st.pas++;
   q.pa = (q.pa || 0) + 1;
   if (ozelHum(r) && !S.solo) S.ctrl = r;

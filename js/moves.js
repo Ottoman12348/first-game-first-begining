@@ -121,6 +121,7 @@ function startMove(p, id, side) {
     const lat = q ? -(q.x - p.x) * fy + (q.y - p.y) * fx : p.y < FH / 2 ? -fx : fx;
     side = (lat >= 0 ? 1 : -1) * (M.orbit ? -1 : 1);
   }
+  flare(p,'dribble',M.dur+.27);
   p.move = { id, t: 0, u: 0, s: side, fx, fy, a0: p.ang, bx: b.x, by: b.y };
   p.nextMove = S.time + M.dur + M.cd * (1.2 - 0.4 * p.drb);
   p.charge = p.pch = 0;

@@ -104,6 +104,7 @@ function human(p, dt) {
     // Yön tuşu çalımın tarafını seçer. Savunmacı yine topu alabilir.
     if (PR.Space && !rest && !hands && S.phase === 'live' && S.time >= (p.nextCut || 0)) {
       const side = Math.abs(iy) > 0.2 ? Math.sign(iy) : p.y < FH / 2 ? 1 : -1;
+      flare(p,'dribble',.54);
       p.charge = p.pch = 0;
       p.vx = (ix < -0.2 ? -1 : 1) * p.spd * 0.68;
       p.vy = side * p.spd * (0.8 + p.drb * 0.48);
@@ -700,6 +701,8 @@ function movePlayer(p, dt) {
   ) {
   } else if (p.dive > 0 || p.getUp > 0) ta = p.t.dir > 0 ? 0 : PI;
   else if (p.kick > 0 && p.kickA != null) ta = p.kickA;
+  else if (S.phase==='goal' && p===S.goalBy && S.stT<2.25)
+    ta=S.celebrateSide*PI/2;
   // Kaleci kalede yan adım atarken de topu takip eder.
   else if (p.gk && S.ball.owner !== p && inBox(p.t,p.x,p.y)) ta = Math.atan2(S.ball.y-p.y,S.ball.x-p.x);
   // Oyalayan savunmacı yan adım atarken yüzünü topa dönük tutar.

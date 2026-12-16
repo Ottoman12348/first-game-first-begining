@@ -7,7 +7,7 @@ const poseKeys = [
   'ang',
   'ph',
   'gait', 'lean', 'sprintBlend', 'hop', 'thr',
-  'balance', 'dip', 'lateral', 'forward', 'superWind', 'vol',
+  'vx','vy','balance', 'dip', 'lateral', 'forward', 'superWind', 'vol',
   'getUp', 'divZ', 'divX', 'parT', 'contactDelay', 'windStart',
   'dive',
   'head',
@@ -47,7 +47,8 @@ function trackPlay(goal = false) {
   const players = S.T.flatMap((t) => t.pl);
   frames.push({
     rot: b.rot, spin:b.spin||0, ts:b.ts||0, held:b.owner && gkHands(b.owner),
-    actions:players.map(p=>({style:p.kickStyle,move:p.move && {id:p.move.id,s:p.move.s,u:p.move.u}})),
+    aura:ballAura(b,S.time),
+    actions:players.map(p=>({flare:p.flare,powerSlide:p.powerSlide,style:p.kickStyle,move:p.move && {id:p.move.id,s:p.move.s,u:p.move.u}})),
     hits: S.netHits?.slice(),
     owner: players.indexOf(b.owner),
     poses: players.map((p) => poseKeys.map((k) => p[k] ?? 0)),
@@ -227,6 +228,7 @@ function renderFilm(dt) {
   model.netHits = a.hits;
   model.ball.owner = players[a.owner];
   model.ball.held = a.held;
+  model.ball.aura=a.aura;
   for (const k of ['x', 'y', 'z', 'rot', 'ts', 'spin']) model.ball[k] = LE(a[k], b[k], u);
   model.T[goal.team].score = goal.lineup[goal.team].score - Number(c.time < goal.at);
   players.forEach((p,j)=>{
@@ -236,6 +238,8 @@ function renderFilm(dt) {
     const started=to[kickKey]>from[kickKey];
     const striking=started && poseSample('kick',from[kickKey],to[kickKey],u,span)>0;
     p.kickStyle=striking?next.style:prev.style;
+    p.flare=next.flare?.at<=c.time?next.flare:prev.flare;
+    p.powerSlide=prev.powerSlide;
     p.move=prev.move?{...prev.move}:null;
     if(p.move && next.move?.id===p.move.id)p.move.u=LE(p.move.u,next.move.u,u);
     poseKeys.forEach((k,n)=>{
