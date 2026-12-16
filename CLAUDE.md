@@ -24,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-16)
 
+- Santra taktiği CFG.lineups, takım kariyeri taktiği PRO.plan ile saklanır. Sağlık paketleri marketten açılır, ürünler Kadro ekranında kullanılır.
+
 - Oyuncu kariyerinin başındaki stüdyoda Oyuncu, Yüz ve Stil sekmeleri bulunur. 3D önizleme sürüklenerek veya ok tuşlarıyla döner. Oyuncu kariyeri kaydı ancak Kariyere başla ile oluşur.
 
 - Takım kariyerinde ücretsiz tedavi ve enerji paketleri üçer ürün verir. PRO.supplies kayıtla saklanır. En iyi 7 sakatları dışarıda bırakıp mevki ve kondisyonu hesaba katar.
@@ -223,3 +225,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: İlk 7 tahtasına sağlık çubukları, oyuncu karşılaştırma ve geri alma ekledim. Sağlık malzemelerini açılabilen, stoklu paketlere dönüştürdüm.
 - 2026-12-16, Codex: Kulüp seçimini ve futbolcu stüdyosunu yeniledim. Sürükleyerek döndürme, isimli forma ve başlangıç özellikleri ekledim. Oyun rehberini güncelledim.
 - 2026-12-16, Codex: Güç toplanan pas ve şutlarda tuşun bırakıldığı pozu korudum. Tekrarda temas süresi ile vuruş stili aynı kareden alınıyor.
+- 2026-12-16, Codex: Taktiği moladan kadro ve diziliş ekranlarına taşıdım. Marketin oyuncu listesini kaldırdım. Sağlık ürünleri kadro kartından kullanılıyor.

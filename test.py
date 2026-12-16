@@ -50,10 +50,10 @@ for(let i=0;i<KITS.length;i++){
 }
 const reserve=draft.xi.includes(7)?0:7;
 swapCards(draft.xi[0],reserve);
-board.querySelector('[data-shape="1"]').click();
+board.querySelector('[data-shape="1"]').click();board.querySelector('[data-plan="-1"]').click();
 board.querySelector('[data-cmd="save"]').click();
 $('#closeSantra').click();
-if(quickRoster(9).xi[0]!==reserve||quickRoster(9).shape!==1)throw Error('club save');
+if(quickRoster(9).xi[0]!==reserve||quickRoster(9).plan!==-1||quickRoster(9).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}
 if(document.querySelector('.pks')||document.querySelector('.lg'))throw Error('home');
@@ -195,7 +195,7 @@ PR.KeyQ=true;human(me,1/60);delete PR.KeyQ;
 if(solo.ball.intended!==me||solo.ctrl!==me)throw Error('request pass');
 solo.ball.owner=me;doPass(me,'pass',friend);
 if(solo.ctrl!==me)throw Error('pass lock');
-pausePanel();if(document.querySelector('[data-plan]'))throw Error('solo plan');
+pausePanel();if(document.querySelector('#management [data-plan]'))throw Error('solo plan');
 const single=localStorage.superayak_kariyer;
 G.openHub();document.querySelector('[data-a=back]').click();
 document.querySelector('#toTeam').click();
@@ -246,11 +246,12 @@ goPage('home');document.querySelector('#hub [data-a=play]').click();
 if(careerPage!=='players'||HSEL!==xiBefore[1])throw Error('injury block');
 goPage('market');
 for(const id of ['heal','restoreFit']){
- const use=()=>document.querySelector('.medical [data-a="'+id+'"]');
+ if($('#patient'))throw Error('market patient');goPage('players');
+ const use=()=>document.querySelector('.supplyBag [data-a="'+id+'"]');
  if(!use().disabled)throw Error('empty bag');
- document.querySelector('.supply[data-kind="'+id+'"]').click();
- if(stock(id)!==3||use().disabled)throw Error('supply');
- use().click();use().click();
+ goPage('market');document.querySelector('.supply[data-kind="'+id+'"]').click();
+ goPage('players');if(stock(id)!==3||use().disabled)throw Error('supply');
+ use().click();use().click();goPage('market');
  if(stock(id)!==2||JSON.parse(localStorage.superayak_kariyer_takim).supplies[id]!==2)throw Error('bag');
 }
 if(p1.injury||p1.fitness!==100)throw Error('med');
@@ -268,7 +269,7 @@ if(draft.xi.join()!==beforeAuto.join())throw Error('undo');
 pr.squad[pr.xi[2]].injury=0;
 const oldKeeper=pr.xi[0],subKeeper=pr.squad.findIndex((p,j)=>p.pos==='KL'&&j!==oldKeeper);
 for(const j of [oldKeeper,subKeeper])document.querySelector('[data-player="'+j+'"]').click();
-document.querySelector('[data-shape="2"]').click();
+document.querySelector('[data-shape="2"]').click();board.querySelector('[data-plan="1"]').click();
 document.querySelector('[data-cmd=save]').click();
 if(pr.xi[0]!==subKeeper||pr.shape!==2||JSON.parse(localStorage.superayak_kariyer_takim).shape!==2)throw Error('board');
 pr.coins++;G.savePro();
@@ -287,7 +288,7 @@ teamState.ctrl=teamPlayers[1];switchCtrl();
 if(teamState.solo||teamState.ctrl===teamPlayers[1])throw Error('team switch');
 __S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
-document.querySelector('[data-plan="1"]').click();
+if($('#management [data-plan]'))throw Error('pause tactics');
 const sub=document.querySelector('[data-sub]');
 sub.selectedIndex=1;sub.dispatchEvent(new Event('change',{bubbles:true}));
 document.querySelector('#resume').click();__sim(3);

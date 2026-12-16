@@ -1,7 +1,13 @@
 'use strict';
 const plans = ['Savunma', 'Dengeli', 'Hücum'];
+const planOf = (v) => [-1,1].includes(v) ? v : 0;
+function planChooser(value,career=false){
+ return `<div class="planChooser" role="group" aria-label="Oyun planı">${plans.map((name,i)=>
+  `<button class="mini" data-plan="${i-1}" ${career?'data-a="mentality"':''} aria-pressed="${planOf(value)===i-1}">${name}</button>`).join('')}</div>`;
+}
 function mentality(t) {
   if (t.human && !S.demo) return S.plan;
+  if (S.mode==='quick' && !S.demo && S.awayPlan!=null) return S.awayPlan;
   const gap = t.score - other(t).score;
   if (S.clock > S.dur * 0.72 && gap) return -Math.sign(gap);
   return 0;
@@ -16,12 +22,6 @@ function pausePanel() {
     $('#management').innerHTML='<h3>'+esc(p.name)+' · '+ROLE[p.f.r]+'</h3><p>Kondisyon %'+Math.round(p.stam)+'</p><p>'+p.ms.g+' gol · '+p.ms.a+' asist · '+p.ms.pc+' başarılı pas</p><p class="desc">Takım arkadaşın topu taşırken oyuncu değiştirme tuşuyla pas iste.</p>';
     return;
   }
-  const tactics = plans
-    .map(
-      (name, i) =>
-        `<button class="chip ${S.plan === i - 1 ? 'sel' : ''}" data-plan="${i - 1}">${name}</button>`,
-    )
-    .join('');
   const list = a.pl
     .map((p) => {
       const options =
@@ -40,15 +40,8 @@ function pausePanel() {
     .join('');
   $('#management').innerHTML =
     `<div class="desc">Şut ${a.st.sut} – ${b.st.sut} · Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
- <div class="plan">${tactics}</div>
- <p class="desc">${['Kanatlar geriye gelir, savunma derinde kalır.', 'Kanatlar orta sahaya destek verir.', 'Kanatlar ileri çıkar, savunma çizgisi yükselir.'][S.plan + 1]}</p>
  ${S.mode === 'career' ? `<div class="lab">Devre arasında en fazla 3 değişiklik · ${S.off.length}/3</div>` : ''}${list}`;
 }
-$('#management').onclick = (e) => {
-  if (e.target.dataset.plan === undefined) return;
-  S.plan = Number(e.target.dataset.plan);
-  pausePanel();
-};
 $('#management').onchange = (e) => {
   const el = e.target;
   if (!el.value || S.phase !== 'half' || S.mode !== 'career' || S.off.length >= 3) return;
