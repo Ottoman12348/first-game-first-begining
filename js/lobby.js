@@ -44,6 +44,7 @@ const lessons = [
   ['falso','KeyG','Ceza sahasının dışından vur. Top uzak köşeye doğru kıvrılır.','M69 82Q-3 47 39 11'],
   ['yaprak','KeyH','Uzaktan sert vur. Top yükseldikten sonra hızla aşağı düşer.','M18 82Q30 2 70 10'],
   ['super','KeyA','Vuruşa hazırlanırken yönünü seç. Oyuncu ayağını gerip tam güçle vurur.','M37 89 59 11'],
+  ['kapan','KeyB','Top rakipteyken uzağa kay ve topu kes. Yön vermezsen yakınındaki topa kayarsın. 12 saniyede yenilenir.','M26 83Q32 56 53 44L76 29'],
   ['vole','KeyS','Top bel hizasına düşerken yere değmeden şut çek.','M68 77 39 10']
 ].map(([id,key,tip,path])=>({id,key,tip,path,name:(MOVES[id]||OZEL[id]).ad}));
 const academy=$('#academy');
@@ -60,7 +61,7 @@ function lessonPanel(item){
    <circle id="kicker" r="5" stroke="#a6faff" stroke-width="1.5" fill="#117ee4"/>
    <circle id="passBall" r="3" fill="#fff" stroke="#041c45"/>
   </svg>
-  <div class="lessonText"><small>${MOVES[id]?'ÇALIM':id==='verkac'||id==='kesme'?'PAS':'ŞUT'} · ${lessons.filter(m=>done[m.id]).length} / ${lessons.length} tamamlandı</small>
+  <div class="lessonText"><small>${id==='kapan'?'SAVUNMA':MOVES[id]?'ÇALIM':id==='verkac'||id==='kesme'?'PAS':'ŞUT'} · ${lessons.filter(m=>done[m.id]).length} / ${lessons.length} tamamlandı</small>
   <h3>${name}</h3><p>${tip}</p></div>
   <button id="trainSkill" class="mini y"><kbd>${keyLabel(key)}</kbd> Sahada dene <span>▶</span></button>`;
   const route=$('#path'),total=route.getTotalLength(),start=route.getPointAtLength(0);
@@ -102,6 +103,11 @@ function startLesson(item){
   a.pl[4].x=p.x+9; a.pl[4].y=FH/2-5;
   a.pl[5].x=p.x-4; a.pl[5].y=FH/2+10;
   Object.assign(b,{owner:p,last:p,x:p.x+.55,y:p.y,z:0,vx:0,vy:0,vz:0});
+  if(item.id==='kapan'){
+    const rival=S.T[1].pl[2];
+    Object.assign(rival,{x:p.x+3.7,y:p.y,fx:-1,fy:0,ang:PI,bodyAngle:PI});
+    Object.assign(b,{owner:rival,last:rival,x:rival.x-.65});
+  }
   if(item.id==='vole')Object.assign(b,{owner:null,z:1.11,zTop:3.2,vz:-4});
   S.ctrl=p;S.swT=1;
   cam.x=p.x;cam.y=p.y;cam.ppm=cameraScale();

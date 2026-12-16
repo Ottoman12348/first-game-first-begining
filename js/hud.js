@@ -460,7 +460,7 @@ function hud() {
     txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].c,'right');
     const action=p.superWind>0?'Özel şut':p.charge>0?'Şut':p.move?MOVES[p.move.id].ad:
       p.pch>0?(p.pk==='KeyD'?'Pas':p.pk==='KeyW'?'Havadan pas':'Orta'):
-      p.gk?plans[S.plan+1]:superReady(p)?'Özel şut hazır':'Özel şut '+Math.ceil(ozelLeft(p,'super'))+' sn';
+      p.gk?plans[S.plan+1]:S.ball.owner?.t!==p.t?(ozelLeft(p,'kapan')?'Kapan '+Math.ceil(ozelLeft(p,'kapan'))+' sn':'Kapan hazır'):superReady(p)?'Özel şut hazır':'Özel şut '+Math.ceil(ozelLeft(p,'super'))+' sn';
     txt(ROLE[p.f.r]+'   /   '+action,x+63,y+41,'750 12px system-ui','#c1d6f0');
     function gauge(left,name,value,lit){
       txt(name,x+left,y+63,'800 11px system-ui','#ccddf4');
@@ -485,7 +485,7 @@ function hud() {
       [['KeyD','Pas'],['KeyW','Havadan'],['KeyS','Şut']]:
       S.ball.z>1&&!own?[['KeyS','Kafa / vole'],['KeyD','Kafa pası']]:
       S.solo&&own?.t===A?[['KeyQ','Pas iste'],['ShiftLeft','Depar']]:
-      [['KeyD','Pres'],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
+      [['KeyB','Kapan'],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
     let x=w-14;
     for(const [key,label] of [...list,['KeyP','Mola']].reverse()){
       const cap=keyLabel(key);

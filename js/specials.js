@@ -19,6 +19,7 @@ const OZEL = {
   kesme: { ad: 'Kesme orta', key: 'KeyT', cd: 12 },
   falso: { ad: 'Falsolu şut', key: 'KeyG', cd: 15 },
   yaprak: { ad: 'Ölü yaprak', key: 'KeyH', cd: 15 },
+  kapan: { ad: 'Kapan', key: 'KeyB', cd: 12 },
   vole: { ad: 'Vole', key: 'KeyS', cd: 3 },
 };
 const hasOzel = (p, id) => !p.gk && (OZEL_HERKES || !!p.ozel?.includes(id));

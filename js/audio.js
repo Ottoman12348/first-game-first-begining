@@ -271,7 +271,9 @@ const SFX = {
       this.noise(0.07, 0.45 * v, 1300, 600, 1.2);
       this.tone('sine', 190, 110, 0.08, 0.3 * v);
     } else if (k === 'slide') {
-      this.noise(0.32, 0.28 * v, 2400, 700, 0.8);
+      if(!this.fieldSound('grass',.58*v,vr,.63))this.noise(.5,.29*v,2500,580,.8);
+      this.tone('sine',105,42,.17,.24*v);
+      this.noise(.41,.21*v,530,160,.8);
     } else if (k === 'whistle') {
       this.tone('sine', 2650, 2600, 0.35, 0.16);
       this.tone('square', 2700, 2650, 0.35, 0.025);
@@ -293,7 +295,8 @@ const SFX = {
       this.tone('triangle', 600, 150, 0.4, 0.1);
     } else if (k === 'goal') {
       // Golde önce file sesi, ardından tribün tepkisi.
-      this.cheer(1);
+      this.cheer(0.65);
+      this.fieldSound('goalCall',.68,.99*vr,3.48);
     } else if (k === 'save') {
       this.noise(0.15, 0.4 * v, 900, 300, 1);
       this.tone('sine', 160, 80, 0.1, 0.3 * v);
@@ -313,6 +316,7 @@ const SFX = {
   },
   setMute(m) {
     this.mute = m;
+    menuMusic.sync();
     if (this.m) this.m.gain.value = m ? 0 : (CFG.volume??50)/100;
   },
 };
