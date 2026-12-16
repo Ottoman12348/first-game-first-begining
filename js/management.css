@@ -180,3 +180,8 @@
 .teamSheet .planChooser{margin-top:7px}
 .supplyBag .apply{padding:5px;white-space:normal}
 @media(min-width:721px){.squadBody{--pitch:clamp(398px,60vh,610px)}.squadBody aside{max-height:calc(var(--pitch) + 84px)}}
+
+:is(.footballer,.lineCard):is([data-rarity="2"],[data-rarity="3"],[data-rarity="4"]){
+ background:linear-gradient(150deg,#0b0724 2%,transparent 48%,#070920 75%),repeating-linear-gradient(-38deg,#ffffff24 0 1px,transparent 1px 10px),var(--rim);
+ border-color:var(--rim);box-shadow:0 0 9px color-mix(in srgb,var(--rim) 52%,transparent);text-shadow:0 1px 3px #001027
+}

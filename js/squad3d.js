@@ -519,7 +519,7 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     return rigs[6].base.position;
   }
   // Bu yöntem yalnızca ayrı bir stüdyo örneğinde çağrılır.
-  function studioModel(sp,kit){
+  function studioModel(sp,kit,card=false){
     dispose(root);
     root=node(scene);
     pack=batch(root,false);
@@ -527,7 +527,22 @@ function makeSquad3D({ T, V, scene, node, mesh, batch, paint, plane, dispose, sh
     const p={...sp,src:sp,studio:true,i:1,num:sp.no,bd:bodyOf(sp),gk:sp.pos==='KL',
       x:0,y:0,ph:0,gait:0,slide:0,divDir:1,ang:half,bodyAngle:half};
     const rig=makePlayer(p,kit,false);
+    if(card){
+      Object.assign(p,{ph:1.2,gait:.81,sprintBlend:.75});
+      if(!p.gk&&['FV','KAN'].includes(sp.pos))Object.assign(p,{kick:.193,kt:1,kp:.98,kw:1,kickStyle:'drive'});
+    }
     poseFootballer(rig,false,{time:1,phase:'idle',ball:{}});
+    if(card){
+      rig.cast.visible=rig.shadow.visible=false;
+      rig.torso.rotation.y=-.33;
+      rig.torso.rotation.z=-.16;
+      rig.head.rotation.y=-.15;
+      for(const l of rig.limbs){
+        l.arm.rotation.z=l.s*(p.gk?1.32:l.s===1?1.21:.64);
+        l.arm.rotation.x=l.s===1?.55:-.87;
+        l.elbow.rotation.x=-.45;
+      }
+    }
     pack.sync();
     for(const [m,n] of shirtList){m.matrix.copy(n.matrixWorld);m.matrixWorldNeedsUpdate=true}
     return root;
