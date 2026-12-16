@@ -8,10 +8,23 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
 let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
-const rail=document.querySelector('#facesRail');
-if(rail.children.length!==4||document.querySelector('#fixture'))throw Error('showcase');
-rail.lastChild.click();
-if(document.querySelector('#starPlayer').src!==matchSources[0])throw Error('keeper');
+if(!$('#menu #learn')||$('#menu #clubs')||$('#fixture')||!$('.coverArt'))throw Error('lobby');
+const wasMute=!!CFG.mute;
+$('#menuSound').click();if(!!CFG.mute===wasMute)throw Error('sound');$('#menuSound').click();
+SFX.play=SFX.init=()=>{};
+$('#learn').click();
+if(!academy.open||$('#lessons').children.length!==10)throw Error('school');
+for(const item of lessons){
+ $('#lessons [data-lesson="'+item.id+'"]').click();
+ $('#trainSkill').click(); __sim(20);
+ if(!S.lesson.waiting||S.clock>0)throw Error('skill wait '+item.id);
+ $('#tryMove').click();__sim(60);
+ if(!S.lesson.hits||!CFG.mastered?.[item.id])throw Error('skill '+item.id);
+ $('#resetMove').click();if(!S.lesson.waiting||S.lesson.hits)throw Error('retry');
+ $('#exitMove').click();
+}
+$('#closeLessons').click();
+if(!$('#drillPad').hidden||S.mode!=='demo')throw Error('exit school');
 document.querySelector('#preferences').click();
 if(settingsDialog.querySelector('#setup')||settingsDialog.querySelectorAll('nav button').length!==4)throw Error('settings');
 settingsDialog.querySelector('[data-page=displayPrefs]').click();
@@ -27,7 +40,8 @@ window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}));
 if(gameCode('KeyF')!=='KeyD'||gameCode('KeyD')==='KeyD'||JSON.parse(localStorage.superayak).bindings.KeyD!=='KeyF')throw Error('bind');
 document.querySelector('#defaults').click();
 document.querySelector('#closeSettings').click();
-document.querySelector('#clubs').click();
+$('#start').click();document.querySelector('#clubs').click();
+if([$('#teams .kit'),$('#ths .chip.sel'),$('#opps .kit')].some(el=>getComputedStyle(el).backgroundImage==='none'))throw Error('missing badges');
 if(KITS.length!==10||new Set(KITS.map(t=>t.badge)).size!==10||THORDER.length!==2)throw Error('league');
 for(let i=0;i<KITS.length;i++){
  board.querySelector('[data-team="'+i+'"]').click();
@@ -38,6 +52,7 @@ const reserve=draft.xi.includes(7)?0:7;
 swapCards(draft.xi[0],reserve);
 board.querySelector('[data-shape="1"]').click();
 board.querySelector('[data-cmd="save"]').click();
+$('#closeSantra').click();
 if(quickRoster(9).xi[0]!==reserve||quickRoster(9).shape!==1)throw Error('club save');
 let G=__G;G.SFX.play=()=>{};G.SFX.init=()=>{};G.newPro(0);G.openHub();
 function goPage(page){document.querySelector('.careerNav [data-page="'+page+'"]').click()}

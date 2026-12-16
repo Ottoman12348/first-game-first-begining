@@ -173,7 +173,10 @@ function moveStep(p, dt) {
     const d = Math.atan2(p.vy, p.vx) - p.ang;
     p.ang += Math.atan2(Math.sin(d), Math.cos(d)) * -Math.expm1(-12 * dt);
   }
-  if (u >= 1) endMove(p);
+  if (u >= 1) {
+    if(S.lesson)lessonHit(p,m.id);
+    endMove(p);
+  }
   return true;
 }
 /* Topun yeri: possess çağırır. Çalım sürüyorsa topu çalımın yoluna koyar, true döner. */

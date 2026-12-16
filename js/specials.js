@@ -24,6 +24,7 @@ const OZEL = {
 const hasOzel = (p, id) => !p.gk && (OZEL_HERKES || !!p.ozel?.includes(id));
 const ozelLeft = (p, id) => Math.max(0, (p.ozCd?.[id] || 0) - S.time);
 function ozelUse(p, id) {
+  if(S.lesson)lessonHit(p,id);
   (p.ozCd ??= {})[id] = S.time + OZEL[id].cd;
 }
 /* Kullanıcı tuşa bastı: hareket bu oyuncuda var mı, hazır mı? Değilse kısa bir uyarı verir. */

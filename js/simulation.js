@@ -767,6 +767,10 @@ function fullTime() {
   banner('MAÇ BİTTİ', '#ffd23f', S.T[0].score + ' - ' + S.T[1].score);
 }
 function update(rdt) {
+  if(S.lesson?.waiting){
+    if(!Object.values(PR).some(Boolean)&&!JOY.x&&!JOY.y)return;
+    S.lesson.waiting=false;
+  }
   S.time += rdt;
   trackPlay();
   if (S.slowT > 0) {

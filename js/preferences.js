@@ -59,4 +59,9 @@ for(const b of settingsDialog.querySelectorAll('[data-page]'))b.onclick=()=>sett
 $('#preferences').onclick=()=>{settingsPage('options');settingsDialog.showModal()};
 $('#closeSettings').onclick=()=>settingsDialog.close();
 $('#cycle').checked=CFG.cycle!==false&&!quietMotion.matches;
-$('#cycle').onchange=e=>{CFG.cycle=e.target.checked;save()};
+$('#menu').classList.toggle('static',!$('#cycle').checked);
+$('#cycle').onchange=e=>{
+  CFG.cycle=e.target.checked;
+  $('#menu').classList.toggle('static',!CFG.cycle);
+  save();
+};
