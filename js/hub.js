@@ -122,12 +122,12 @@ const esc = (s) =>
 const stCol = (v) => (v >= 80 ? '#7bd88f' : v >= 65 ? '#ffd23f' : v >= 50 ? '#ff8a1f' : '#ff6b6b');
 const kitSw = crestHtml;
 const coinTx = (n) => `<span class="coin"></span>${n}`;
-const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].c}">${RAR[r].ad}</span>`;
+const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].ink || RAR[r].c}">${RAR[r].ad}</span>`;
 const selP = () => PRO.squad[HSEL] || PRO.squad[PRO.xi[0]];
 const rarDots = (r) => {
-  const c = [0, 0, 0, 0, 0];
+  const c = RAR.map(() => 0);
   r.forEach((s) => c[s.rar]++);
-  return `<span class="rds">${c.map((n, k) => (n ? `<span class="rd" style="background:${RAR[k].c}" title="${RAR[k].ad}">${n}</span>` : '')).join('')}</span>`;
+  return `<span class="rds">${c.map((n, k) => (n ? `<span class="rd" style="background:${RAR[k].ink || RAR[k].c}" title="${RAR[k].ad}">${n}</span>` : '')).join('')}</span>`;
 };
 const porHTML = (src, w, h, m) =>
   `<canvas class="por" data-s="${src}" data-w="${w}" data-h="${h}" data-m="${m}" style="width:${w}px;height:${h}px"></canvas>`;
@@ -169,7 +169,7 @@ function pRow(s, j, sel, lab) {
   const r = RAR[s.rar];
   return `<button class="pr${sel ? ' sel' : ''}" style="--rc:${r.c}" data-a="sel" data-i="${j}"><span class="pf">${porHTML('r' + j, 42, 42, 'h')}<i>${s.no}</i></span>
  <span class="pn">${esc(s.name)} ${rarTag(s.rar)}${s.pts ? `<span class="badge">+${s.pts}</span>` : ''}<small>${lab} · ${tyName(s)}</small><span class="xpb"><i style="width:${Math.min(100, (s.xp / xpNeed(s.lvl)) * 100)}%"></i></span></span>
- <span class="lv">Seviye ${s.lvl}</span><span class="ov2" style="color:${r.c}">${ovr(s)}</span></button>`;
+ <span class="lv">Seviye ${s.lvl}</span><span class="ov2" style="color:${r.ink || r.c}">${ovr(s)}</span></button>`;
 }
 function tblHTML() {
   const rk = rankTbl();
@@ -214,7 +214,7 @@ function hubHTML() {
     .map((k) => {
       const v = sp.st[k],
         c = trainCost(v),
-        full = v >= cap;
+        full = v >= cap || (sp.rar === 4 && ovr(sp) >= 94);
       return `<div class="st"><span>${k==='kon'?'Dayanıklılık':STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v">${v}</span>
   <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${STATDEF[k]} puan ver">+1</button>
   <button class="mini" data-a="tr" data-k="${k}" ${full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
@@ -226,9 +226,9 @@ function hubHTML() {
       nx = RAR[sp.rar + 1],
       ok = sp.lvl >= pr.lvl;
     promo = `<div class="skb"><div class="skr"><b>Terfi</b> ${rarTag(sp.rar)} → ${rarTag(sp.rar + 1)}</div>
-   <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, tüm statlar +2. Gerekli: seviye ${pr.lvl}${sp.lvl < pr.lvl ? ` (şu an ${sp.lvl})` : ''}.</div>
+   <div class="desc">Stat tavanı ${R0.cap} → ${nx.cap}, genel puan en az ${nx.g[0]}. Gerekli: seviye ${pr.lvl}${sp.lvl < pr.lvl ? ` (şu an ${sp.lvl})` : ''}.</div>
    <div class="skr"><button class="mini y" data-a="promo" ${ok ? '' : 'disabled'}>Terfi ettir · ${coinTx(pr.cost)}</button></div></div>`;
-  } else promo = `<div class="skb"><div class="desc">${rarTag(4)} En üst enderlikte.</div></div>`;
+  } else promo = `<div class="skb"><div class="desc">${rarTag(sp.rar)} ${sp.rar === 5 ? 'En üst kademede.' : 'Genel puan tavanı 94 · İkonik seri 10 özel futbolcuyla sınırlı.'}</div></div>`;
   const canSell=slotOf<0&&PRO.squad.length>SQMIN;
   const xiAct=`<div class="readiness"><b>${slotOf<0?'Yedek':ROLE[FORM[slotOf].r]} · Kondisyon %${readiness(sp)}</b>
     <meter value="${readiness(sp)}" max="100"></meter>
@@ -283,7 +283,7 @@ function hubHTML() {
     <button class="mini y arrange" data-a="board">Kadroyu düzenle　↗</button>
     </aside>`,
     players:teamCareer&&careerPage==='players'?lineupView():'',
-    profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span></span><span class="ov2" style="color:${R0.c};font-size:34px">${ovr(sp)}</span></div>
+    profile:`<div class="profilePane"><div class="box" style="--rc:${R0.c}"><div class="skr" style="margin-bottom:10px;align-items:flex-start"><span class="pfb">${porHTML('r' + HSEL, 102, 124, 'f')}</span><span style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><span class="pn" style="font-size:19px">${esc(sp.name)} ${rarTag(sp.rar)}<small>${POS[sp.pos].ad} · No ${sp.no} · Seviye ${sp.lvl} · ${sp.xp}/${need} XP</small></span></span><span class="ov2" style="color:${R0.ink || R0.c};font-size:34px">${ovr(sp)}</span></div>
    <button class="mini viewCard" data-a="card">Oyuncu kartını gör　↗</button>
    ${teamCareer?xiAct:''}
    ${stats}
@@ -440,23 +440,23 @@ $('#hubIn').onclick = (e) => {
   } else if (a === 'sel') HSEL = +b.dataset.i;
   else if (a === 'pt') {
     const k = b.dataset.k;
-    if (sp.pts > 0 && sp.st[k] < RAR[sp.rar].cap) {
+    if (sp.pts > 0 && sp.st[k] < RAR[sp.rar].cap && (sp.rar !== 4 || ovr(sp) < 94)) {
       sp.pts--;
       sp.st[k]++;
+      sp.rar = rarOf(ovr(sp));
     }
   } else if (a === 'tr') {
     const k = b.dataset.k;
-    if (sp.st[k] < RAR[sp.rar].cap) {
+    if (sp.st[k] < RAR[sp.rar].cap && (sp.rar !== 4 || ovr(sp) < 94)) {
 
       sp.st[k]++;
+      sp.rar = rarOf(ovr(sp));
     }
   } else if (a === 'promo') {
     const pr = PROMO[sp.rar];
     if (sp.rar < 4 && sp.lvl >= pr.lvl) {
 
-      sp.rar++;
-      const c = RAR[sp.rar].cap;
-      for (const k in sp.st) sp.st[k] = Math.min(c, sp.st[k] + 2);
+      setRating(sp, Math.max(ovr(sp) + 2, RAR[sp.rar + 1].g[0]));
       SFX.play('sihir');
     }
   } else if (a === 'buy') buy(+b.dataset.i);

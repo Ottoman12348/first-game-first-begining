@@ -22,11 +22,11 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - İki takımı da bilgisayara oynatmak için `S.demo=true` yap. Demo kapalıyken kontrol edilen oyuncu klavye bekler.
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
-## Oyunun şu anki durumu (2026-12-16)
+## Oyunun şu anki durumu (2026-12-17)
 
-- Santra kadrolarında birer Ender, Destansı ve Efsane saha oyuncusu var. Kariyerin enderlikleri korunur. Özel hareketler js/aura.js üzerinden ışığı tetikler.
+- Genel puan 55–69 Ender, 70–84 Destansı, 85–94 Efsane, 95–100 İkonik. js/core.js içindeki 10 sabit İkonik kimlik Santra'da birer kulübe dağıtılır. Elmas Paket %5 olasılıkla kadroda olmayan İkonik verir, seri tamamsa Efsane verir. Auralar ayak hizasında kalır.
 
-- Kadro ve Futbolcum ekranlarında Oyuncu kartını gör ile mevcut oyuncuların kartları da açılır. Ender kırmızı, Destansı mor, Efsane altın.
+- Kadro ve Futbolcum ekranlarında Oyuncu kartını gör ile mevcut oyuncuların kartları da açılır. Ender kırmızı, Destansı mor, Efsane altın, İkonik siyah.
 
 - B ile Kapan özel kayışı 12 saniyede yenilenir. Menü müziği ilk etkileşimde başlar. CC0 sesler ve kesitleri AUDIO.md içinde.
 
@@ -54,7 +54,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Kapak çizimi js/cover.png, logo js/wordmark.svg. Paketler görsel ve fiyat gösterir. Çekiliş oranları değişmedi.
-- Kadroda GLB içe aktarma kulüp ve forma numarasıyla IndexedDB içine kaydedilir. js/models.js önden ayakta duran modele oyun iskeletini uyarlar.
+- Kadroda GLB seçim arayüzü kaldırıldı. Önceden kaydedilmiş modeller js/models.js ile yüklenmeye devam eder.
 - Santra’da 10 kulübün hızlı maç kadroları ayrı ayrı düzenlenir. CFG.lineups kariyerden bağımsızdır.
 - Maç sonu 3D tekrarda şut, saha kenarı ve kale arkası kameraları, ağır çekim ve zaman çubuğu var.
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
@@ -235,3 +235,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Kayış başına tek top teması sağladım. Kapan kayışı ve dersi, özgün menü müziği, düğme sesi, çim ve gol kayıtlarını ekledim.
 - 2026-12-16, Codex: Paketleri ikiye ayrılan folyo ve kademeli sesle 4,15 saniyeye uzattım. Arka plansız oyuncu, kulüp arması, enderlik rengi ve altı özellikli kart ekledim.
 - 2026-12-16, Codex: Maça, özel şut ve pas izine, çalım ve Kapan efektlerine enderlik halesi ekledim. Gol tekrarında efektler maç zamanı ile eşleşiyor. Beş gol sevinci ve harekete göre kamera ekledim. Menü müziği kariyerde de çalar, paket ve maçta durur. Çim sürtünmesinin sesi kayış sonunda yumuşar.
+- 2026-12-17, Codex: Kartları genel puana bağladım, 10 İkonik oyuncu ekledim, auraları ayak hizasına indirdim ve kadrodan GLB seçimini kaldırdım.

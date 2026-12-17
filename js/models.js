@@ -82,34 +82,6 @@ function releaseFootballer(model){
  }
  });
 }
-function modelControls(player){
- if(!world3D||!player)return;
- const key=modelKey(draft.kit,player.no);
- const bar=document.createElement('div');
- bar.className='imports';
- bar.innerHTML='<button class="mini" type="button">GLB model seç</button><input type="file" hidden accept=".glb"><small></small>';
- const file=bar.querySelector('input'),msg=bar.querySelector('small');
- bar.querySelector('button').onclick=()=>file.click();
- const active=clubModels.has(key);
- msg.textContent=active?'Özel model etkin':'Ayakta duran, öne bakan GLB · Forma numarasına bağlanır';
- if(active){
- const reset=document.createElement('button');reset.className='mini';reset.textContent='Kaldır';
- reset.onclick=()=>change(null);bar.append(reset);
- }
- async function change(input){
- try{
- msg.textContent='Model hazırlanıyor…';
- const bytes=input?await input.arrayBuffer():null;
- const model=bytes?await loadFootballer(bytes):null;
- await modelStore(key,bytes);
- releaseFootballer(clubModels.get(key));
- if(model)clubModels.set(key,model);else clubModels.delete(key);
- if(bar.isConnected)renderBoard('Model ayarı kaydedildi.');
- }catch(e){msg.textContent='Yüklenemedi. Dokuları içinde olan sıkıştırılmamış GLB seç.'}
- }
- file.onchange=()=>{if(file.files[0])change(file.files[0])};
- board.querySelector('aside').append(bar);
-}
 async function restoreModels(){
  for(const key of await modelStore()){
  try{

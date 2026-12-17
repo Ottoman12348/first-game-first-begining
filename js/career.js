@@ -205,7 +205,7 @@ function migrate() {
     s.rar = rarOf(ovr(s));
     if (s.i && (!best || ovr(s) > ovr(best))) best = s;
   }
-  if (best && !PRO.roster.some((s) => s.rar >= 2)) best.rar = 2;
+  if (best && !PRO.roster.some((s) => s.rar >= 2)) setRating(best, 55);
   for (const s of PRO.roster) {
     if (s.rar < 2 || s.i === 0) {
       s.sk = null;
@@ -271,6 +271,7 @@ function migrate3() {
 /* kayıt bozuk ya da eski bir sürümden kalmışsa oyunu kilitlemesin: onarmayı dene, olmazsa yedekleyip yeni kariyer iste */
 function validPro() {
   if (!PRO || typeof PRO !== 'object' || !Array.isArray(PRO.squad)) return false;
+  const icons = new Set();
   const fixP = (s) => {
     if (!s || typeof s !== 'object' || !s.st || typeof s.st !== 'object' || typeof s.name !== 'string')
       return false;
@@ -278,7 +279,10 @@ function validPro() {
     s.i = POS[s.pos].i;
     if (!TYPES[s.ty] || TYPES[s.ty].pos !== s.pos) s.ty = tyOf(s.pos)[0];
     if (!(s.no >= 1 && s.no < 100)) s.no = FORM[s.i].n;
-    if (!(s.rar >= 0 && s.rar < 5)) s.rar = rarOf(ovr(s));
+    if (!Number.isInteger(s.iconId) || ICONS[s.iconId]?.[0] !== s.name || icons.has(s.iconId) || rawOvr(s) < 95)
+      delete s.iconId;
+    else icons.add(s.iconId);
+    s.rar = rarOf(ovr(s));
     if (!(s.lvl >= 1)) s.lvl = 1;
     if (!(s.xp >= 0)) s.xp = 0;
     if (!(s.pts >= 0)) s.pts = 0;
@@ -339,7 +343,7 @@ function rollPack(k) {
     tot = o.reduce((a, b) => a + b, 0);
   let x = Math.random() * tot,
     rar = 0;
-  for (let j = 0; j < 5; j++) {
+  for (let j = 0; j < o.length; j++) {
     if (x < o[j]) {
       rar = j;
       break;
@@ -349,10 +353,14 @@ function rollPack(k) {
   const used = new Set(PRO.squad.map((s) => s.name)),
     pool = NAMES.filter((n) => !used.has(n)),
     nos = new Set(PRO.squad.map((s) => s.no));
-  const pos = pick(SQUAD),
-    g = RAR[rar].g;
   let no = 13;
   while (nos.has(no)) no++;
+  if (rar === 5) {
+    const available = ICONS.map((_, id) => id).filter(id => !PRO.squad.some(p => p.iconId === id));
+    if (available.length) return {...iconicPlayer(pick(available)), no};
+    rar = 4;
+  }
+  const pos = pick(SQUAD), g = RAR[rar].g;
   return {
     ...genPlayer(POS[pos].i, R(g[0], g[1]), Math.random, pick(pool.length ? pool : NAMES), rar),
     no,

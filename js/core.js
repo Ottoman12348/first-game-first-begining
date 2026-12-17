@@ -355,11 +355,11 @@ const ROLEB = {
   SĞK: { cal: 7, hiz: 6 },
   FV: { sut: 9, hiz: 3 },
 };
-const ovr = (sp) => {
+const rawOvr = (sp) => {
   const w = ROLEW[FORM[sp.i].r];
   let s = 0;
   for (const k in w) s += w[k] * (sp.st[k] || 50);
-  return Math.round(s);
+  return Math.round(s + 1e-9);
 };
 const SKLV = {
   roket: [
@@ -404,12 +404,37 @@ const hashS = (s) => {
 /* ---------- enderlik ---------- */
 const RAR = [
   { ad: 'Sıradan', c: '#aab4bb', g: [42, 50], cap: 68, skMax: 0, sell: 40 },
-  { ad: 'Normal', c: '#5fd17a', g: [51, 59], cap: 76, skMax: 0, sell: 90 },
-  { ad: 'Ender', c: '#ff4956', g: [60, 68], cap: 85, skMax: 2, sell: 220 },
-  { ad: 'Destansı', c: '#b46bff', g: [69, 78], cap: 93, skMax: 3, sell: 500 },
-  { ad: 'Efsane', c: '#ffc83d', g: [79, 88], cap: 99, skMax: 3, sell: 1100 },
+  { ad: 'Normal', c: '#5fd17a', g: [51, 54], cap: 76, skMax: 0, sell: 90 },
+  { ad: 'Ender', c: '#ff4956', g: [55, 69], cap: 85, skMax: 2, sell: 220 },
+  { ad: 'Destansı', c: '#b46bff', g: [70, 84], cap: 93, skMax: 3, sell: 500 },
+  { ad: 'Efsane', c: '#ffc83d', g: [85, 94], cap: 99, skMax: 3, sell: 1100 },
+  { ad: 'İkonik', c: '#050508', ink: '#e2ebff', g: [95, 100], cap: 100, skMax: 3, sell: 2500 },
 ];
-const rarOf = (r) => (r >= 79 ? 4 : r >= 69 ? 3 : r >= 60 ? 2 : r >= 51 ? 1 : 0);
+const rarOf = r => RAR.reduce((tier, row, i) => r >= row.g[0] ? i : tier, 0);
+// Eski kayıtlardaki bireysel özellikleri koru. Son altı puan yalnızca bu on kimliğe ait.
+const ICONS = [
+  ['Leon Vega', 1, 95], ['Noah Cruz', 4, 96], ['Kai Storm', 4, 98],
+  ['Aron Vale', 6, 99], ['Milo Silva', 3, 97], ['Enzo Rey', 5, 95],
+  ['Atlas Kaya', 1, 98], ['Theo Marin', 4, 97], ['Luca Nero', 6, 100],
+  ['Alex Frost', 0, 96],
+];
+const ovr = p => Math.min(p.iconId == null ? 94 : 100, rawOvr(p));
+function setRating(p, rating) {
+  // Mevki ağırlıklarını ve oyuncunun güçlü özelliklerini koruyarak hedefe yaklaş.
+  const cap = RAR[rarOf(rating)].cap;
+  for (let n = 0; n < 100; n++) {
+    const gap = rating - rawOvr(p);
+    if (!gap) break;
+    for (const k in p.st) p.st[k] = CL(p.st[k] + Math.sign(gap), 20, cap);
+  }
+  p.rar = rarOf(ovr(p));
+  return p;
+}
+function iconicPlayer(id) {
+  const [name, slot, rating] = ICONS[id];
+  const p = genPlayer(slot, 94, rngOf(700 + id), name, 4);
+  return setRating({...p, iconId:id, portrait:id, lvl:1, xp:0, pts:0}, rating);
+}
 const PROMO = [
   { cost: 250, lvl: 3 },
   { cost: 600, lvl: 5 },
@@ -419,18 +444,20 @@ const PROMO = [
 const PACKS = [
   { ad: 'Standart Paket', cost: 250, odds: [45, 35, 15, 4.5, 0.5] },
   { ad: 'Altın Paket', cost: 900, odds: [0, 30, 45, 20, 5] },
-  { ad: 'Elmas Paket', cost: 2500, odds: [0, 0, 40, 45, 15] },
+  { ad: 'Elmas Paket', cost: 2500, odds: [0, 0, 35, 45, 15, 5] },
 ];
 const SKK = ['roket', 'sihir', 'hayalet'];
 function genPlayer(i, r, rng, name, rar, ty) {
   const pos = SLOTPOS[i];
   i = POS[pos].i;
   const f = FORM[i];
+  r = CL(Math.round(r), 42, 94);
+  // Aynı kulübün isim ve yüz sırası zorluk seviyesinden etkilenmesin.
   if (rar == null) rar = rarOf(r);
   const pool = tyOf(pos);
   if (!TYPES[ty] || TYPES[ty].pos !== pos) ty = pool[Math.floor(rng() * pool.length)];
   const T = TYPES[ty],
-    cap = RAR[rar].cap,
+    cap = RAR[rarOf(r)].cap,
     st = {};
   for (const k of statKeys(i === 0))
     st[k] = Math.round(
@@ -439,7 +466,7 @@ function genPlayer(i, r, rng, name, rar, ty) {
   const fc = randFace(rng);
   if (T.f) for (const k in T.f) if (rng() < 0.7) fc[k] = T.f[k][Math.floor(rng() * T.f[k].length)];
   const sk = i > 0 && rar >= 2 ? (rng() < 0.6 ? f.sk : SKK[Math.floor(rng() * 3)]) : null;
-  return {
+  return setRating({
     i,
     portrait: hashS(name + ty) % 16,
     pos,
@@ -452,7 +479,7 @@ function genPlayer(i, r, rng, name, rar, ty) {
     skl: sk ? Math.min(RAR[rar].skMax, rar - 1) : 0,
     ...fc,
     lvl: Math.max(1, Math.round((r - 40) / 3)),
-  };
+  }, r);
 }
 /* 12 kişilik kadro: 10 Sıradan + 2 Normal. Aynı takımda en fazla 2 oyuncu başka biriyle aynı tipte olabilir (en az 10 farklı tip) */
 function genSquad(rng, names, off) {
