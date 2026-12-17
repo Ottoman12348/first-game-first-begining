@@ -51,7 +51,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Kulüp sekmesi kaldırıldı. Kariyer özeti ve sıfırlama Lig sekmesinde.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Ana menü efektleri kapatılabilir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
-- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Bakiye PRO.coins ile saklanır. Oyuncu paketlerinde deneme sürer, kadro doluyken paketler önizlemedir.
+- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Bakiye PRO.coins ile saklanır. Oyuncu paketlerinde deneme sürer, kadro doluyken market 1 oyuncu eksiltme uyarısı gösterir ve paketler onayla önizlenir.
 - Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. 18 ekipman bir kez satın alınır. Takılı ürünler maç özelliklerine +3 ile +5 arası bonus verir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
@@ -243,3 +243,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-17, Codex: Mola ve devre arasına karşılaştırmalı kadro tahtası ve değişiklik sırası ekledim. Gönderilen file ve mücadele seslerini bağladım, taraftar gol sesini stereo stadyum yankısıyla yeniledim.
 - 2026-12-17, Codex: Maç başladığında müziği durdurdum. Mevcut gol tezahüratını daha kalın erkek tribünü tınısı için yeniden işledim.
 - 2026-12-17, Codex: Gol tezahüratını küçük stadyum havası için kısalttım, alkış ve uzaktan iki ıslık ekledim.
+- 2026-12-17, Codex: Takım kariyeri marketine dolu kadro uyarısı, yedeklere geçiş ve paket önizlemesi için onay ekledim.

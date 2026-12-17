@@ -112,6 +112,7 @@ const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const stCol = (v) => (v >= 80 ? '#7bd88f' : v >= 65 ? '#ffd23f' : v >= 50 ? '#ff8a1f' : '#ff6b6b');
 const kitSw = crestHtml;
+const rosterWarning = 'Kadro dolu. Yeni oyuncu almak için kadrodan 1 oyuncu eksiltin.';
 const coinTx = (n) => `<span class="coin"></span>${n}`;
 const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].ink || RAR[r].c}">${RAR[r].ad}</span>`;
 const selP = () => PRO.squad[HSEL] || PRO.squad[PRO.xi[0]];
@@ -295,8 +296,9 @@ function hubHTML() {
 ${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
     market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf()}
+ ${full?`<div class="rosterWarning" role="alert"><span><b>Kadro dolu · ${PRO.squad.length}/${SQMAX}</b>Yeni oyuncu almak için kadrodan 1 oyuncu eksiltin.</span><button class="mini y" data-a="nav" data-page="players" data-reserves>Kadroya git ›</button></div>`:''}
  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
-  <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">Oyuncu paketleri denemeye açık</p><div class="pks">${packs}</div>${full ? `<div class="desc" style="margin-top:8px">Kadro dolu. Paketleri önizleyebilirsin. Çıkan kart kaydedilmez.</div>` : ''}</div>
+  <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">${full?'Sadece önizleme · Çıkan oyuncu kaydedilmez.':'Oyuncu paketleri denemeye açık'}</p><div class="pks">${packs}</div></div>
 `,
   };
   if(!teamCareer){
@@ -368,6 +370,7 @@ $('#hubIn').onclick = (e) => {
   if(a==='nav'){
     swapFrom=null;teamNotice='';
     careerPage=b.dataset.page;
+    if(b.hasAttribute('data-reserves'))HSEL=PRO.squad.findIndex((_,i)=>!PRO.xi.includes(i));
     HCONF=false;
     $('#hub').scrollTop=0;
     renderHub();
@@ -456,6 +459,7 @@ $('#hubIn').onclick = (e) => {
     const k = +b.dataset.p,
       p = PACKS[k];
     if (p) {
+      if(PRO.squad.length>=SQMAX&&!confirm(rosterWarning+'\n\nÇıkan oyuncu kaydedilmeyecek. Paketi yine de önizlemek istiyor musun?'))return;
       const np = rollPack(k);
       if(PRO.squad.length<SQMAX){
         PRO.squad.push(np);

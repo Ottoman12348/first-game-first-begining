@@ -1,4 +1,6 @@
 /* Takım marketi */
+.rosterWarning{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border:1px solid #ffbd56;border-radius:14px;background:#432c23;padding:14px 18px;color:#fff3d9;font-size:15px}
+.rosterWarning b{display:block;color:#ffcf68;font-size:17px;margin-bottom:3px}
 .medical header,.supply,.apply{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .medical header h3{margin:0}
 .medical header small{color:#91ffe2;font-weight:850}
