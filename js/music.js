@@ -9,11 +9,11 @@ const menuMusic=(()=>{
    const lobby=$('#menu').classList.contains('on')||$('#hub').classList.contains('on');
    const volume=(CFG.volume??50)/100;
    clearInterval(fade);
-   if(!SFX.ac||SFX.mute||!volume||CFG.music===false||document.hidden||$('#reward[open]')){
+   if(!lobby||!SFX.ac||SFX.mute||!volume||CFG.music===false||document.hidden||$('#reward[open]')){
      track.pause();
      return;
    }
-   const target=volume*(lobby ? .58:.16);
+   const target=volume*.58;
    if(track.paused){
      track.volume=0;
      track.play().catch(()=>{});

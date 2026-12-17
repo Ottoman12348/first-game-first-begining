@@ -233,7 +233,7 @@ const SFX = {
   // x verilirse ses, olayın ekrandaki yerine göre sağa/sola kayar; ekran dışındaki olaylar daha kısık duyulur
   stadiumGoal(){
     const ac=this.ac,clip=this.samples.goalCall;
-    this.cheer(.46);
+    this.cheer(.32);
     if(!clip)return;
     // Farklı tribün blokları. Birbirinden bağımsız ilk yansımalar ve geniş stereo kuyruk.
     if(!this.standReverb){
@@ -254,17 +254,20 @@ const SFX = {
     }
     const start=ac.currentTime;
     for(const [delay,rate,pan,level] of [
-      [.14,.98,-.12,.42],[.21,1.035,.58,.28],[.27,.91,-.75,.30],
-      [.34,1.09,-.36,.19],[.43,.87,.82,.24],[.57,.96,.24,.17],[.76,.9,-.48,.11]
+      // Kalın sesler merkezde, diğer tribünler yanlarda ve biraz geride.
+      [.12,.79,-.08,.38],[.16,.83,.48,.28],[.19,.74,-.68,.26],
+      [.23,.86,-.39,.21],[.29,.76,.78,.24],[.38,.81,.24,.17],[.52,.72,-.52,.13]
     ]){
       const s=ac.createBufferSource(),g=ac.createGain(),side=ac.createStereoPanner(),filter=ac.createBiquadFilter();
       const t=start+delay,d=Math.min(3.4,(clip.buffer.duration-clip.offset)/rate);
       s.buffer=clip.buffer;s.playbackRate.value=rate;side.pan.value=pan;
-      filter.type='lowpass';filter.frequency.value=7500/(1+delay*3);
+      const chest=ac.createBiquadFilter();
+      chest.type='peaking';chest.frequency.value=310*rate;chest.Q.value=.78;chest.gain.value=4;
+      filter.type='lowpass';filter.frequency.value=5200/(1+delay*2);
       g.gain.setValueAtTime(0,t);
       g.gain.linearRampToValueAtTime(level/clip.peak,t+.09);
       g.gain.setTargetAtTime(0,t+d*.68,d*.1);
-      s.connect(filter);filter.connect(g);g.connect(side);
+      s.connect(chest);chest.connect(filter);filter.connect(g);g.connect(side);
       side.connect(this.m);side.connect(this.standReverb);
       s.start(t,clip.offset);s.stop(t+d);
     }
