@@ -12,61 +12,96 @@ function mentality(t) {
   if (S.clock > S.dur * 0.72 && gap) return -Math.sign(gap);
   return 0;
 }
-function pausePanel() {
-  const [a, b] = S.T,
-    half = S.phase === 'half';
-  $('#pause h2').textContent = (half ? 'Devre arası' : 'Mola') + ' · ' + a.score + ' – ' + b.score;
-  $('#resume').textContent = half ? 'İkinci yarı' : 'Devam et';
-  if(S.solo){
-    const p=S.ctrl;
-    $('#management').innerHTML='<h3>'+esc(p.name)+' · '+ROLE[p.f.r]+'</h3><p>Kondisyon %'+Math.round(p.stam)+'</p><p>'+p.ms.g+' gol · '+p.ms.a+' asist · '+p.ms.pc+' başarılı pas</p><p class="desc">Takım arkadaşın topu taşırken oyuncu değiştirme tuşuyla pas iste.</p>';
-    return;
-  }
-  const list = a.pl
-    .map((p) => {
-      const options =
-        half && S.mode === 'career' && S.off.length < 3 && !p.sub
-          ? PRO.squad
-              .map((sp, j) =>
-                eligiblePair(sp,p.src) && !unavailable(sp) && !PRO.xi.includes(j) && !a.pl.some((q) => q.src === sp)
-                  ? `<option value="${j}">${esc(sp.name)} · ${ovr(sp)} · %${readiness(sp)}</option>`
-                  : '',
-              )
-              .join('')
-          : '';
-      return `<div class="lineup"><span>${esc(p.name)} · ${p.ovr}<small>${ROLE[p.f.r]} · Kondisyon %${Math.round(p.fit??100)}</small></span>
-   ${options ? `<select class="mini" aria-label="${esc(p.name)} yerine" data-sub="${p.i}"><option value="">Yedek seç</option>${options}</select>` : p.sub ? 'Girdi' : ''}</div>`;
-    })
-    .join('');
-  $('#management').innerHTML =
-    `<div class="desc">Şut ${a.st.sut} – ${b.st.sut} · Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
- ${S.mode === 'career' ? `<div class="lab">Devre arasında en fazla 3 değişiklik · ${S.off.length}/3</div>` : ''}${list}`;
+// Değişiklikler maç kadrosuna aittir. Kalıcı ilk yediye ve geçmiş maç verilerine dokunma.
+function canSub(i,sp){
+  const old=S.T[0].pl[i];
+  return !S.solo && ['career','quick'].includes(S.mode) && old && !old.sub &&
+    S.off.length+S.pendingSubs.length<3 && S.bench.includes(sp) && !unavailable(sp) &&
+    eligiblePair(sp,old.src) && !S.pendingSubs.some(s=>s.i===i||s.sp===sp);
 }
-$('#management').onchange = (e) => {
-  const el = e.target;
-  if (!el.value || S.phase !== 'half' || S.mode !== 'career' || S.off.length >= 3) return;
-  const t = S.T[0],
-    i = Number(el.dataset.sub),
-    old = t.pl[i],
-    j = Number(el.value),
-    sp = PRO.squad[j];
-  if (
-    !old ||
-    old.sub ||
-    !sp ||
-    !eligiblePair(sp,old.src) || unavailable(sp) ||
-    PRO.xi.includes(j) ||
-    t.pl.some((p) => p.src === sp)
-  )
-    return;
-  if (!confirm(old.name + ' yerine ' + sp.name + ' girsin mi?')) {
-    el.value = '';
-    return;
+function enterSubs(){
+  const team=S.T[0];
+  for(const {i,sp} of S.pendingSubs.splice(0)){
+    if(!canSub(i,sp))continue;
+    const old=team.pl[i];
+    const fresh=Object.assign(mkPlayer(team,i,sp),{
+      x:old.x,y:old.y,ang:old.ang,bodyAngle:old.bodyAngle,fx:old.fx,fy:old.fy,fit:readiness(sp),sub:true
+    });
+    S.off.push(old);
+    S.bench.splice(S.bench.indexOf(sp),1);
+    team.pl[i]=fresh;
+    if(S.ctrl===old)S.ctrl=fresh;
+    if(S.rest?.p===old)S.rest.p=fresh;
+    if(S.wall)S.wall.pl=S.wall.pl.map(p=>p===old?fresh:p);
+    for(const key of ['owner','last','intended'])if(S.ball[key]===old)S.ball[key]=fresh;
+    S.frames=[];
   }
-  S.off.push(old);
-  t.pl[i] = Object.assign(mkPlayer(t, i, sp), { x: old.x, y: old.y, fit:readiness(sp), sub: true });
-  if (S.ctrl === old) S.ctrl = t.pl[i];
-  pausePanel();
+}
+const management=$('#management');
+function pausePanel(slot=S.ctrl?.i??4, reserve=-1){
+  const [a,b]=S.T, half=S.phase==='half', active=a.pl[slot];
+  if(!active)return;
+  const enabled=!S.solo&&['quick','career'].includes(S.mode);
+  const change=S.pendingSubs.find(s=>s.i===slot);
+  const target=change?.sp??S.bench[reserve];
+  const ready=canSub(slot,target);
+  const positions=lineupPositions[S.mode==='career'?PRO.shape:S.quickShapes?.[0]]||lineupPositions[0];
+  const immediate=half||S.phase==='restart';
+  $('#pause h2').textContent=(half?'Devre arası':'Mola')+' · '+a.kit.k+'  '+a.score+' – '+b.score+'  '+b.kit.k;
+  $('#resume').textContent=half?'İkinci yarı':'Devam et';
+  management.dataset.slot=slot;
+  management.dataset.reserve=reserve;
+  const scroll=management.querySelector('.matchBench')?.scrollTop||0;
+  const field=a.pl.map((p,i)=>{
+    const [x,y]=positions[i],fit=Math.round(p.fit),sp=p.src;
+    const state=p.sub?'↑ ':S.pendingSubs.some(s=>s.i===i)?'↓ ':'';
+    return `<button class="footballer" data-rarity="${p.rar}" data-slot="${i}" aria-pressed="${i===slot}" title="${esc(p.name)} · ${ROLE[p.f.r]}"
+      style="left:${x}%;top:${y}%;--rim:${RAR[p.rar].c};--club:${a.kit.c1};--fit:${fit}%;--bar:${fit<60?'#ffa579':'#70ffcf'}">
+      <span>${state}${sp.pos} <strong>${p.ovr}</strong></span>${porHTML('p'+i,68,68,'h')}
+      <b>${esc(shortName(p.name))}</b><small><i></i>%${fit}</small></button>`;
+  }).join('');
+  const bench=S.bench.map((sp,j)=>{
+    const queued=S.pendingSubs.some(s=>s.sp===sp);
+    return `<button data-reserve="${j}" aria-pressed="${target===sp}" ${!canSub(slot,sp)?'disabled':''}>
+      ${porHTML('b'+j,36,36,'h')}<span>${esc(sp.name)}<small>${sp.pos} · ${queued?'Girecek':unavailable(sp)?'Sakat':'%'+readiness(sp)}</small></span>
+      <b>${ovr(sp)}</b></button>`;
+  }).join('');
+  const hint=change?'İlk duraklamada '+esc(shortName(target.name))+' girecek':
+    S.off.length+S.pendingSubs.length>=3?'Değişiklik hakkı doldu':active.sub?'Oyuna yeni girdi':
+    ready?esc(shortName(active.name))+' → '+esc(shortName(target.name)):'Sahadan bir oyuncu ve yedek seç';
+  management.innerHTML=`<div class="pauseStats">Şut ${a.st.sut} – ${b.st.sut}　·　Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
+   <div class="matchBoard"><div class="turf">${field}</div><aside>
+   <section>${playerReport({...active.src,st:matchStats(active.src)},target)}
+   <div class="liveNumbers">#${active.num} · ${ROLE[active.f.r]} · Kondisyon %${Math.round(active.fit)}<br>
+   ${active.ms.g} gol · ${active.ms.a} asist · ${active.ms.pc} pas · ${active.ms.tk} müdahale</div></section>
+   ${enabled?`<header>Yedekler <small>Değişiklik ${S.off.length+S.pendingSubs.length}/3</small></header>
+   <div class="matchBench">${bench}</div>
+   <small role="status">${hint}</small>
+   <button class="mini" data-confirm ${ready||change?'':'disabled'}>${change?'Bekleyen değişikliği iptal et':immediate?'Oyuncuyu değiştir':'İlk duraklamada değiştir'}</button>`:
+   `<p>${S.solo?'Oyuncu kariyeri · '+esc(S.ctrl.name):'Antrenman'}</p>`}
+   </aside></div>`;
+  for(const c of management.querySelectorAll('canvas')){
+    const key=c.dataset.s,j=+key.slice(1);
+    porDraw(c,key[0]==='b'?S.bench[j]:a.pl[j].src,a.kit);
+  }
+  const list=management.querySelector('.matchBench');
+  if(list)list.scrollTop=scroll;
+}
+management.onclick=e=>{
+  const button=e.target.closest('button');
+  if(!S.paused||!button||button.disabled)return;
+  const i=+management.dataset.slot;
+  if(button.hasAttribute('data-slot'))return pausePanel(+button.dataset.slot);
+  if(button.hasAttribute('data-reserve'))return pausePanel(i,+button.dataset.reserve);
+  if(!button.hasAttribute('data-confirm'))return;
+  const pending=S.pendingSubs.findIndex(s=>s.i===i);
+  const sp=S.bench[+management.dataset.reserve];
+  if(pending>=0)S.pendingSubs.splice(pending,1);
+  else if(canSub(i,sp)){
+    S.pendingSubs.push({i,sp});
+    if(S.phase==='half'||S.phase==='restart')enterSubs();
+  }
+  pausePanel(i);
 };
 
 // Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.

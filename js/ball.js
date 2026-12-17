@@ -433,7 +433,7 @@ function netHit(gx, imp) {
   if (!prev || S.time - prev.at > 0.16 || imp > prev.imp)
     S.netHits[i] = { at: S.time, y: b.y, z: b.z, imp };
   S.net[i] = Math.max(S.net[i], CL(imp / 16, 0.2, 1));
-  if ((b.nT || 0) < S.time) {
+  if (S.phase!=='goal' && (b.nT || 0) < S.time) {
     SFX.play('net', CL(imp / 20, 0.15, 1), b.x);
     b.nT = S.time + 0.18;
   }
@@ -493,6 +493,7 @@ function outOfPlay(kind, gx) {
 }
 
 function applyRestart(n) {
+  enterSubs();
   const b = S.ball;
   S.foul = null;
   Object.assign(b, {
@@ -637,6 +638,7 @@ function setRestart(t, p, type) {
 }
 
 function kickoff(kt) {
+  enterSubs();
   S.frames = [];
   S.foul = null;
   const b = S.ball;

@@ -178,6 +178,7 @@ function newMatch(mode) {
   let ka,
     kb,
     ra,
+    bench=[],
     rb,
     th,
     dur = CFG.dur,
@@ -193,6 +194,7 @@ function newMatch(mode) {
     kb = KITS[oi];
     if(cdist(ka.c1,kb.c1)<110)kb=matchKit(kb,true);
     ra = xiOf(PRO.squad, PRO.xi);
+    bench=PRO.squad.filter(sp=>!ra.includes(sp));
     rb = teamXI(oi);
     th = KITS[m[0]].th;
     D = DIFF[1];
@@ -210,6 +212,7 @@ function newMatch(mode) {
     kb = KITS[CFG.opp];
     const home=quickRoster(CFG.team),away=quickRoster(CFG.opp);
     ra=xiOf(home.squad,home.xi);
+    bench=home.squad.filter(sp=>!ra.includes(sp));
     rb=xiOf(away.squad,away.xi);
     quickShapes=[home.shape,away.shape];
     plan=home.plan;
@@ -222,7 +225,7 @@ function newMatch(mode) {
     frames: [],
     captureAt: 0,
     plan,awayPlan,
-    off: [],
+    off: [], bench, pendingSubs:[],
     demo,
     T: [],
     ball: mkBall(),
