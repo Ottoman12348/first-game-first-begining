@@ -34,7 +34,7 @@ Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın
 
 ## Müzik, aura ve kartlar
 
-İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Maç sırasında müziğin sesi azalır. Oyuncu paketi açılırken müzik durur.
+İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Maça girince müzik tamamen durur. Menüye dönünce kaldığı yerden çalar. Oyuncu paketi açılırken müzik durur.
 
 Genel puan 55–69 ise Ender (kırmızı), 70–84 ise Destansı (mor), 85–94 ise Efsane (altın), 95–100 ise İkonik (siyah). Işık oyuncunun ayaklarında kalır. Özel harekette halka kısa süre genişler. **Kadro → Oyuncu kartını gör** ile kartı tekrar açabilirsin.
 

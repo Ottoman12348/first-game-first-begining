@@ -7,11 +7,11 @@ Kullanıcının sağladığı iki MP3, yerel dosyadan açıldığında da çalı
 - `forza1903-a-football-hits-the-net-goal-313216.mp3` gol anında bir kez çalar. İlk darbe ve file hışırtısı için 1,48 saniyelik bölüm kullanılır.
 - `homemade_sfx-soft-body-impact-295404.mp3` rakiplerin hızlı gövde temasında ve müdahalelerde çalar. Aynı anda gelen darbeler arasında en az 230 ms vardır.
 
-Tribün sesi aşağıdaki Gol_Ses2 kaydının yedi farklı zamanlama, hız ve stereo konumla çalınmasıyla oluşur. 2,7 saniyelik stadyum yankısı kullanılır.
+Tribün sesi aşağıdaki Gol_Ses2 kaydının yedi farklı zamanlama, hız ve stereo konumla çalınmasıyla oluşur. Erkek tribünü tınısı için kayıt 0,72–0,86 hızında çalınır, alt orta frekanslar güçlendirilir ve 2,7 saniyelik stadyum yankısı kullanılır.
 
 ## Özgün müzik ve CC0 kayıtları
 
-`js/volley.wav` bu oyun için bestelenen 120 BPM, 32 ölçülük stereo döngüdür. Davullar, bas, telli ve üflemeli sesleri ile tribün korosu sentezlenmiştir. Örnekleme hızı 32 kHz, süre 64 saniyedir. `js/music.js` menü ve maç ses seviyelerini ayrı ayrı ayarlar.
+`js/volley.wav` bu oyun için bestelenen 120 BPM, 32 ölçülük stereo döngüdür. Davullar, bas, telli ve üflemeli sesleri ile tribün korosu sentezlenmiştir. Örnekleme hızı 32 kHz, süre 64 saniyedir. `js/music.js` müziği sadece ana menü ve kariyer ekranında çalar.
 
 Freesound üzerinde CC0 1.0 ile yayımlanmış seslerin MP3 sürümü `js/recordings.js` içinde yer alır. Oyunun sesleri internet gerektirmez.
 
