@@ -97,7 +97,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Kaleye 30 m'den yakın serbest vuruşta savunan takım 2-3 kişilik baraj kurar, baraj vuruşta zıplar. Taç iki elle baş üstünden atılır.
 - Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
-- Mola menüsünde üç taktik, kariyerde devre arasında üç oyuncu değişikliği var.
+- Mola ve devre arasında yedi kişilik kadro tahtası var. Santra ve takım kariyerinde üç değişiklik hakkı bulunur. S.pendingSubs canlı oyunda bekler, duran topta ve devre arasında uygulanır. Solo kariyerde tahta bilgi amaçlıdır.
+- js/matchSounds.js kullanıcıdan gelen file ve darbe kayıtlarını içerir. Golde file bir kez çalar, tribün yedi katmanlı ve yankılıdır.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
   - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
   - **Plase ve yerden şut kaldırıldı (kullanıcı isteği).** Tek şut tuşu S. Boşluk yönlü çalım. Z/X/R çalımları test için klavyede ve dokunmatik düğmelerde açık; kullanıcı ileride düzeltecek. Pas hedefi güç ve pas türüne göre gösterilir.
@@ -239,3 +240,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Maça, özel şut ve pas izine, çalım ve Kapan efektlerine enderlik halesi ekledim. Gol tekrarında efektler maç zamanı ile eşleşiyor. Beş gol sevinci ve harekete göre kamera ekledim. Menü müziği kariyerde de çalar, paket ve maçta durur. Çim sürtünmesinin sesi kayış sonunda yumuşar.
 - 2026-12-17, Codex: Kartları genel puana bağladım, 10 İkonik oyuncu ekledim, auraları ayak hizasına indirdim ve kadrodan GLB seçimini kaldırdım.
 - 2026-12-17, Codex: Volley logosunu ve müziğini ekledim. Fikstür, forma, kulüp güçleri, isimler, karakterler, ücretli sağlık paketleri, açılış animasyonları ve ekipman bonuslarını güncelledim.
+- 2026-12-17, Codex: Mola ve devre arasına karşılaştırmalı kadro tahtası ve değişiklik sırası ekledim. Gönderilen file ve mücadele seslerini bağladım, taraftar gol sesini stereo stadyum yankısıyla yeniledim.

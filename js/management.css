@@ -202,3 +202,38 @@
  background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 5%,#e1ecff14 5.3% 5.5%),radial-gradient(ellipse,#666e80,#0c0d13 60%,#000);
 }
 #reward[data-rarity="5"] .prizeFace{border-color:#cdd6eb;background:#050508}
+
+/* Mola ve devre arası */
+#pause{background:#020d20ba;backdrop-filter:blur(4px);padding:10px}
+#pause .card{width:min(100%,1000px);padding:14px 16px 12px;gap:8px;border:1px solid #395876;background:linear-gradient(145deg,#123452,#06162d 80%);--field-height:clamp(405px,calc(100dvh - 181px),590px)}
+#pause h2{font:italic 950 clamp(20px,3vw,30px)/1.15 system-ui;color:#fff;letter-spacing:-.04em}
+#pause .btns{bottom:-12px;background:#071a31;padding:4px;z-index:4}
+.pauseStats{color:#bcd9f2;font:700 13px system-ui;margin-bottom:12px}
+.matchBoard{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(290px,1fr);gap:14px;text-align:left}
+.matchBoard .turf{height:var(--field-height);container-type:size;background-color:#0b704d}
+.matchBoard .footballer{cursor:pointer}
+.matchBoard .footballer[aria-pressed=true]{z-index:2;outline:3px solid #ffda47;box-shadow:0 0 16px #fc05}
+.matchBoard aside{display:flex;flex-direction:column;gap:8px;height:var(--field-height);min-width:0}
+.matchBoard section{background:#07192cb3;border:1px solid #ffffff21;border-radius:13px;padding:12px}
+.matchBoard .compareTitle{flex-wrap:wrap;font-weight:900}
+.matchBoard .compareTitle span{font-size:11px}
+.matchBoard .comparison{gap:5px 14px}
+.liveNumbers{margin-top:10px;color:#b2cde6;font-size:12px;font-weight:700;line-height:1.55}
+.matchBoard header{display:flex;align-items:center;justify-content:space-between;font:900 15px system-ui}
+.matchBoard header small,.matchBoard [role=status]{color:#8ee5d6;font:700 12px system-ui}
+.matchBench{flex:1;min-height:68px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#527593 transparent}
+.matchBench button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:5px 10px;margin-bottom:4px;background:#193958;border:1px solid transparent;border-radius:10px;font:800 13px system-ui;color:#fff}
+.matchBench small{color:#b2cde6;display:block;font-size:11px}
+.matchBench button b{margin-left:auto;font:italic 900 19px system-ui;color:#ffe46d}
+.matchBench button[aria-pressed=true]{border-color:#58edcc;background:#115056}
+.matchBench button:disabled{opacity:.52}
+.matchBench canvas{flex:none}
+.matchBoard [data-confirm]{background:#67efd3;color:#06172e;min-height:39px}
+.matchBoard [data-confirm]:disabled{background:#314965;color:#acbfd3;opacity:1}
+@media(max-width:660px){
+ .matchBoard{grid-template-columns:1fr}
+ #pause .card{padding:10px}
+ .matchBoard aside{height:auto}
+ .matchBench{flex:auto;max-height:205px}
+ #pause .btns{bottom:-10px}
+}

@@ -231,6 +231,44 @@ const SFX = {
   },
   log: null,
   // x verilirse ses, olayın ekrandaki yerine göre sağa/sola kayar; ekran dışındaki olaylar daha kısık duyulur
+  stadiumGoal(){
+    const ac=this.ac,clip=this.samples.goalCall;
+    this.cheer(.46);
+    if(!clip)return;
+    // Farklı tribün blokları. Birbirinden bağımsız ilk yansımalar ve geniş stereo kuyruk.
+    if(!this.standReverb){
+      const reverb=ac.createConvolver(), ir=ac.createBuffer(2,Math.floor(ac.sampleRate*2.7),ac.sampleRate);
+      for(let ch=0;ch<2;ch++){
+        const data=ir.getChannelData(ch);
+        let low=0;
+        for(let i=0;i<data.length;i++){
+          const t=i/ac.sampleRate;
+          low=.73*low+.27*(Math.random()*2-1);
+          if(t>.085)data[i]=low*Math.exp(-2.1*t);
+        }
+      }
+      reverb.buffer=ir;
+      const wet=ac.createGain();
+      wet.gain.value=.54;reverb.connect(wet);wet.connect(this.m);
+      this.standReverb=reverb;
+    }
+    const start=ac.currentTime;
+    for(const [delay,rate,pan,level] of [
+      [.14,.98,-.12,.42],[.21,1.035,.58,.28],[.27,.91,-.75,.30],
+      [.34,1.09,-.36,.19],[.43,.87,.82,.24],[.57,.96,.24,.17],[.76,.9,-.48,.11]
+    ]){
+      const s=ac.createBufferSource(),g=ac.createGain(),side=ac.createStereoPanner(),filter=ac.createBiquadFilter();
+      const t=start+delay,d=Math.min(3.4,(clip.buffer.duration-clip.offset)/rate);
+      s.buffer=clip.buffer;s.playbackRate.value=rate;side.pan.value=pan;
+      filter.type='lowpass';filter.frequency.value=7500/(1+delay*3);
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(level/clip.peak,t+.09);
+      g.gain.setTargetAtTime(0,t+d*.68,d*.1);
+      s.connect(filter);filter.connect(g);g.connect(side);
+      side.connect(this.m);side.connect(this.standReverb);
+      s.start(t,clip.offset);s.stop(t+d);
+    }
+  },
   play(k, v = 1, x) {
     if (this.log) this.log.push([k, Math.round(v * 100) / 100, S ? Math.round(S.time * 100) / 100 : 0]);
     if (!this.ac || this.mute || (S && S.demo)) return;
@@ -294,7 +332,10 @@ const SFX = {
       this.tone('sine', 2300 * vr, 2200, 0.3, 0.12 * v);
       this.tone('sine', 180, 90, 0.08, 0.3 * v);
     } else if (k === 'tackle') {
-      this.noise(0.12, 0.35 * v, 400, 200, 1.5);
+      if(this.ac.currentTime>=(this.impactAfter||0)){
+        this.impactAfter=this.ac.currentTime+.23;
+        if(!this.fieldSound('bodyImpact',.68*v,vr,.34))this.noise(.12,.3*v,400,200,1.5);
+      }
     } else if (k === 'roket') {
       this.noise(0.8, 0.5, 300, 3200, 0.8);
       this.tone('sawtooth', 90, 40, 0.5, 0.12);
@@ -305,8 +346,8 @@ const SFX = {
       this.tone('triangle', 600, 150, 0.4, 0.1);
     } else if (k === 'goal') {
       // Golde önce file sesi, ardından tribün tepkisi.
-      this.cheer(0.65);
-      this.fieldSound('goalCall',.68,.99*vr,3.48);
+      if(!this.fieldSound('goalNet',.88,vr,1.48))this.fieldSound('net',.78,vr,.64);
+      this.stadiumGoal();
     } else if (k === 'save') {
       this.noise(0.15, 0.4 * v, 900, 300, 1);
       this.tone('sine', 160, 80, 0.1, 0.3 * v);

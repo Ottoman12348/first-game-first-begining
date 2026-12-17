@@ -40,6 +40,12 @@ Genel puan 55–69 ise Ender (kırmızı), 70–84 ise Destansı (mor), 85–94 
 
 İkonik seri 10 farklı futbolcudan oluşur. Santra'da her kulübün bir İkonik oyuncusu vardır. Takım kariyerinde Elmas Paket'ten kadroda bulunmayan bir İkonik çıkabilir. On oyuncunun tamamı kadrodaysa yerine Efsane gelir. Diğer oyuncuların genel puanı en fazla 94 olur.
 
+## Mola ve devre arası
+
+**P** veya **Esc** ile kadro tahtasını aç. Sahadaki oyuncuya tıkladığında kondisyonunu ve maç istatistiklerini görebilirsin. Santra ve takım kariyerinde yedek seçerek özellikleri karşılaştır, ardından değişikliği onayla. Kaleciler kendi aralarında değişir. Maç başına üç değişiklik yapabilirsin.
+
+Canlı oyunda değişiklik ilk duraklamada yapılır. O zamana kadar çıkacak oyuncuyu tekrar seçerek işlemi iptal edebilirsin. Devre arasında veya oyun yeniden başlamak üzereyken değişiklik hemen uygulanır. Maç öncesi kadron korunur.
+
 ## Kamera ve gol tekrarı
 
 **V** ile geniş yayın açısı ve alçak saha kenarı açısı arasında geçiş yap. **Ayarlar → Görüntü** bölümünden uzaklığı ayarla. En ayrıntılı gölge ve görüntü için **Yüksek** seç. Oyun takılırsa **Otomatik** veya **Performans** seçeneğini dene.

@@ -746,6 +746,16 @@ function separate() {
         dx = c.x - a.x,
         dy = c.y - a.y,
         d = HY(dx, dy);
+      // Aynı omuz mücadelesinde yeniden ses için önce oyuncuların ayrılması gerekir.
+      if(a.t!==c.t && S.phase==='live' && !S.demo){
+        const contacts=a.contacts??=new WeakSet();
+        if(d>1.15)contacts.delete(c);
+        if(d<.85 && d>1e-4 && !contacts.has(c)){
+          contacts.add(c);
+          const speed=((a.vx-c.vx)*dx+(a.vy-c.vy)*dy)/d;
+          if(speed>2)SFX.play('tackle',CL(speed/9,.32,.92),(a.x+c.x)/2);
+        }
+      }
       if (d < 0.85 && d > 1e-4) {
         const k = (0.85 - d) / d,
           ma = a.str || 1,
@@ -762,6 +772,7 @@ function separate() {
 
 /* ---------- ana güncelleme ---------- */
 function halfTime() {
+  enterSubs();
   S.phase = 'half';
   S.stT = 3;
   S.ball.owner = null;

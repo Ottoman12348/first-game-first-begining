@@ -79,7 +79,22 @@ newMatch('quick');
    for(let i=0;i<25;i++)slideHit(p);
    if(hits.join()!==(owner?'slide,tackle':'slide,pass'))throw Error('slide contact '+hits);
  }
+ hits.length=0;
+ Object.assign(p,{x:18,y:10,vx:4,vy:0});
+ Object.assign(q,{x:18.8,y:10,vx:-2,vy:0});
+ separate();q.x=p.x+.8;separate();
+ if(hits.join()!=='tackle')throw Error('duel repeat '+hits);
+ hits.length=0;
+ goalScored(S.T[0]);netHit(FW,12);netHit(FW,5);
+ if(hits.join()!=='goal')throw Error('double goal sound '+hits);
  SFX.play=play;
+ newMatch('quick');
+ kickoff(S.T[0]);togglePause();
+ $('#management [data-slot="6"]').click();
+ $('#management [data-reserve]:not(:disabled)').click();
+ $('#management [data-confirm]').click();
+ if(!S.ctrl.sub||S.rest.p!==S.ctrl||S.ball.owner!==S.ctrl)throw Error('quick restart sub');
+ togglePause();newMatch('quick');
 }
 for(const key of ['KeyD','KeyW','KeyE','KeyS']){
  const p=S.T[0].pl[4];
@@ -238,7 +253,7 @@ PR.KeyQ=true;human(me,1/60);delete PR.KeyQ;
 if(solo.ball.intended!==me||solo.ctrl!==me)throw Error('request pass');
 solo.ball.owner=me;doPass(me,'pass',friend);
 if(solo.ctrl!==me)throw Error('pass lock');
-pausePanel();if(document.querySelector('#management [data-plan]'))throw Error('solo plan');
+pausePanel();if(document.querySelector('#management [data-plan],#management [data-confirm]'))throw Error('solo plan');
 const single=localStorage.superayak_kariyer;
 G.openHub();document.querySelector('[data-a=back]').click();
 document.querySelector('#toTeam').click();
@@ -360,10 +375,28 @@ if(teamState.solo||teamState.ctrl===teamPlayers[1])throw Error('team switch');
 __S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
 if($('#management [data-plan]'))throw Error('pause tactics');
-const sub=document.querySelector('[data-sub]');
-sub.selectedIndex=1;sub.dispatchEvent(new Event('change',{bubbles:true}));
+const chooseSub=i=>{
+ $('#management [data-slot="'+i+'"]').click();
+ $('#management [data-reserve]:not(:disabled)').click();
+ $('#management [data-confirm]').click();
+};
+if(management.querySelectorAll('[data-slot]').length!==7||management.querySelectorAll('[data-reserve]').length!==6)throw Error('board');
+const startingSeven=pr.xi.join();
+chooseSub(0);
+if(!teamPlayers[0].sub||!teamPlayers[0].gk||pr.xi.join()!==startingSeven)throw Error('keeper replacement');
 document.querySelector('#resume').click();__sim(3);
 if(__S().off.length!==1||__S().plan!==1||__S().half!==2)throw Error('sub');
+{
+ const phase=S.phase;
+ S.phase='live';togglePause();chooseSub(1);
+ if(S.pendingSubs.length!==1||teamPlayers[1].sub)throw Error('queue');
+ $('#management [data-confirm]').click();
+ if(S.pendingSubs.length)throw Error('cancel');
+ chooseSub(1);chooseSub(2);
+ togglePause();S.phase=phase;
+ kickoff(S.firstKick);
+ if(S.off.length!==3||S.pendingSubs.length||canSub(4,S.bench[0])||new Set(teamPlayers.map(p=>p.src)).size!==7)throw Error('swap limit');
+}
 for(const type of ['free','penalty']){
  const s=__S(),p=s.T[0].pl[6],q=s.T[1].pl[2];
  s.phase='live';s.ball.owner=p;p.x=type==='free'?55:88;p.y=30;
