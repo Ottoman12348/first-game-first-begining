@@ -36,7 +36,9 @@ Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın
 
 İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Paket açarken ve maç oynarken menü müziği durur.
 
-Ender oyuncular kırmızı, Destansı oyuncular mor, Efsane oyuncular altın renkli ışık taşır. Özel hareket sırasında ışık güçlenir. Santra'da her kulübün üç farklı renkte yıldızı vardır. Kariyerde paket, transfer ve terfiyle elde ettiğin enderlik geçerlidir. **Kadro → Oyuncu kartını gör** ile kartı tekrar açabilirsin.
+Genel puan 55–69 ise Ender (kırmızı), 70–84 ise Destansı (mor), 85–94 ise Efsane (altın), 95–100 ise İkonik (siyah). Işık oyuncunun ayaklarında kalır. Özel harekette halka kısa süre genişler. **Kadro → Oyuncu kartını gör** ile kartı tekrar açabilirsin.
+
+İkonik seri 10 farklı futbolcudan oluşur. Santra'da her kulübün bir İkonik oyuncusu vardır. Takım kariyerinde Elmas Paket'ten kadroda bulunmayan bir İkonik çıkabilir. On oyuncunun tamamı kadrodaysa yerine Efsane gelir. Diğer oyuncuların genel puanı en fazla 94 olur.
 
 ## Kamera ve gol tekrarı
 
@@ -47,8 +49,6 @@ Gollü bir maçın sonuç ekranında golü seç ve **3D tekrar** düğmesine bas
 ## Kadro ve saha
 
 **Santra → Dizilişi düzenle** bölümünden bir kulüp seç. Yer değiştirmesi için iki kart seçip **Kaydet** düğmesine bas. Hızlı maçta iki taraf da kendi kaydedilmiş dizilişini kullanır.
-
-**GLB model seç** düğmesi bir kartı seçince görünür. Ayakta, öne bakan, dokuları dosyanın içinde olan sıkıştırılmamış bir GLB kullan. Oyun modelin boyunu ayarlar ve kendi hareket iskeletini uygular. Farklı oranlar, kapalı kollar ve aksiyon pozları eklemlerde bozulma yapabilir. Model kendi kıyafetini korur. Model ayarı kulüp ve forma numarasına bağlıdır, yerel tarayıcıya hemen kaydedilir. **Kaldır** ile varsayılan görünüme dönebilirsin.
 
 Kadro portreleri ve hızlı maçtaki bazı yüzler klasöre eklenen beş PNG üzerinden çizilir. Çift tıklayarak açıldığında da çalışmaları için görseller js/faceAssets.js içine gömülüdür.
 

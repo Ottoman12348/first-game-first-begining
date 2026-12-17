@@ -17,13 +17,13 @@ function drawPlayer(p) {
     sy = SY(p.y);
   if (sx < -80 || sx > W + 80 || sy < -120 || sy > H + 80) return;
   if(p.rar>=2){
-    const color=RAR[p.rar].c,k=auraPower(p,S.time),r=u*(1.42+k*.61);
-    ctx.save();
-    const glow=ctx.createRadialGradient(sx,sy-u,0,sx,sy-u,r);
+    const color=RAR[p.rar].c,k=auraPower(p,S.time),r=u*(.78+k*.21);
+    ctx.save();ctx.translate(sx,sy);ctx.scale(1,.32);
+    const glow=ctx.createRadialGradient(0,0,0,0,0,r);
     glow.addColorStop(0,color);glow.addColorStop(1,color+'00');
-    ctx.fillStyle=glow;ctx.fillRect(sx-r,sy-u-r,2*r,2*r);
-    ctx.strokeStyle=color;ctx.lineWidth=2+k*2;ctx.beginPath();
-    ctx.ellipse(sx,sy,r*.59,r*.59*TILT,0,0,PI*2);ctx.stroke();ctx.restore();
+    ctx.globalAlpha=.42+k*.28;ctx.fillStyle=glow;ctx.fillRect(-r,-r,2*r,2*r);
+    ctx.strokeStyle=color;ctx.lineWidth=1.5+k;ctx.beginPath();
+    ctx.arc(0,0,r*.78,0,PI*2);ctx.stroke();ctx.restore();
   }
   const kit = p.t.kit,
     jc = p.gk ? kit.gk : kit.c1,
@@ -203,7 +203,7 @@ function drawPlayer(p) {
     ctx.strokeStyle = 'rgba(0,0,0,.6)';
     const lb = p.num + ' ' + p.name;
     ctx.strokeText(lb, sx, ty - 6);
-    ctx.fillStyle = p.rar >= 2 ? RAR[p.rar].c : '#fff';
+    ctx.fillStyle = p.rar >= 2 ? (RAR[p.rar].ink || RAR[p.rar].c) : '#fff';
     ctx.fillText(lb, sx, ty - 6);
     ctx.fillStyle = 'rgba(0,0,0,.5)';
     ctx.fillRect(sx - 18, ty - 4, 36, 4);
@@ -445,7 +445,7 @@ function hud() {
     panel(x,y,273,80,dark,11);
     printCrest(ctx,p.t.kit,x+10,y+11,43);
     txt('#'+p.num+'  '+p.name,x+63,y+19,'italic 900 18px system-ui','#fff');
-    txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].c,'right');
+    txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].ink || RAR[p.rar].c,'right');
     const action=p.superWind>0?'Özel şut':p.charge>0?'Şut':p.move?MOVES[p.move.id].ad:
       p.pch>0?(p.pk==='KeyD'?'Pas':p.pk==='KeyW'?'Havadan pas':'Orta'):
       p.gk?plans[S.plan+1]:S.ball.owner?.t!==p.t?(ozelLeft(p,'kapan')?'Kapan '+Math.ceil(ozelLeft(p,'kapan'))+' sn':'Kapan hazır'):superReady(p)?'Özel şut hazır':'Özel şut '+Math.ceil(ozelLeft(p,'super'))+' sn';

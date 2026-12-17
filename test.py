@@ -47,7 +47,10 @@ if(KITS.length!==10||new Set(KITS.map(t=>t.badge)).size!==10||THORDER.length!==2
 for(let i=0;i<KITS.length;i++){
  board.querySelector('[data-team="'+i+'"]').click();
  if(new Set(draft.xi.map(j=>draft.squad[j].faceId).filter(n=>n!=null)).size<4)throw Error('faces');
- if(![2,3,4].every(v=>draft.squad.some(p=>p.rar===v)))throw Error('quick rarity');
+ if(board.querySelector('.imports')||draft.squad.some(p=>p.rar!==rarOf(ovr(p))))throw Error('board tier');
+ const stars=draft.squad.filter(p=>p.rar===5);
+ if(stars.length!==1||stars[0].iconId!==i||ovr(stars[0])!==ICONS[i][2])throw Error('icon '+i);
+ if(![2,3,4,5].every(v=>draft.squad.some(p=>p.rar===v)))throw Error('quick rarity');
  if(draft.id!==i||board.querySelectorAll('[data-player]').length!==12)throw Error('club '+i);
 }
 const reserve=draft.xi.includes(7)?0:7;
@@ -99,7 +102,7 @@ for(const id of ['pass','drive','falso','chip','kesme','yaprak','super']){
  tickStrike(p,.002); tickStrike(p,.02);
  if(hits!==1)throw Error('release '+id);
 }
-for(const tier of [0,1,2,3,4]){
+for(const tier of [0,1,2,3,4,5]){
  const kicker={rar:tier},mate={rar:0};
  flare(kicker,'falso');
  if((auraPower(kicker,S.time)>0)!==(tier>=2)||auraPower(kicker,S.time+3)!==0)throw Error('flare '+tier);
@@ -227,6 +230,21 @@ document.querySelector('#toTeam').click();
 if(PRO)throw Error('team save');
 document.querySelector('[data-a=new]').click();pr=PRO;
 goPage('market');
+if([54,55,69,70,84,85,94,95,100].map(rarOf).join()!=='1,2,2,3,3,4,4,5,5')throw Error('thresholds');
+{
+ const saved=PRO, odds=PACKS[2].odds;
+ try{
+  PRO={...saved,squad:[]}; PACKS[2].odds=[0,0,0,0,0,1];
+  for(let i=0;i<10;i++)PRO.squad.push(rollPack(2));
+  if(new Set(PRO.squad.map(p=>p.name)).size!==10||PRO.squad.some(p=>p.rar!==5)||rollPack(2).rar!==4)throw Error('icon pool');
+  if(!validPro()||PRO.squad.some(p=>p.rar!==5))throw Error('icon save');
+  const veteran=genPlayer(6,99,rngOf(15),'Test');
+  for(const key in veteran.st)veteran.st[key]=99;
+  veteran.rar=5;
+  PRO.squad.push(veteran);
+  if(!validPro()||veteran.rar!==4||ovr(veteran)!==94||veteran.st.sut!==99)throw Error('legacy limit');
+ }finally{PRO=saved;PACKS[2].odds=odds}
+}
 const packList=document.querySelector('.pks');
 if(packList.querySelectorAll('.foil img').length!==3||packList.textContent.includes('%')||packList.querySelector('.odds'))throw Error('packs');
 for(let id=0;id<3;id++){

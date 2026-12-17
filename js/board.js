@@ -28,10 +28,13 @@ function quickRoster(id,off=8){
  const saved=CFG.lineups?.[id];
  const valid=saved?.xi?.length===7&&new Set(saved.xi).size===7&&saved.xi.every((n,i)=>squad[n]?.pos===SLOTPOS[i]);
  const xi=valid?[...saved.xi]:autoXI(squad);
- // Santra vitrininde her kulübün kendi kadrosundan üç yıldız. Kariyer kayıtlarına dokunma.
  const base=autoXI(squad);
  dressQuickSquad(squad,base,id);
- [2,4,6].forEach((slot,i)=>squad[base[slot]].rar=i+2);
+ const iconSlot=ICONS[id][1], j=base[iconSlot];
+ squad[j]={...iconicPlayer(id),no:squad[j].no};
+ [6,4,2,5].filter(slot=>slot!==iconSlot).slice(0,3).forEach((slot,i)=>{
+   setRating(squad[base[slot]],[88,75,64][i]);
+ });
  return {id,squad,plan:planOf(saved?.plan),kit:KITS[id],xi,shape:shapes[saved?.shape]?saved.shape:0,selected:null};
 }
 function openQuick(id){
@@ -94,7 +97,7 @@ function boardCard(j,slot=-1){
 function playerReport(sp,other){
  const pair=!!other;
  return `<div class="compareTitle"><b>${esc(sp.name)} · ${ovr(sp)}</b>
-  <span>${pair?'↔ '+esc(other.name)+' · '+ovr(other):tyName(sp)}</span></div>
+  <span>${pair?'↔ '+esc(other.name)+' · '+ovr(other):rarTag(sp.rar)+" "+tyName(sp)}</span></div>
   <div class="comparison">${statKeys(sp.pos==='KL').map(key=>{
     const v=sp.st[key],d=pair?other.st[key]-v:0;
     return `<span>${STATDEF[key]} <b>${v}</b>${pair?`<em class="${d<0?'minus':''}">${d>0?'+':''}${d}</em>`:''}
@@ -121,7 +124,6 @@ function renderBoard(message=''){
   <div class="reserveGrid">${bench.map(j=>boardCard(j)).join('')}</div>
   <div class="report">${playerReport(sp||squad[xi[6]])}</div></aside></div>`;
  board.querySelector('.reserveGrid').scrollTop=scroll;
- modelControls(sp);
  for(const c of board.querySelectorAll('canvas.por'))porDraw(c,squad[+c.dataset.s.slice(1)],kit);
 }
 function previewSwap(e){
@@ -155,7 +157,6 @@ board.onclick = (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
   const { player, shape, cmd } = btn.dataset;
-  if(btn.closest('.imports'))return;
   if(btn.dataset.plan!=null){
     if(draft.plan!==+btn.dataset.plan){
       rememberBoard();
