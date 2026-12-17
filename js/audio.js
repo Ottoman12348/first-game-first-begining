@@ -231,42 +231,78 @@ const SFX = {
   },
   log: null,
   // x verilirse ses, olayın ekrandaki yerine göre sağa/sola kayar; ekran dışındaki olaylar daha kısık duyulur
+  standDetails(){
+    // Tek stereo tamponda dağınık alkışlar ve iki uzak taraftar ıslığı.
+    const ac=this.ac,rate=ac.sampleRate;
+    if(!this.applause){
+      const buffer=ac.createBuffer(2,Math.ceil(rate*2.1),rate);
+      for(let channel=0;channel<2;channel++){
+        const data=buffer.getChannelData(channel);
+        for(let n=0;n<78;n++){
+          const at=.31+Math.random()*1.59, offset=Math.floor(at*rate);
+          const gain=(.028+.067*Math.random())*Math.sin(Math.PI*(at-.25)/1.78);
+          const pitch=780+Math.random()*750;
+          let low=0;
+          for(let i=0;i<rate*.09;i++){
+            const t=i/rate;
+            low+=.42*(Math.random()*2-1-low);
+            const crack=low+.36*Math.sin(2*Math.PI*pitch*t)*Math.exp(-180*t);
+            data[offset+i]+=gain*crack*(Math.exp(-82*t)+.52*Math.exp(-145*Math.abs(t-.012)));
+          }
+        }
+        const offset=Math.floor(rate*(.78+.54*channel));
+        let phase=0;
+        for(let i=0;i<rate*.33;i++){
+          const t=i/rate;
+          phase+=2*Math.PI*(1930+410*channel+180*Math.sin(11*t)+25*Math.sin(87*t))/rate;
+          data[offset+i]+=.019*Math.sin(phase)*Math.sin(Math.PI*t/.33)**2;
+        }
+      }
+      this.applause=buffer;
+    }
+    const source=ac.createBufferSource();
+    source.buffer=this.applause;
+    source.connect(this.m);source.connect(this.standReverb);source.start();
+  },
   stadiumGoal(){
     const ac=this.ac,clip=this.samples.goalCall;
-    this.cheer(.32);
+    this.cheer(.44,2.15);
     if(!clip)return;
     // Farklı tribün blokları. Birbirinden bağımsız ilk yansımalar ve geniş stereo kuyruk.
     if(!this.standReverb){
-      const reverb=ac.createConvolver(), ir=ac.createBuffer(2,Math.floor(ac.sampleRate*2.7),ac.sampleRate);
+      const reverb=ac.createConvolver(), ir=ac.createBuffer(2,Math.floor(ac.sampleRate*.85),ac.sampleRate);
       for(let ch=0;ch<2;ch++){
         const data=ir.getChannelData(ch);
         let low=0;
         for(let i=0;i<data.length;i++){
           const t=i/ac.sampleRate;
           low=.73*low+.27*(Math.random()*2-1);
-          if(t>.085)data[i]=low*Math.exp(-2.1*t);
+          if(t>.085)data[i]=low*Math.exp(-6*t);
         }
       }
       reverb.buffer=ir;
       const wet=ac.createGain();
-      wet.gain.value=.54;reverb.connect(wet);wet.connect(this.m);
+      wet.gain.value=.34;reverb.connect(wet);wet.connect(this.m);
       this.standReverb=reverb;
     }
+    this.standDetails();
     const start=ac.currentTime;
     for(const [delay,rate,pan,level] of [
       // Kalın sesler merkezde, diğer tribünler yanlarda ve biraz geride.
-      [.12,.79,-.08,.38],[.16,.83,.48,.28],[.19,.74,-.68,.26],
-      [.23,.86,-.39,.21],[.29,.76,.78,.24],[.38,.81,.24,.17],[.52,.72,-.52,.13]
+      [.09,.82,-.08,.36],[.12,.86,.48,.28],[.15,.77,-.68,.26],
+      [.19,.94,-.39,.20],[.22,.79,.78,.24],[.26,.89,.24,.17],[.32,.74,-.52,.13]
     ]){
       const s=ac.createBufferSource(),g=ac.createGain(),side=ac.createStereoPanner(),filter=ac.createBiquadFilter();
-      const t=start+delay,d=Math.min(3.4,(clip.buffer.duration-clip.offset)/rate);
+      const t=start+delay,d=Math.min(2.05-delay,(clip.buffer.duration-clip.offset)/rate);
       s.buffer=clip.buffer;s.playbackRate.value=rate;side.pan.value=pan;
       const chest=ac.createBiquadFilter();
       chest.type='peaking';chest.frequency.value=310*rate;chest.Q.value=.78;chest.gain.value=4;
       filter.type='lowpass';filter.frequency.value=5200/(1+delay*2);
       g.gain.setValueAtTime(0,t);
       g.gain.linearRampToValueAtTime(level/clip.peak,t+.09);
-      g.gain.setTargetAtTime(0,t+d*.68,d*.1);
+      g.gain.setValueAtTime(level*.87/clip.peak,t+d*.56);
+      g.gain.exponentialRampToValueAtTime(.01*level/clip.peak,t+d*.97);
+      g.gain.linearRampToValueAtTime(0,t+d);
       s.connect(chest);chest.connect(filter);filter.connect(g);g.connect(side);
       side.connect(this.m);side.connect(this.standReverb);
       s.start(t,clip.offset);s.stop(t+d);
@@ -359,14 +395,14 @@ const SFX = {
     }
     this.o = null;
   },
-  cheer(a) {
+  cheer(a,duration=3.2) {
     if (!this.crowd || (S && S.demo)) return;
     const t = this.ac.currentTime,
       g = this.crowd.gain;
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(a * 0.45, t + 0.55);
-    g.linearRampToValueAtTime(0, t + 3.2);
+    g.linearRampToValueAtTime(a * 0.45, t + duration*.17);
+    g.linearRampToValueAtTime(0, t + duration);
   },
   setMute(m) {
     this.mute = m;

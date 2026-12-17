@@ -98,7 +98,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
 - Mola ve devre arasında yedi kişilik kadro tahtası var. Santra ve takım kariyerinde üç değişiklik hakkı bulunur. S.pendingSubs canlı oyunda bekler, duran topta ve devre arasında uygulanır. Solo kariyerde tahta bilgi amaçlıdır.
-- js/matchSounds.js kullanıcıdan gelen file ve darbe kayıtlarını içerir. Golde file bir kez çalar, tribün kalın erkek korosu tınısı için yedi katmanlı ve yankılıdır.
+- js/matchSounds.js kullanıcıdan gelen file ve darbe kayıtlarını içerir. Golde file bir kez çalar, tribün yedi katmanlı, kısa yankılı, alkış ve ıslıklıdır.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
   - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
   - **Plase ve yerden şut kaldırıldı (kullanıcı isteği).** Tek şut tuşu S. Boşluk yönlü çalım. Z/X/R çalımları test için klavyede ve dokunmatik düğmelerde açık; kullanıcı ileride düzeltecek. Pas hedefi güç ve pas türüne göre gösterilir.
@@ -242,3 +242,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-17, Codex: Volley logosunu ve müziğini ekledim. Fikstür, forma, kulüp güçleri, isimler, karakterler, ücretli sağlık paketleri, açılış animasyonları ve ekipman bonuslarını güncelledim.
 - 2026-12-17, Codex: Mola ve devre arasına karşılaştırmalı kadro tahtası ve değişiklik sırası ekledim. Gönderilen file ve mücadele seslerini bağladım, taraftar gol sesini stereo stadyum yankısıyla yeniledim.
 - 2026-12-17, Codex: Maç başladığında müziği durdurdum. Mevcut gol tezahüratını daha kalın erkek tribünü tınısı için yeniden işledim.
+- 2026-12-17, Codex: Gol tezahüratını küçük stadyum havası için kısalttım, alkış ve uzaktan iki ıslık ekledim.
