@@ -15,10 +15,20 @@
 .wrapper:after{top:auto;bottom:0}
 .wrapper svg{width:83%;filter:drop-shadow(2px 5px 2px #0006);transform:translateY(-6%)}
 .wrapper i{position:absolute;bottom:7%;font:italic 1000 15px system-ui;right:9%}
-.supply.opened .wrapper:before{animation:tear .75s ease-out}
-.supply.opened svg{animation:unbox .74s ease-out}
+#unbox{width:min(90vw,420px);border-radius:24px;border:1px solid var(--ink);color:white;text-align:center;background:radial-gradient(ellipse at 50% 46%,var(--deep),#091932 71%);padding:24px;overflow:hidden}
+#unbox::backdrop{background:#020c20cf;backdrop-filter:blur(6px)}
+#unbox h2{font:italic 950 28px system-ui;margin:0}
+#unbox .burst{display:grid;place-items:center;height:clamp(135px,33vh,240px);position:relative}
+#unbox .wrapper{width:110px;animation:liftPack 1.45s ease-in-out forwards}
+#unbox .wrapper:before{animation:tear .65s .85s ease-out}
+#unbox .items{position:absolute;display:flex;animation:popItems .75s 1.16s both}
+#unbox .items svg{width:min(25vw,112px);transform:translateY(calc(var(--n)*var(--n)*16px)) rotate(calc(var(--n)*17deg));filter:drop-shadow(0 4px 16px var(--hot))}
+#unbox .receipt{animation:popItems .48s 1.58s both}
+#unbox b{font-size:22px;color:var(--ink)}
+#unbox .mini{min-width:60%;padding:12px}
+@keyframes liftPack{0%{transform:translateY(58%) scale(.45);opacity:0}35%{opacity:1;transform:rotate(8deg)}52%,68%{transform:rotate(-8deg) scale(1.1)}60%,78%{transform:rotate(7deg) scale(1.15);filter:brightness(1.6)}100%{opacity:0;transform:translateY(45%) scale(.65)}}
+@keyframes popItems{0%{opacity:0;transform:scale(.15)}60%{opacity:1;transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes tear{40%{transform:translate(9px,-18px) rotate(13deg);opacity:0}}
-@keyframes unbox{15%{transform:scale(.77)}46%{transform:translateY(-14%) scale(1.2);filter:drop-shadow(0 0 14px white)}}
 .apply{flex-direction:column;justify-content:center;gap:2px;color:white;background:var(--base);border:1px solid var(--deep);border-radius:12px;min-height:60px;font:800 14px system-ui}
 .apply b{color:var(--ink)}
 .apply small{margin:0;font-size:12px}
@@ -28,7 +38,7 @@
  .supply small,.apply small{font-size:10px}
  .supply strong,.apply{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){.supply.opened .wrapper:before,.supply.opened svg{animation:none}}
+@media(prefers-reduced-motion:reduce){#unbox .wrapper{display:none}#unbox .items,#unbox .receipt{animation:none}}
 
 /* İlk 7 ve yedekler */
 #squadBoard{padding:clamp(12px,2vw,22px);font-family:system-ui,sans-serif;scrollbar-width:thin;background:linear-gradient(125deg,#102f55,#051326)}

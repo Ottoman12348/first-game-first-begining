@@ -51,19 +51,19 @@ const shuffle = (a) => {
 // Dizi sırası kariyer kayıtlarının, eski kodlar içe aktarılan modellerin anahtarıdır.
 const KITS = [
   // ad, skor kodu, kayıt kodu, tohum, desen, forma, detay, şort, çorap, kaleci, güç, saha
-  ['Crimson Fox','FOX','KIZ','Kartallar',1,'#ee233a','#fff4ed','#a70829','#ee233a','#30cf98',2,0],
-  ['Blue Shark','SHK','MLM','Yunuslar',3,'#0e58f1','#46ebff','#092880','#1767ff','#ff8c42',0,1],
-  ['Gold Hornet','HOR','ALT','Arılar',2,'#ffd320','#201b23','#201b23','#ffd320','#4361ee',-1,0],
-  ['Silver Wolf','WLF','AKZ','Kurtlar',0,'#f5f8ff','#283954','#283954','#f5f8ff','#ff612d',1,1],
-  ['Blaze Tiger','TIG','KOR','Kaplanlar',1,'#ff7818','#241c27','#251f2e','#ff7818','#65d9ad',1,0],
-  ['Night Owl','OWL','MOR','Baykuşlar',3,'#8239e5','#ffdc60','#361364','#8739f0','#3ddc84',0,1],
-  ['Forest Bear','BER','DMR','Ayılar',2,'#087649','#77d66e','#073a2b','#088751','#ffb703',2,0],
-  ['Aqua Viper','VIP','POY','Şimşekler',4,'#12efdd','#023445','#003849','#18efda','#f03364',-1,1],
-  ['Dark Eagle','EGL','EGL','Eagle',0,'#131824','#ffbf12','#151929','#12192b','#fc5b36',1,1],
+  ['Crimson Fox','FOX','KIZ','Kartallar',1,'#ee233a','#fff4ed','#a70829','#ee233a','#30cf98',10,0],
+  ['Blue Shark','SHK','MLM','Yunuslar',3,'#0e58f1','#46ebff','#092880','#1767ff','#ff8c42',7,1],
+  ['Gold Hornet','HOR','ALT','Arılar',2,'#ffd320','#201b23','#201b23','#ffd320','#4361ee',2,0],
+  ['Silver Wolf','WLF','AKZ','Kurtlar',0,'#f5f8ff','#283954','#283954','#f5f8ff','#ff612d',9,1],
+  ['Blaze Tiger','TIG','KOR','Kaplanlar',1,'#ff7818','#241c27','#251f2e','#ff7818','#65d9ad',5,0],
+  ['Night Owl','OWL','MOR','Baykuşlar',3,'#8239e5','#ffdc60','#361364','#8739f0','#3ddc84',4,1],
+  ['Forest Bear','BER','DMR','Ayılar',2,'#087649','#77d66e','#073a2b','#088751','#ffb703',8,0],
+  ['Aqua Viper','VIP','POY','Şimşekler',4,'#12efdd','#023445','#003849','#18efda','#f03364',1,1],
+  ['Dark Eagle','EGL','EGL','Eagle',0,'#131824','#ffbf12','#151929','#12192b','#fc5b36',12,1],
   ['Neon Lynx','LYN','LYN','Lynx',5,'#ff278d','#5b103c','#531336','#ff278d','#76df3d',0,0],
 ].map(([ad,k,modelId,seedName,pat,c1,c2,sh,so,gk,lv,night],badge)=>
   ({ad,k,modelId,seedName,pat,c1,c2,sh,so,gk,lv,badge,th:night?'ayisigi':'stadyum'}));
-const NAMES = [
+const oldNames = [
   'Kaan',
   'Efe',
   'Bora',
@@ -113,10 +113,29 @@ const NAMES = [
   'Kağan',
   'Mirza',
 ];
+const givenNames='Diego Theo Matteo Iker Luca Enzo Carlos Jonas Raul Dante Noah Nico André Bruno Marco Adam Rafa Emil Santi Malik Felix Ivan Yuri Milo Pablo Hugo Dario Leo Robin Kenji Jules Elias Fabio Nils Rayan Oscar Timo Ruben Axel Eden Sami Victor Leon Andre Luis'.split(' ');
+const surnames='Rossi Pereira Torres Hayes Novak Reyes Moretti Costa Silva Santos Garcia Murphy Duarte Soto Keita Laurent Diallo Cruz Kim Brooks Sato Mensah Bello Vargas Vidal Marin Collins Lobo Ramos Vega King Bauer Olsen Kova Romero Alves Meyer Martin Lima Dias Mendes Neto Mori Rocha Walker'.split(' ');
+const NAMES=[...new Set(givenNames.flatMap((first,i)=>[0,9,17,28].map(n=>first+' '+surnames[(i+n)%surnames.length])))];
+const shortName=name=>name.split(' ').at(-1);
+// Portre, saç kesimi, renk ve vücut kombinasyonları.
+const looks=[
+ [0,8,'#e0dfdb',0],[1,10,'#251c20',3],[2,12,'#a74823',1],[4,2,'#deb771',0],
+ [6,4,'#211d24',3],[9,1,'#482419',1],[11,5,'#24191b',2],[13,0,'#a5abb8',0],
+ [14,7,'#21191b',2],[3,10,'#30232a',1],[8,12,'#ebcf98',2],[12,1,'#24191e',3]
+].map(([portrait,style,hair,build])=>({portrait,look:{style,hair,build}}));
+function variation(i){
+ const item=looks[i-16];
+ return item?{portrait:item.portrait,look:{...item.look}}:{portrait:i};
+}
 /* ---------- oyuncu tipleri ----------
    b: vücut (sc genel boy, leg bacak uzunluğu, w omuz/gövde genişliği, hd kafa), st: stat katkısı,
    f: yüz eğilimi (saç modeli, sakal, aksesuar), ai: oyun tarzı (drb çalım, lng uzaktan şut, crs orta, pas oyun kurma, hdr kafa, str güç) */
 const TYPES = {
+  scout:{ad:'Süpürücü',pos:'KL',b:{sc:1.03,leg:1.05,w:1,hd:1},st:{hiz:7,pas:5,ref:2},d:'Kaleden hızla çıkar, oyunu pasla başlatır.'},
+  anchor:{ad:'Çapa',pos:'DEF',b:{sc:1.06,leg:.99,w:1.14,hd:1},st:{def:6,kon:6,pas:3},ai:{str:1},d:'İkili mücadelede güçlü, uzun süre tempolu.'},
+  relay:{ad:'Bağlantı',pos:'MO',b:{sc:1.01,leg:1.05,w:.98,hd:1},st:{pas:7,kon:6,hiz:2},ai:{pas:1},d:'Kısa paslarla iki hattı birbirine bağlar.'},
+  inside:{ad:'Ters Kanat',pos:'KAN',b:{sc:.96,leg:1,w:.95,hd:1.03},st:{cal:6,sut:6,hiz:3},ai:{drb:1,lng:1},d:'İçe kat edip uzaktan şut arar.'},
+  pivot:{ad:'Pivot',pos:'FV',b:{sc:1.1,leg:1.08,w:1.12,hd:.98},st:{sut:6,pas:5,kon:5},ai:{hdr:1,str:1},d:'Hava topları ve sırtı dönük oyunda etkili.'},
   dev: {
     ad: 'Dev Kaleci',
     pos: 'KL',
@@ -433,7 +452,7 @@ function setRating(p, rating) {
 function iconicPlayer(id) {
   const [name, slot, rating] = ICONS[id];
   const p = genPlayer(slot, 94, rngOf(700 + id), name, 4);
-  return setRating({...p, iconId:id, portrait:id, lvl:1, xp:0, pts:0}, rating);
+  return setRating({...p, iconId:id, portrait:id, look:undefined, lvl:1, xp:0, pts:0}, rating);
 }
 const PROMO = [
   { cost: 250, lvl: 3 },
@@ -468,7 +487,7 @@ function genPlayer(i, r, rng, name, rar, ty) {
   const sk = i > 0 && rar >= 2 ? (rng() < 0.6 ? f.sk : SKK[Math.floor(rng() * 3)]) : null;
   return setRating({
     i,
-    portrait: hashS(name + ty) % 16,
+    ...variation(hashS(name + ty) % (16+looks.length)),
     pos,
     ty,
     no: f.n,
@@ -499,9 +518,12 @@ function genSquad(rng, names, off) {
     const rar = norm.has(j) ? 1 : 0,
       g = RAR[rar].g,
       r = g[0] + rng() * (g[1] - g[0]) + off;
+    const portrait=(hashS(names[0])+5*j)%16;
+    const preset=looks.findIndex(v=>v.portrait===portrait);
     return {
       ...genPlayer(POS[pos].i, r, rng, names[j % names.length], rar, ty),
-      portrait: (hashS(names[0]) + 5 * j) % 16,
+      portrait,look:preset>=0&&hashS(names[j%names.length])%2?{...looks[preset].look,variant:16+preset}:undefined,
+
       no: SQNO[j],
       lvl: 1,
       xp: 0,

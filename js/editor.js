@@ -83,8 +83,8 @@ function edRender(){
  :tab==='faces'?`
  <h3>Öne çıkan yüzler</h3><div class="faceSet featuredFaces">${matchFaces.map((ref,i)=>
   `<button aria-label="Yıldız ${i+1}" data-f="faceId" data-v="${i}" class="pickFace ${p.faceId===i?'active':''}"></button>`).join('')}</div>
- <h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16},(_,i)=>
-  `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&p.faceId==null&&id===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
+ <h3>Yüz profili</h3><div class="faceSet">${Array.from({length:16+(world3D?looks.length:0)},(_,i)=>
+  `<button aria-label="Profil ${i+1}" data-f="portrait" data-v="${i}" class="pickFace ${!p.img&&p.faceId==null&&(l.variant??id)===i?'active':''}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></button>`).join('')}</div>
  <h3>Ten tonu</h3>${colors('skin',[...new Set([ref?.skin||headTones[id],'#f5c59c','#e0a578','#bd754b','#8e502f','#603424','#402520'])].filter(Boolean),l.skin||ref?.skin||headTones[id])}`
  :`<h3>Vücut</h3>${choices('build',builds.map((b,i)=>[i,b.name]),l.build??defaultBuild(p))}
  <h3>Saç modeli</h3>${choices('style',styles,hairProfile)}
@@ -97,12 +97,12 @@ function edRender(){
      continue;
    }
    const value=+button.dataset.v;
-   const sample={...p,img:null,faceId:null,portrait:value,look:undefined};
+   const sample={...p,img:null,faceId:null,look:undefined,...variation(value)};
    if(button.dataset.f==='faceId')assignReference(sample,value);
    paintHead(button,sample,myKit());
  }
  $('#edViews').hidden=!world3D;
- $('#edInfo').textContent=!world3D?'Yüz ve stil için tam 3D önizleme WebGL gerektirir.':clubModels.has(modelKey(myKit(),p.no))?'Sahada özel GLB etkin. Bu tasarımı kullanmak için kadrodan GLB’yi kaldır.':'Çevirmek için futbolcuyu sürükle';
+ $('#edInfo').textContent=!world3D?'Yüz ve stil için tam 3D önizleme WebGL gerektirir.':clubModels.has(modelKey(myKit(),p.no))?'Sahada kayıtlı özel model etkin.':'Çevirmek için futbolcuyu sürükle';
  edPreview();
 }
 // Küçük portreler maçtaki aynı iskeletten üretilir.
@@ -132,7 +132,7 @@ function edPreview(reuse=false){
  if(!ED)return;
  const canvas=$('#edCv'),p=ED.f;
  edCaption();
- p.name=$('#edName').value.trim().slice(0,12)||ED.sp.name;
+ p.name=$('#edName').value.trim().slice(0,24)||ED.sp.name;
  if(world3D)world3D.portrait(canvas,p,myKit(),ED.angle,ED.close,reuse);
  else{
    const g=canvas.getContext('2d'),i=p.portrait||0;
@@ -188,7 +188,8 @@ $('#edBody').onclick=e=>{
  if(f==='faceId'||f==='portrait'){
    const build=ED.f.look.build;
    ED.f.faceId=null;
-   ED.f.portrait=+v; ED.f.img=null; ED.f.look={build};
+   const chosen=variation(+v);
+   ED.f.portrait=chosen.portrait; ED.f.img=null; ED.f.look={build,...chosen.look,variant:+v};
    if(f==='faceId')assignReference(ED.f,+v);
  }else ED.f.look[f]=v.startsWith('#')?v:+v;
  edRender();
@@ -203,9 +204,11 @@ $('#edViews').onclick=e=>{
 $('#edRnd').onclick=()=>{
  ED.custom=true;
  ED.f.faceId=null;
- ED.f.portrait=Math.floor(Math.random()*16);
+ const variant=Math.floor(Math.random()*(16+(world3D?looks.length:0)));
+ const chosen=variation(variant);
+ ED.f.portrait=chosen.portrait;
  ED.f.img=null;
- ED.f.look={build:Math.floor(Math.random()*4),hair:pick(hairTones)};
+ ED.f.look={build:Math.floor(Math.random()*4),hair:pick(hairTones),...chosen.look,variant};
  edRender();
 };
 $('#edCancel').onclick=()=>edClose();
@@ -213,7 +216,7 @@ $('#edSave').onclick=()=>{
  if(!ED)return;
  const index=PRO.xi[ED.slot];
  PRO.hero=ED.slot;
- ED.f.name=$('#edName').value.trim().slice(0,12)||ED.sp.name;
+ ED.f.name=$('#edName').value.trim().slice(0,24)||ED.sp.name;
  PRO.squad[index]=ED.f;
  if(!savePro()){
    PRO.squad[index]=ED.sp;

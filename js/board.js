@@ -22,7 +22,7 @@ const shapes = [
 ];
 const board = $('#squadBoard');
 let draft;
-function quickRoster(id,off=8){
+function quickRoster(id,off=KITS[id].lv+3){
  const rng=rngOf(98137+id*593);
  const squad=genSquad(rng,shufR(NAMES,rng).slice(0,12),off);
  const saved=CFG.lineups?.[id];
@@ -30,6 +30,7 @@ function quickRoster(id,off=8){
  const xi=valid?[...saved.xi]:autoXI(squad);
  const base=autoXI(squad);
  dressQuickSquad(squad,base,id);
+ for(const j of base)if(squad[j].faceId!=null)delete squad[j].look;
  const iconSlot=ICONS[id][1], j=base[iconSlot];
  squad[j]={...iconicPlayer(id),no:squad[j].no};
  [6,4,2,5].filter(slot=>slot!==iconSlot).slice(0,3).forEach((slot,i)=>{
@@ -91,7 +92,7 @@ function boardCard(j,slot=-1){
     aria-pressed="${draft.selected===j}" title="${esc(sp.name)} · ${tyName(sp)} · ${healthLabel(sp)}"
     style="${where}--club:${draft.kit.c1};--rim:${RAR[sp.rar].c};--fit:${fit}%;--bar:${hurt?'#ff867b':fit<65?'#ffcd54':'#50f4bc'}">
     <span>${sp.pos} <strong>${ovr(sp)}</strong></span>
-    ${porHTML('r'+j,68,68,'h')}<b>${esc(sp.name)}</b>
+    ${porHTML('r'+j,68,68,'h')}<b>${esc(shortName(sp.name))}</b>
     <small>${hurt?'':'<i></i>'}${status}</small></button>`;
 }
 function playerReport(sp,other){
@@ -245,7 +246,7 @@ function lineupView(){
    const sp=PRO.squad[j],pt=locations[i];
    const role=pt?ROLE[FORM[i].r]:sp.pos;
    return `<button class="lineCard" data-rarity="${sp.rar}" data-a="inspect" data-i="${j}" draggable="true" aria-pressed="${HSEL===j}" style="--rim:${RAR[sp.rar].c};${pt?'left:'+pt[0]+'%;top:'+pt[1]+'%;':''}" title="${esc(sp.name)} · ${role} · ${healthLabel(sp)}">
-   <span><b>${ovr(sp)}</b> ${sp.pos}</span>${porHTML('r'+j,42,39,'h')}<strong>${esc(sp.name)}</strong>
+   <span><b>${ovr(sp)}</b> ${sp.pos}</span>${porHTML('r'+j,42,39,'h')}<strong>${esc(shortName(sp.name))}</strong>
    <small class="${unavailable(sp)?'hurt':readiness(sp)<60?'tired':''}">${healthLabel(sp)}</small></button>`;
  }
  return `<div class="teamSheet"><div class="shapeRow">${['2–3–1','2–1–3','3–2–1'].map((s,i)=>`<button class="mini" data-a="formation" data-i="${i}" aria-pressed="${i===shape}">${s}</button>`).join('')}</div>

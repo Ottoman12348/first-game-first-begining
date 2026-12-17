@@ -93,7 +93,7 @@ function startLesson(item){
   for(const k in PR)delete PR[k];
   for(const k in K)delete K[k];
   startMatch();
-  S.mode='practice'; S.intro=false; S.dur=90; S.D=DIFF[0];
+  S.mode='practice'; S.intro=false; S.dur=90; S.D=DIFF[1];
   S.phase='live';S.rest=null;S.banners.length=0;
   const a=S.T[0],p=a.pl[6],b=S.ball;
   // İlk topu ve iki pas seçeneğini derse uygun konumda hazırla.

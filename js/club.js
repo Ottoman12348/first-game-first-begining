@@ -62,6 +62,36 @@ const gearStyles=[
  ['Gece','#181b30','#efbe55'],['Mercan','#ff3974','#ffffff']
 ];
 let gearTab='boots';
+function gearItem(type,i){
+ const group=Object.keys(gearCategories).indexOf(type);
+ const stat=statKeys(false)[(i+2*group)%6], amount=5-group;
+ return {stat,amount,price:40+group*10+i*5,label:'+'+amount+' '+STATDEF[stat]};
+}
+function matchStats(sp){
+ if(!sp.gear)return sp.st;
+ const stats={...sp.st};
+ for(const type of Object.keys(gearCategories)){
+   const i=sp.gear[type];
+   if(!gearStyles[i])continue;
+   const {stat,amount}=gearItem(type,i);
+   stats[stat]=Math.min(100,stats[stat]+amount);
+ }
+ return stats;
+}
+function equip(sp,type,i){
+ if(!Object.hasOwn(gearCategories,type)||!gearStyles[i])return;
+ const old=sp.gear, owned=sp.owned, balance=PRO.coins;
+ const key=type+i, active=old?.[type]===i;
+ const cost=active||owned?.[key]?0:gearItem(type,i).price;
+ if(balance<cost)return;
+ PRO.coins-=cost;
+ sp.owned={...owned,[key]:true};
+ sp.gear={...old};
+ if(old?.[type]!=null)sp.owned[type+old[type]]=true;
+ if(active)delete sp.gear[type];else sp.gear[type]=i;
+ if(!savePro()){sp.gear=old;sp.owned=owned;PRO.coins=balance}
+}
+
 function gearIcon(type,[name,c,a]){
  const shapes={
   boots:`<path d="M9 14 21 18 31 9Q38 23 57 27Q67 29 64 37H7Q4 28 9 14" fill="${c}"/><path d="M7 35H65L61 40H9M15 40v4m11-4v4m22-4v4m9-4v4" stroke="${a}" stroke-width="4"/><path d="m19 32 10-9m-1 9 9-8m1 8 7-6" stroke="${a}" stroke-width="3"/>`,
@@ -74,12 +104,13 @@ function gearShop(sp){
  const equipped=sp.gear||{};
  return `<section class="box gearModel"><h3>${esc(sp.name)} · #${sp.no}</h3>
  ${porHTML('r'+HSEL,210,238,'f')}
- <p class="desc">Ekipmanlar yalnızca görünümü değiştirir.</p>
- ${Object.entries(gearCategories).map(([type,label])=>`<div><span>${label}</span><b>${gearStyles[equipped[type]]?.[0]||'Standart'}</b></div>`).join('')}</section>
+ <p class="desc">Satın aldığın ürünü tekrar takmak ücretsiz. Her özellik en çok 100 olabilir.</p>
+ ${Object.entries(gearCategories).map(([type,label])=>`<div><span>${label}</span><b>${gearStyles[equipped[type]]?gearStyles[equipped[type]][0]+' · '+gearItem(type,equipped[type]).label:'Standart'}</b></div>`).join('')}</section>
  <section class="box shop"><h3>EKİPMAN MAĞAZASI</h3><div class="gearTabs">
  ${Object.entries(gearCategories).map(([type,label])=>`<button class="mini" data-a="gearTab" data-type="${type}" aria-pressed="${gearTab===type}">${label}</button>`).join('')}</div>
  <div class="gearShelf">${gearStyles.map((style,i)=>{
-   const active=equipped[gearTab]===i;
-   return `<button data-a="equip" data-i="${i}" aria-pressed="${active}">${gearIcon(gearTab,style)}<b>${style[0]}</b><small>${active?'✓ Takılı · Çıkar':'Ücretsiz kuşan'}</small></button>`
+   const active=equipped[gearTab]===i,owned=sp.owned?.[gearTab+i];
+   const {price,label}=gearItem(gearTab,i);
+   return `<button data-a="equip" ${!active&&!owned&&PRO.coins<price?"disabled":""} data-i="${i}" aria-pressed="${active}">${gearIcon(gearTab,style)}<b>${style[0]}</b><span>${label}</span><small>${active?'✓ Takılı · Çıkar':owned?'Kuşan':coinTx(price)+' altın'}</small></button>`
  }).join('')}</div></section>`;
 }

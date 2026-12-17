@@ -1,4 +1,4 @@
-# Süper Ayak 3D
+# Volley
 
 Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css` dosyasını ve `js` klasörünü birlikte tut. Oyun için kurulum gerekmez.
 
@@ -6,7 +6,7 @@ Chrome veya Edge ile `index.html` dosyasını aç. HTML dosyasını, `style.css`
 
 ## İlk maç
 
-Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekranında takım, rakip, süre ve saha seçebilirsin. **Hareketler** ile 11 hareketi sahada deneyebilirsin. Kariyerin zorluk ayarı ayrıdır.
+Antrenmanda 90 saniyede 5 pas, 2 isabetli şut ve 1 gol hedefle. **Santra** ekranında takım, rakip, süre ve saha seçebilirsin. **Hareketler** ile 11 hareketi sahada deneyebilirsin. Maçlar Normal zorlukta oynanır. Rakiplerin gücü kadrolarına göre değişir.
 
 | Tuş | Top sendeyken | Savunmada |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Pas ve şutta tuşa basılı tutarak güç topla, bırakınca vur. Top, ayağın
 
 ## Müzik, aura ve kartlar
 
-İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Paket açarken ve maç oynarken menü müziği durur.
+İlk tıklama veya tuş menü müziğini başlatır. **Ayarlar → Ses** bölümünden müziği tek başına kapatabilirsin. Maç sırasında müziğin sesi azalır. Oyuncu paketi açılırken müzik durur.
 
 Genel puan 55–69 ise Ender (kırmızı), 70–84 ise Destansı (mor), 85–94 ise Efsane (altın), 95–100 ise İkonik (siyah). Işık oyuncunun ayaklarında kalır. Özel harekette halka kısa süre genişler. **Kadro → Oyuncu kartını gör** ile kartı tekrar açabilirsin.
 
@@ -55,6 +55,10 @@ Kadro portreleri ve hızlı maçtaki bazı yüzler klasöre eklenen beş PNG üz
 10 kulübün her biri kendi arması ve renkleriyle oynar. Maçlar gündüz **Sunrise Park** veya gece **Nova Arena** sahasında yapılır. Maç seslerinin kaynakları [AUDIO.md](AUDIO.md), kapak ve arma bilgileri [ART.md](ART.md) dosyasındadır.
 
 ## Kariyer
+
+Maç gününde iç saha veya deplasman formasını seçebilirsin. Seçimin sadece o maç için geçerlidir. Yeni sezonlarda maçlar sırayla iç sahada ve deplasmanda oynanır.
+
+Tedavi paketi 75, enerji paketi 45 altın karşılığında üçer ürün verir. Oyuncu kariyerinde krampon +5, saç bandı +4, bileklik +3 verir. Her kategorinin altı modeli farklı özellikleri artırır. Ekipman maçta etkilidir, kartın kalıcı puanını değiştirmez. Önceden kuşanılan ürünler tekrar ücret alınmadan takılabilir.
 
 - **Oyuncu kariyeri** başında kulübünü seç. Oyuncu, Yüz ve Stil sekmelerinde mevkini, adını ve görünümünü belirle. Modeli sürükleyerek çevirebilirsin. Sahada sadece kendi oyuncunu yönetirsin. Takım arkadaşından Q ile pas iste.
 - **Takım kariyerinde** ilk 7 ve yedekler arasında kartları seçerek ya da sürükleyerek oyuncu değiştir. Kaleciler kendi aralarında değişir. Kondisyonu ve özellikleri karşılaştır veya **En iyi 7** seçeneğini dene. **Kaydet** ile onayla.

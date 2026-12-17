@@ -201,7 +201,7 @@ function drawPlayer(p) {
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(0,0,0,.6)';
-    const lb = p.num + ' ' + p.name;
+    const lb = p.num + ' ' + shortName(p.name);
     ctx.strokeText(lb, sx, ty - 6);
     ctx.fillStyle = p.rar >= 2 ? (RAR[p.rar].ink || RAR[p.rar].c) : '#fff';
     ctx.fillText(lb, sx, ty - 6);
@@ -444,7 +444,7 @@ function hud() {
     const x=14,y=h-94;
     panel(x,y,273,80,dark,11);
     printCrest(ctx,p.t.kit,x+10,y+11,43);
-    txt('#'+p.num+'  '+p.name,x+63,y+19,'italic 900 18px system-ui','#fff');
+    txt('#'+p.num+'  '+shortName(p.name),x+63,y+19,'italic 900 18px system-ui','#fff');
     txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].ink || RAR[p.rar].c,'right');
     const action=p.superWind>0?'Özel şut':p.charge>0?'Şut':p.move?MOVES[p.move.id].ad:
       p.pch>0?(p.pk==='KeyD'?'Pas':p.pk==='KeyW'?'Havadan pas':'Orta'):

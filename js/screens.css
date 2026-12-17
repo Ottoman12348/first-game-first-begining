@@ -27,7 +27,14 @@
 .stars{bottom:4%;left:4%;font-size:5cqw;color:#fff3b4;letter-spacing:1px}
 .nameplate{position:relative;display:grid;grid-template-columns:19% 1fr 19%;align-items:center;padding:2cqw 3cqw;line-height:1.1;background:linear-gradient(105deg,#070926,color-mix(in srgb,var(--glow) 43%,#0c051e));border-block:1px solid #fffa;text-align:center}
 .nameplate .kit{grid-row:span 2;width:16cqw;height:16cqw}
-.nameplate b{font-size:7.5cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nameplate b{font-size:5.8cqw;overflow-wrap:anywhere;line-height:1.04}
+.jerseys{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.jerseys button.mini{display:flex;align-items:center;justify-content:center;gap:6px;background:#03142e88;border:1px solid #ffffff27;padding:7px 11px}
+.jerseys .mini[aria-pressed=true]{background:#156159;border-color:#56ffdd;color:white}
+.gearShelf button>span{color:#99e3ff;font-size:13px}
+.gearShelf button:disabled,.medical button:disabled{opacity:.62;cursor:not-allowed}
+.rounds li:nth-child(10){border-top:2px solid #63809d}
+
 .nameplate small{color:#ffe7c4;font-size:4.2cqw}
 .nameplate em{grid-row:1/3;grid-column:3;font:italic 900 6cqw system-ui;color:#fff}
 .attributes{display:grid;gap:1.25cqw;padding:4cqw 5cqw 5cqw;background:#04081cad}
@@ -130,7 +137,7 @@
 .market .lineup span{flex:1}
 .market .lineup small{display:block}
 .careerPage button:disabled{opacity:.65}
-.profilePane .st{grid-template-columns:70px 1fr 26px 32px 63px;gap:5px}
+.profilePane .st{grid-template-columns:70px 1fr 44px 32px 63px;gap:5px}
 .profilePane .st button{padding:6px}
 @media(max-width:760px){
  #hubIn{padding:12px;gap:12px}
@@ -207,11 +214,7 @@
 
 #edit .featuredFaces{grid-template-columns:repeat(5,minmax(0,1fr))}
 
-#careerDifficulty{background:#0a2037;border:1px solid #497192;border-radius:10px;color:white;font:800 14px system-ui;padding:10px 14px;max-width:100%;cursor:pointer}
-.difficultyBox{display:flex;align-items:center;color:#b8d7ed;font:800 13px system-ui;gap:9px}
-#careerDifficulty{min-height:52px;min-width:112px}
 .kickoffRow{flex-wrap:wrap}
-#careerDifficulty:focus-visible{outline:2px solid #65f6d7;outline-offset:3px}
 .historyBox{grid-column:1/-1}
 .historyBox summary{cursor:pointer}
 
@@ -227,7 +230,9 @@
 .gearModel{text-align:center}
 .gearModel canvas{mask-image:radial-gradient(ellipse,black 56%,transparent 76%);max-width:100%;object-fit:contain}
 .gearModel div{display:flex;justify-content:space-between;border-top:1px solid #ffffff18;padding:8px 0;font-size:14px}
-.gearModel b{color:#6aefcf}
+.gearModel b{color:#6aefcf;text-align:right}
+.gearModel div{gap:12px}
+.gearShelf button:disabled{opacity:.75}
 .gearTabs{display:flex;gap:4px}
 .gearTabs .mini{flex:1;padding:10px 4px;font-size:13px}
 .gearTabs [aria-pressed=true]{background:#6aefcf;color:#0c243d}

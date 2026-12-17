@@ -142,7 +142,7 @@ $('#practice').onclick = () => {
   startMatch();
   S.mode = 'practice';
   S.dur = 90;
-  S.D = DIFF[0];
+  S.D = DIFF[1];
   S.banners.length = 0;
   kickoff(S.T[0]);
   banner('ANTRENMAN', '#ffd23f', '5 pas · 2 isabetli şut · 1 gol');
