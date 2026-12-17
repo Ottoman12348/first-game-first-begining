@@ -7,7 +7,7 @@ Kullanıcının sağladığı iki MP3, yerel dosyadan açıldığında da çalı
 - `forza1903-a-football-hits-the-net-goal-313216.mp3` gol anında bir kez çalar. İlk darbe ve file hışırtısı için 1,48 saniyelik bölüm kullanılır.
 - `homemade_sfx-soft-body-impact-295404.mp3` rakiplerin hızlı gövde temasında ve müdahalelerde çalar. Aynı anda gelen darbeler arasında en az 230 ms vardır.
 
-Tribün sesi aşağıdaki Gol_Ses2 kaydının yedi farklı zamanlama, hız ve stereo konumla çalınmasıyla oluşur. Erkek tribünü tınısı için kayıt 0,72–0,86 hızında çalınır, alt orta frekanslar güçlendirilir ve 2,7 saniyelik stadyum yankısı kullanılır.
+Tribün sesi aşağıdaki Gol_Ses2 kaydının yedi farklı zamanlama, hız ve stereo konumla çalınmasıyla oluşur. Kalın sesler merkezde, diğer sesler yanlarda duyulur. Alkış ve iki kısa ıslık Web Audio ile üretilir. Tezahürat 2,05 saniyede söner ve kısa saha yankısı kalır.
 
 ## Özgün müzik ve CC0 kayıtları
 
