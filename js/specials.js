@@ -14,13 +14,13 @@
    Kafa vuruşu özel hareket değil, herkes vurur: top havadayken S kaleye, D arkadaşa kafa (headNow). */
 const OZEL_HERKES = true;
 const OZEL = {
-  super: { ad: 'Özel şut', key: 'KeyA', cd: 25 },
-  verkac: { ad: 'Ver-kaç', key: 'KeyF', cd: 6 },
-  kesme: { ad: 'Kesme orta', key: 'KeyT', cd: 12 },
-  falso: { ad: 'Falsolu şut', key: 'KeyG', cd: 15 },
-  yaprak: { ad: 'Ölü yaprak', key: 'KeyH', cd: 15 },
-  kapan: { ad: 'Kapan', key: 'KeyB', cd: 12 },
-  vole: { ad: 'Vole', key: 'KeyS', cd: 3 },
+  super: { ad: 'Roket Şut', key: 'KeyA', cd: 25 },
+  verkac: { ad: 'Şimşek Duvarı', key: 'KeyF', cd: 6 },
+  kesme: { ad: 'Jilet Orta', key: 'KeyT', cd: 12 },
+  falso: { ad: 'Hilal Şut', key: 'KeyG', cd: 15 },
+  yaprak: { ad: 'Meteor Şut', key: 'KeyH', cd: 15 },
+  kapan: { ad: 'Buz Kapanı', key: 'KeyB', cd: 12 },
+  vole: { ad: 'Yıldırım Vole', key: 'KeyS', cd: 3 },
 };
 const hasOzel = (p, id) => !p.gk && (OZEL_HERKES || !!p.ozel?.includes(id));
 const ozelLeft = (p, id) => Math.max(0, (p.ozCd?.[id] || 0) - S.time);
@@ -29,16 +29,10 @@ function ozelUse(p, id) {
   if(S.lesson)lessonHit(p,id);
   (p.ozCd ??= {})[id] = S.time + OZEL[id].cd;
 }
-/* Kullanıcı tuşa bastı: hareket bu oyuncuda var mı, hazır mı? Değilse kısa bir uyarı verir. */
 function ozelCan(p, id) {
-  let msg = null;
-  if (!hasOzel(p, id)) msg = (p.gk ? 'Kalecinin' : p.name + ' için') + ' ' + OZEL[id].ad + ' yok';
-  else if (ozelLeft(p, id) > 0) msg = OZEL[id].ad + ' ' + Math.ceil(ozelLeft(p, id)) + ' sn sonra hazır';
-  if (msg) {
-    toast(msg);
-    SFX.play('no');
-  }
-  return !msg;
+  const ready=hasOzel(p,id)&&ozelLeft(p,id)<=0;
+  if(!ready)SFX.play('no');
+  return ready;
 }
 const ozelHum = (p) => p.t.human && !S.demo && (!S.solo || S.ctrl === p);
 /* Özel topun etkisi bitti mi? Topa dokunulunca, yere değince ya da direğe çarpınca ts sıfırlanır; ölü yaprak da biter. */
@@ -144,7 +138,6 @@ function ozelShotStart(p, id, aim) {
     gx = oppGoalX(t),
     dist = HY(gx - b.x, FH / 2 - b.y);
   if (id === 'yaprak' && dist < 14) {
-    toast(OZEL.yaprak.ad + ' için kaleye çok yakın');
     SFX.play('no');
     return;
   }
@@ -257,7 +250,6 @@ function ozelLaunch(p, a, sp, vz, fx, id) {
   dust(b.x, b.y, 14);
   slow(0.35, 0.05);
   shake(4);
-  toast(OZEL[id].ad + '!');
 }
 
 /* ---------- kesme orta (T) ---------- */
@@ -281,7 +273,6 @@ function kesmeStart(p, dx, dy) {
     }
   }
   if (!best) {
-    toast(OZEL.kesme.ad + ' için arkadaş yok');
     SFX.play('no');
     return;
   }
@@ -351,7 +342,6 @@ function kesmeNow(p, q) {
   if (!(q.t.human && !S.demo && S.ctrl === q)) q.airQ = { kind: 'shot', until: S.time + sol.T + 0.7, aim: null, auto: true };
   SFX.play('pass', 0.95, b.x);
   dust(b.x, b.y, 6);
-  toast(OZEL.kesme.ad + '!');
 }
 
 /* ---------- ver-kaç (F) ---------- */
@@ -360,7 +350,6 @@ function verkacStart(p, dx, dy) {
   const q = pickReceiver(p, dx, dy, 'short', 0.35),
     d = q ? HY(q.x - p.x, q.y - p.y) : 0;
   if (!q || q.gk || d < 4 || d > 22) {
-    toast(OZEL.verkac.ad + ' için ' + (!q || q.gk ? 'arkadaş yok' : d < 4 ? 'arkadaş çok yakın' : 'arkadaş çok uzak'));
     SFX.play('no');
     return;
   }
@@ -389,7 +378,6 @@ function verkacNow(p, q) {
     S.ctrl = p;
     q.ign = null;
   }
-  toast(OZEL.verkac.ad + '!');
 }
 /* Ver-kaçta alıcı topu kontrol etmeden ilk dokunuşta geri verir (possess, ball.js). Top koşanın ayağına değil,
    koşusunun önündeki boşluğa (savunmacının arkasına) yuvarlanır: koşan oyuncu ile top aynı anda oraya varır. */
@@ -511,7 +499,7 @@ function headNow(p, kind, aim) {
       b.ozel = 'kafa';
       b.ozelAt = S.time;
     }
-    toast('Kafa vuruşu!');
+
   } else {
     const dx = aim ? aim.x : p.fx,
       dy = aim ? aim.y : p.fy,
@@ -578,5 +566,4 @@ function voleNow(p, aim) {
   dust(b.x, b.y, 10);
   slow(0.35, 0.06);
   shake(5);
-  toast(OZEL.vole.ad + '!');
 }

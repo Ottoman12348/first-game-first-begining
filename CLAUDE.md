@@ -51,7 +51,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Kulüp sekmesi kaldırıldı. Kariyer özeti ve sıfırlama Lig sekmesinde.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Ana menü efektleri kapatılabilir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
-- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Bakiye PRO.coins ile saklanır. Oyuncu paketlerinde deneme sürer, kadro doluyken market 1 oyuncu eksiltme uyarısı gösterir ve paketler onayla önizlenir.
+- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Bakiye PRO.coins ile saklanır. 20 kişilik kadroda transfer ve oyuncu paketleri kilitlenir. Bir yedek satılınca açılır. Sağlık paketleri ayrı çalışır. Maç günü ilk 7'nin sakatlık ve enerji durumunu gösterir.
 - Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. 18 ekipman bir kez satın alınır. Takılı ürünler maç özelliklerine +3 ile +5 arası bonus verir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
@@ -62,7 +62,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Three.js ile 3D saha, eklemli oyuncular, tribünler, V ile iki yan açı ve gol kamerası. WebGL açılamazsa Canvas görünümüne döner.
 - Koşu ritmi, gövde yönü, kollar ve dizler hız ve açıya göre yumuşak geçiş yapar.
 - 3D yan açılar uzaklaştırıldı. Mini harita kaldırıldı. Saha 102 × 64 m, kale 9,2 × 3,2 m, file derinliği 2,6 m. Takip yumuşatıldı ve çim renkleri dengelendi.
-- 90 saniyelik antrenman, kamera, ses ve tuş ipuçları ayarları var.
+- 90 saniyelik antrenman, kamera, ses ve antrenman tuş ipuçları ayarları var. Hareket Okulu 11 tekniği js/lessonDemo.js ile çiziyor. İsimler MOVES ve OZEL üzerinden gelir.
 - 3 kayıt yuvası, önceki sürüme dönüş ve kayıt uyarıları var. İlk yuva eski kayıt anahtarını kullanıyor.
 - Kariyer → Kadroyu düzenle ekranında kartlarla değişim, otomatik 7 ve üç diziliş var.
 - **Kariyer:** 10 takımlı lig, 18 hafta, çift devre.
@@ -97,7 +97,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Kaleye 30 m'den yakın serbest vuruşta savunan takım 2-3 kişilik baraj kurar, baraj vuruşta zıplar. Taç iki elle baş üstünden atılır.
 - Maç sonunda her oyuncuya 3-10 arası not verilir, maçın oyuncusu gösterilir (`playerRating`). Kariyerde ek tecrübeyi en yüksek notu alan oyuncu kazanır.
 - Takım tarzı ve kariyer zorluğu desteklenir.
-- Mola ve devre arasında yedi kişilik kadro tahtası var. Santra ve takım kariyerinde üç değişiklik hakkı bulunur. S.pendingSubs canlı oyunda bekler, duran topta ve devre arasında uygulanır. Solo kariyerde tahta bilgi amaçlıdır.
+- Mola ve devre arasında yedi kişilik kadro tahtası, takım istatistikleri ve uygun modlarda yedek sekmesi var. Santra ve takım kariyerinde üç değişiklik hakkı bulunur. S.pendingSubs canlı oyunda bekler, duran topta ve devre arasında uygulanır. Solo kariyerde tahta bilgi amaçlıdır.
 - js/matchSounds.js kullanıcıdan gelen file ve darbe kayıtlarını içerir. Golde file bir kez çalar, tribün yedi katmanlı, kısa yankılı, alkış ve ıslıklıdır.
 - **Pas ve şut:** basılı tutunca bar doluyor, oyuncu bu sırada koşmaya devam ediyor. Tuş bırakılınca bacak savrulur, top 0,065 sn sonra ayak değdiği anda çıkar (`strike`, `tickStrike`). Şut ve pas sayısı tuş bırakılınca yazılır.
   - Şut gücü gövdenin kaleye dönüklüğüne ve koşu hızına bağlı. Sert şutta kısa ağır çekim ve sarsıntı var. Kaleci kurtarışı yeni hızlara göre ayarlandı.
@@ -244,3 +244,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-17, Codex: Maç başladığında müziği durdurdum. Mevcut gol tezahüratını daha kalın erkek tribünü tınısı için yeniden işledim.
 - 2026-12-17, Codex: Gol tezahüratını küçük stadyum havası için kısalttım, alkış ve uzaktan iki ıslık ekledim.
 - 2026-12-17, Codex: Takım kariyeri marketine dolu kadro uyarısı, yedeklere geçiş ve paket önizlemesi için onay ekledim.
+- 2026-12-17, Codex: Dolu kadroda paket önizlemesini kaldırdım. Maç öncesi sağlık ve enerji durumunu, mola istatistiklerini, 11 hareketin adını ve gösterimini yeniledim. Maç yazılarını sadeleştirip renk ve ışığı açtım.

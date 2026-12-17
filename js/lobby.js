@@ -35,45 +35,29 @@ for(let n=0;n<19;n++){
   $('.flyers').append(banner);
 }
 const lessons = [
-  ['makas','KeyZ','Topun üzerinden bir bacak geçir, omuzunu düşür ve diğer yöne hızlan.','M23 87Q12 53 39 61T49 31L25 11'],
-  ['rulet','KeyX','Vücudunla topu koru. Dönüşten çıkmak istediğin yöne bas.','M29 88Q42 72 45 52C55 14 11 18 18 47S65 36 72 11'],
-  ['terskose','KeyR','Rakibi bir tarafa çekip topu ayağının içiyle diğer tarafa taşı.','M40 86 25 59 58 42 70 15'],
-  ['gokkusagi','KeyC','Topu topuğunla rakibin üzerinden aşır. Düştüğü yere doğru koş.','M45 86C39 47 83 50 47 13'],
-  ['verkac','KeyF','Yakındaki arkadaşına pas ver. Boşluğa koştuğunda pası geri al.','M27 87 65 56 30 18'],
-  ['kesme','KeyT','Kanattan ceza sahasına keskin bir orta gönder. Yön tuşuyla alıcıyı seç.','M10 79Q18 15 58 18'],
-  ['falso','KeyG','Ceza sahasının dışından vur. Top uzak köşeye doğru kıvrılır.','M69 82Q-3 47 39 11'],
-  ['yaprak','KeyH','Uzaktan sert vur. Top yükseldikten sonra hızla aşağı düşer.','M18 82Q30 2 70 10'],
-  ['super','KeyA','Vuruşa hazırlanırken yönünü seç. Oyuncu ayağını gerip tam güçle vurur.','M37 89 59 11'],
-  ['kapan','KeyB','Top rakipteyken uzağa kay ve topu kes. Yön vermezsen yakınındaki topa kayarsın. 12 saniyede yenilenir.','M26 83Q32 56 53 44L76 29'],
-  ['vole','KeyS','Top bel hizasına düşerken yere değmeden şut çek.','M68 77 39 10']
-].map(([id,key,tip,path])=>({id,key,tip,path,name:(MOVES[id]||OZEL[id]).ad}));
+  ['makas','KeyZ','Top ayağındayken çıkış yönünü seç. Ayağını topun üstünden geçirip ters tarafa omuz gösterirsin.'],
+  ['rulet','KeyX','Vücudunla topu koru. Dönüşten çıkmak istediğin yöne bas.'],
+  ['terskose','KeyR','Rakibi bir tarafa çekip topu ayağının içiyle diğer tarafa taşı.'],
+  ['gokkusagi','KeyC','Topu topuğunla rakibin üzerinden aşır. Düştüğü yere doğru koş.'],
+  ['verkac','KeyF','4–22 metre uzaktaki arkadaşına yerden pas ver. Otomatik koşuya çıkarsın, arkadaşın tek dokunuşla pası geri verir.'],
+  ['kesme','KeyT','Kanattan ceza sahasına keskin bir orta gönder. Yön tuşuyla alıcıyı seç.'],
+  ['falso','KeyG','Ceza sahasının dışından vur. Top uzak köşeye doğru kıvrılır.'],
+  ['yaprak','KeyH','En az 14 metre uzaktan vur. Top yükselip aniden düşer. Mesafe arttıkça kaleci geç tepki verir.'],
+  ['super','KeyA','Bir kez bas. Ayağını gererken yukarı veya aşağı yönüyle köşeyi seç. Vuruş otomatik yapılır.'],
+  ['kapan','KeyB','Top yerdeyken rakibe doğru kay. Yön vermezsen yakındaki topa doğru kayarsın.'],
+  ['vole','KeyS','Top bel hizasına düşerken yere değmeden şut çek.']
+].map(([id,key,tip])=>({id,key,tip,name:(MOVES[id]||OZEL[id]).ad}));
 const academy=$('#academy');
 function lessonPanel(item){
-  const {id,key,name,tip,path}=item;
+  const {id,key,name,tip}=item;
   const done=CFG.mastered||{};
   $('#lessons').innerHTML=lessons.map(m=>
     `<button data-lesson="${m.id}" aria-pressed="${id===m.id}"><kbd>${keyLabel(m.key)}</kbd>${m.name}${done[m.id]?'<b aria-label="Tamamlandı">✓</b>':''}</button>`).join('');
-  $('#lesson').innerHTML=`<svg class="route" viewBox="0 0 100 100" aria-hidden="true">
-   <rect x="2" y="7" width="96" height="117" fill="none" stroke="#ffffff7d"/>
-   <path d="M21 7V32H79V7M35 7V17H65V7M42 7V2H58V7M40 32Q50 44 60 32M2 95H98" fill="none" stroke="#fff9"/>
-   <path id="path" d="${path}" fill="none" stroke="#ffdc44" stroke-dasharray="3 2" stroke-width="1.6"/>
-   <circle cx="48" cy="49" r="4" fill="#f36653" stroke="white"/>
-   <circle id="kicker" r="5" stroke="#a6faff" stroke-width="1.5" fill="#117ee4"/>
-   <circle id="passBall" r="3" fill="#fff" stroke="#041c45"/>
-  </svg>
+  $('#lesson').innerHTML=`<canvas class="route" width="720" height="420" role="img" aria-label="${name} · ${tip}"></canvas>
   <div class="lessonText"><small>${id==='kapan'?'SAVUNMA':MOVES[id]?'ÇALIM':id==='verkac'||id==='kesme'?'PAS':'ŞUT'} · ${lessons.filter(m=>done[m.id]).length} / ${lessons.length} tamamlandı</small>
   <h3>${name}</h3><p>${tip}</p></div>
   <button id="trainSkill" class="mini y"><kbd>${keyLabel(key)}</kbd> Sahada dene <span>▶</span></button>`;
-  const route=$('#path'),total=route.getTotalLength(),start=route.getPointAtLength(0);
-  $('#kicker').setAttribute('cx',start.x);$('#kicker').setAttribute('cy',start.y);
-  const dot=$('#passBall');
-  function play(t){
-    if(!dot.isConnected||!academy.open)return;
-    const pos=route.getPointAtLength(total*(quietMotion.matches?.84:ease(win(t%2300,100,1900))));
-    dot.setAttribute('cx',pos.x);dot.setAttribute('cy',pos.y);
-    if(!quietMotion.matches)requestAnimationFrame(play);
-  }
-  play(0);
+  animateLesson($('#lesson canvas'),id);
   $('#trainSkill').onclick=()=>startLesson(item);
 }
 function showAcademy(item=lessons[0]){

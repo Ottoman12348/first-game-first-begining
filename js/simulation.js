@@ -98,7 +98,7 @@ function human(p, dt) {
       const lat = -ix * p.fy + iy * p.fx;
       // Makas ve ters köşede s sahte taraftır, oyuncu karşı tarafa çıkar. Rulette s çıkış tarafıdır.
       const side = Math.abs(lat) > 0.3 ? Math.sign(lat) * (mk === 'rulet' ? 1 : -1) : 0;
-      if (startMove(p, mk, side)) toast(MOVES[mk].ad);
+      startMove(p, mk, side);
       return;
     }
     // Yön tuşu çalımın tarafını seçer. Savunmacı yine topu alabilir.

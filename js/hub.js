@@ -112,7 +112,7 @@ const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const stCol = (v) => (v >= 80 ? '#7bd88f' : v >= 65 ? '#ffd23f' : v >= 50 ? '#ff8a1f' : '#ff6b6b');
 const kitSw = crestHtml;
-const rosterWarning = 'Kadro dolu. Yeni oyuncu almak için kadrodan 1 oyuncu eksiltin.';
+const rosterWarning = 'Paket açmak veya transfer yapmak için önce 1 yedek oyuncuyu satmalısın.';
 const coinTx = (n) => `<span class="coin"></span>${n}`;
 const rarTag = (r) => `<span class="rt" style="--rc:${RAR[r].ink || RAR[r].c}">${RAR[r].ad}</span>`;
 const selP = () => PRO.squad[HSEL] || PRO.squad[PRO.xi[0]];
@@ -152,7 +152,7 @@ function drawPortraits() {
   if (!PRO) return;
   const kit = myKit();
   for (const c of $('#hubIn').querySelectorAll('canvas.por')) {
-    const sp = c.dataset.s==='r-1'?HNEW:PRO.squad[+c.dataset.s.slice(1)];
+    const sp = PRO.squad[+c.dataset.s.slice(1)];
     if (sp) porDraw(c, sp, kit);
   }
 }
@@ -237,7 +237,7 @@ function hubHTML() {
     (p, k) =>
       `<div class="pk tier${k}">
          <div class="foil"><img alt="${p.ad}"><i aria-hidden="true">${'★'.repeat(k+1)}</i></div>
-         <button class="mini y" data-a="pack" data-p="${k}" aria-label="${p.ad} aç, ${p.cost} altın"
+         <button class="mini y" data-a="pack" ${full?'disabled':''} data-p="${k}" aria-label="${p.ad} aç, ${p.cost} altın"
            >${coinTx(p.cost)}</button>
        </div>`,
   ).join('');
@@ -259,6 +259,14 @@ function hubHTML() {
     const [h,a]=round.find(pair=>pair.includes(PRO.team));
     return `<li class="${i===PRO.week?'current':''}"><b>${i+1}</b> ${esc(tName(h===PRO.team?a:h))}<small>${h===PRO.team?'İç saha':'Deplasman'}</small></li>`;
   }).join('');
+  const hurt=mine.filter(unavailable);
+  const tired=mine.filter(p=>readiness(p)<100).sort((a,b)=>readiness(a)-readiness(b));
+  const check= hurt[0] || tired[0];
+  const condition=teamCareer?`<div class="fitCheck">
+    <strong>${hurt.length?hurt.length+' sakat':tired.length?'Sakat yok':'✓ İlk 7 hazır'}</strong>
+    <span>${!check?'Sakat yok · Enerji %100':hurt.length?esc(check.name)+' · '+check.injury+' maç':esc(check.name)+' · Enerji %'+readiness(check)}</span>
+    ${check?`<button class="mini" data-a="checkFit" data-i="${PRO.squad.indexOf(check)}">${hurt.length?'Tedavi et veya değiştir':'Enerjiyi kontrol et'} ›</button>`:''}
+  </div>`:'';
   const fixtureCard=`<section class="matchHero box">
       <h3>HAFTA ${PRO.week+1} / ${PRO.fx.length}　·　${home?'İÇ SAHA':'DEPLASMAN'}</h3>
       <div class="clash">
@@ -271,14 +279,13 @@ function hubHTML() {
         return `<button class="mini" data-a="jersey" data-i="${i}" aria-pressed="${i===(PRO.jersey??Number(!home))}">
           <svg viewBox="0 0 40 38" width="28" height="27" aria-hidden="true"><path d="M13 2Q20 10 27 2L39 9L34 19L30 17V36H10V17L6 19L1 9Z" stroke="#fff9" fill="${club.c1}"/><path d="M13 2L20 9L27 2M11 31H29" fill="none" stroke="${club.c2}" stroke-width="4"/></svg>${label}</button>`;
       }).join('')}</div>
-      <div class="kickoffRow"><button class="play" data-a="play">Maça çık　▶</button></div>
+      ${condition}<div class="kickoffRow"><button class="play" data-a="play">${teamCareer&&hurt.length?"Kadroya git":"Maça çık"}　▶</button></div>
       <div class="path" style="--half:${PRO.fx.length/2}">${weeks}</div>
     </section>`;
   const pages={
     home:fixtureCard+`<aside class="stack">
     <div class="box seasonPanel"><h3>SEZON ÖZETİ</h3><div class="figures"><span><b>${place}.</b>Sıra</span><span><b>${ptsOf(PRO.tbl[PRO.team])}</b>Puan</span><span><b>${PRO.tbl[PRO.team].g}</b>Galibiyet</span></div></div>
     <div class="box objective"><h3>HAFTANIN HEDEFİ</h3><strong>${mission()[0]}</strong><p class="gold">+60 altın</p></div>
-    ${PRO.xi.some(j=>unavailable(PRO.squad[j]))?'<button class="mini hurt" data-a="nav" data-page="players">İlk 7’de sakat var · Kadroya git</button>':''}
     <button class="mini y arrange" data-a="board">Kadroyu düzenle　↗</button>
     </aside>`,
     players:teamCareer&&careerPage==='players'?lineupView():'',
@@ -296,9 +303,9 @@ function hubHTML() {
 ${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
     market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf()}
- ${full?`<div class="rosterWarning" role="alert"><span><b>Kadro dolu · ${PRO.squad.length}/${SQMAX}</b>Yeni oyuncu almak için kadrodan 1 oyuncu eksiltin.</span><button class="mini y" data-a="nav" data-page="players" data-reserves>Kadroya git ›</button></div>`:''}
+ ${full?`<div class="rosterWarning" role="alert"><span><b>Kadro dolu · ${PRO.squad.length}/${SQMAX}</b>${rosterWarning}</span><button class="mini y" data-a="nav" data-page="players" data-reserves>Kadroya git ›</button></div>`:''}
  <div class="box"><h3>TRANSFER PAZARI</h3><p class="desc">Hafta ${PRO.week+1} · Kadro ${PRO.squad.length}/${SQMAX} · Her hafta yenilenir</p>${marketHTML()}</div>
-  <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">${full?'Sadece önizleme · Çıkan oyuncu kaydedilmez.':'Oyuncu paketleri denemeye açık'}</p><div class="pks">${packs}</div></div>
+  <div class="box"><h3>OYUNCU PAKETLERİ</h3><p class="desc">${full?'Kadro dolu · Paketler kilitli':'Oyuncu paketleri denemeye açık'}</p><div class="pks">${packs}</div></div>
 `,
   };
   if(!teamCareer){
@@ -377,6 +384,10 @@ $('#hubIn').onclick = (e) => {
     return;
   }
   if(!teamCareer&&['board','xi','sell','sel','buy','pack'].includes(a))return;
+  if(teamCareer&&a==='checkFit'){
+    HSEL=+b.dataset.i;swapFrom=null;teamNotice='';careerPage='players';
+    $('#hub').scrollTop=0;renderHub();return;
+  }
   if(teamCareer&&a==='inspect'){
     if(swapFrom!=null)swapInCareer(swapFrom,+b.dataset.i);
     else{HSEL=+b.dataset.i;teamNotice=''}
@@ -458,14 +469,11 @@ $('#hubIn').onclick = (e) => {
   else if (a === 'pack') {
     const k = +b.dataset.p,
       p = PACKS[k];
+    if (PRO.squad.length >= SQMAX) return;
     if (p) {
-      if(PRO.squad.length>=SQMAX&&!confirm(rosterWarning+'\n\nÇıkan oyuncu kaydedilmeyecek. Paketi yine de önizlemek istiyor musun?'))return;
-      const np = rollPack(k);
-      if(PRO.squad.length<SQMAX){
-        PRO.squad.push(np);
-        HSEL = PRO.squad.length - 1;
-      }
-      HNEW = np;
+      HNEW = rollPack(k);
+      PRO.squad.push(HNEW);
+      HSEL = PRO.squad.length - 1;
       openingTier = k;
       $('#hub').scrollTop = 0;
     }

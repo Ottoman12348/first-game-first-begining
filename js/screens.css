@@ -95,7 +95,7 @@
 #keyGrid button:hover{background:#24638c}
 @media(max-width:510px){#keyGrid{grid-template-columns:1fr}#settings nav button{padding:8px;font-size:12px}}
 
-#hub{background:radial-gradient(ellipse at 20% 0,#163d61,transparent 70%),#051223}
+#hub{background:radial-gradient(ellipse at 20% 0,#246598,transparent 72%),#0c2446}
 #hubIn{min-height:100%;background:none;border:none;padding:24px;gap:20px}
 .careerTop,.careerNav,.figures,.kickoffRow,.clash{display:flex;align-items:center;gap:14px}
 .careerTop h2{font:italic 950 30px system-ui;margin:0;letter-spacing:-1px}
@@ -108,10 +108,10 @@
 .careerNav [aria-pressed=true]{color:#052d37;background:#60edc6}
 .careerPage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
 .careerPage.home{grid-template-columns:1.6fr 1fr}
-.careerPage .box{background:linear-gradient(130deg,#132e49,#0b2037);border:1px solid #ffffff17;padding:18px;border-radius:20px;min-width:0}
+.careerPage .box{background:linear-gradient(130deg,#1a4168,#102b4b);border:1px solid #ffffff17;padding:18px;border-radius:20px;min-width:0}
 .careerPage .box h3{color:#acd5ee;margin:0 0 16px;font:850 12px system-ui;letter-spacing:1.4px}
 .stack{display:grid;gap:16px;min-width:0}
-.careerPage .matchHero{text-align:center;background:radial-gradient(ellipse at 50% 120%,#08736a,transparent 75%),linear-gradient(120deg,#16385b,#081733);padding:28px 18px}
+.careerPage .matchHero{text-align:center;background:radial-gradient(ellipse at 50% 120%,#08736a,transparent 75%),linear-gradient(120deg,#215585,#102752);padding:28px 18px}
 .clash{justify-content:center;margin:36px 0 18px}
 .clash div{display:grid;justify-items:center;gap:6px;flex:1}
 .clash .crest{width:68px;height:76px}

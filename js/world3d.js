@@ -267,7 +267,7 @@ function makeWorld3D(canvas) {
       sun.color.set(night?0xe2f5ff:0xffefcf);
       sun.intensity=night?2.15:2.45;
       sun.position.set(FW/2-(night?30:61),96,FH/2+(night?28:44));
-      sky.intensity=night?1.6:1.86;
+      sky.intensity=night?1.78:2.04;
       rim.color.set(night?0x99dfff:0xe2f6ff);
       rim.intensity=night?2.24:1.52;
     }
@@ -342,7 +342,7 @@ function makeWorld3D(canvas) {
     weather(S.paused ? 0 : dt);
     const v = ctx.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H * 0.46, Math.hypot(W, H) * 0.56);
     v.addColorStop(0.48, 'rgba(6,18,34,0)');
-    v.addColorStop(1, 'rgba(6,18,34,.29)');
+    v.addColorStop(1, 'rgba(6,18,34,.17)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
     if (S.intro && S.time < 0.85) {
