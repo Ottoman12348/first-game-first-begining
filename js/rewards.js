@@ -5,7 +5,7 @@ function rewardHTML(s,view=false){
  const stats=statKeys(s.pos==='KL').map(k=>`<div class="attribute"><span>${STATDEF[k]}</span><strong>${s.st[k]}</strong><i style="--value:${CL(s.st[k],0,100)}%"></i></div>`).join('');
  const bursts=Array.from({length:[6,12,20,32,48,54][level]},(_,i)=>`<i style="--angle:${i*137.5}deg;--distance:${24+i%7*4}vmin;--wait:${i%8*.035}s"></i>`).join('');
  const foil=`<div class="foil"><img alt=""><i>${'★'.repeat(openingTier+1)}</i></div>`;
- const tag=view?'OYUNCU KARTI':PRO.squad.includes(s)?'YENİ TRANSFER':'ÖNİZLEME · KADRO DOLU';
+ const tag=view?'OYUNCU KARTI':'YENİ TRANSFER';
  return `<dialog id="reward" aria-label="${tag}" data-view="${view}" data-rarity="${level}" style="--glow:${rarity.ink || rarity.c}">
  <div class="rewardStage">
  <div class="packSeal pk tier${openingTier}">${foil}${foil}</div>

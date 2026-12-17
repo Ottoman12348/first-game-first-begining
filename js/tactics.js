@@ -38,7 +38,22 @@ function enterSubs(){
   }
 }
 const management=$('#management');
-function pausePanel(slot=S.ctrl?.i??4, reserve=-1){
+function matchComparison(a,b){
+  const total=a.st.pos+b.st.pos, share=total?Math.round(100*a.st.pos/total):0;
+  const accuracy=t=>t.st.pas?Math.round(100*t.st.pasOk/t.st.pas):0;
+  const rows=[
+    ['Topa sahip olma',share,total?100-share:0,'%'],
+    ['Şut',a.st.sut,b.st.sut],['İsabetli şut',a.st.isa,b.st.isa],
+    ['Başarılı pas',a.st.pasOk,b.st.pasOk],['Pas isabeti',accuracy(a),accuracy(b),'%'],
+    ['Faul',a.st.fouls,b.st.fouls]
+  ];
+  return `<section class="matchTotals">
+    <header><span>${crestHtml(a.kit)}${a.kit.k}</span>Maç istatistikleri<span>${b.kit.k}${crestHtml(b.kit)}</span></header>
+    ${rows.map(([name,x,y,u=''])=>`<div class="duel"><b>${u}${x}</b>${name}<b>${u}${y}</b>
+      <i style="--left:${100*x/(x+y||1)}%;--right:${100*y/(x+y||1)}%"></i></div>`).join('')}
+  </section>`;
+}
+function pausePanel(slot=S.ctrl?.i??4, reserve=-1, benchOpen=false){
   const [a,b]=S.T, half=S.phase==='half', active=a.pl[slot];
   if(!active)return;
   const enabled=!S.solo&&['quick','career'].includes(S.mode);
@@ -69,16 +84,16 @@ function pausePanel(slot=S.ctrl?.i??4, reserve=-1){
   const hint=change?'İlk duraklamada '+esc(shortName(target.name))+' girecek':
     S.off.length+S.pendingSubs.length>=3?'Değişiklik hakkı doldu':active.sub?'Oyuna yeni girdi':
     ready?esc(shortName(active.name))+' → '+esc(shortName(target.name)):'Sahadan bir oyuncu ve yedek seç';
-  management.innerHTML=`<div class="pauseStats">Şut ${a.st.sut} – ${b.st.sut}　·　Başarılı pas ${a.st.pasOk} – ${b.st.pasOk}</div>
-   <div class="matchBoard"><div class="turf">${field}</div><aside>
+  management.innerHTML=`   <div class="matchBoard"><div class="turf">${field}</div><aside>
    <section>${playerReport({...active.src,st:matchStats(active.src)},target)}
    <div class="liveNumbers">#${active.num} · ${ROLE[active.f.r]} · Kondisyon %${Math.round(active.fit)}<br>
    ${active.ms.g} gol · ${active.ms.a} asist · ${active.ms.pc} pas · ${active.ms.tk} müdahale</div></section>
-   ${enabled?`<header>Yedekler <small>Değişiklik ${S.off.length+S.pendingSubs.length}/3</small></header>
-   <div class="matchBench">${bench}</div>
+   ${enabled?`<header class="boardSwitch"><button data-tab="stats" aria-pressed="${!benchOpen}">İstatistik</button>
+   <button data-tab="bench" aria-pressed="${benchOpen}">Yedekler</button><small>Değişiklik ${S.off.length+S.pendingSubs.length}/3</small></header>
+   <div class="subPanel" ${benchOpen?"":"hidden"}><div class="matchBench">${bench}</div>
    <small role="status">${hint}</small>
-   <button class="mini" data-confirm ${ready||change?'':'disabled'}>${change?'Bekleyen değişikliği iptal et':immediate?'Oyuncuyu değiştir':'İlk duraklamada değiştir'}</button>`:
-   `<p>${S.solo?'Oyuncu kariyeri · '+esc(S.ctrl.name):'Antrenman'}</p>`}
+   <button class="mini" data-confirm ${ready||change?'':'disabled'}>${change?'Bekleyen değişikliği iptal et':immediate?'Oyuncuyu değiştir':'İlk duraklamada değiştir'}</button></div>`:''}
+   ${enabled&&benchOpen?'':matchComparison(a,b)}
    </aside></div>`;
   for(const c of management.querySelectorAll('canvas')){
     const key=c.dataset.s,j=+key.slice(1);
@@ -91,8 +106,9 @@ management.onclick=e=>{
   const button=e.target.closest('button');
   if(!S.paused||!button||button.disabled)return;
   const i=+management.dataset.slot;
-  if(button.hasAttribute('data-slot'))return pausePanel(+button.dataset.slot);
-  if(button.hasAttribute('data-reserve'))return pausePanel(i,+button.dataset.reserve);
+  if(button.dataset.tab)return pausePanel(i,+management.dataset.reserve,button.dataset.tab==='bench');
+  if(button.hasAttribute('data-slot'))return pausePanel(+button.dataset.slot,-1,true);
+  if(button.hasAttribute('data-reserve'))return pausePanel(i,+button.dataset.reserve,true);
   if(!button.hasAttribute('data-confirm'))return;
   const pending=S.pendingSubs.findIndex(s=>s.i===i);
   const sp=S.bench[+management.dataset.reserve];
@@ -101,7 +117,7 @@ management.onclick=e=>{
     S.pendingSubs.push({i,sp});
     if(S.phase==='half'||S.phase==='restart')enterSubs();
   }
-  pausePanel(i);
+  pausePanel(i,-1,true);
 };
 
 // Roller oyuncu bazında, oyun tarzı takım bazında kararları etkiler.

@@ -207,10 +207,26 @@
 
 /* Mola ve devre arası */
 #pause{background:#020d20ba;backdrop-filter:blur(4px);padding:10px}
-#pause .card{width:min(100%,1000px);padding:14px 16px 12px;gap:8px;border:1px solid #395876;background:linear-gradient(145deg,#123452,#06162d 80%);--field-height:clamp(405px,calc(100dvh - 181px),590px)}
+#pause .card{width:min(100%,1000px);padding:14px 16px 12px;gap:8px;border:1px solid #395876;background:linear-gradient(145deg,#1d517c,#102b50 80%);--field-height:clamp(405px,calc(100dvh - 153px),590px)}
 #pause h2{font:italic 950 clamp(20px,3vw,30px)/1.15 system-ui;color:#fff;letter-spacing:-.04em}
 #pause .btns{bottom:-12px;background:#071a31;padding:4px;z-index:4}
-.pauseStats{color:#bcd9f2;font:700 13px system-ui;margin-bottom:12px}
+.subPanel:not([hidden]){display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.matchBoard aside{overflow-y:auto;scrollbar-width:thin}
+.boardSwitch button{font:inherit;font-size:13px;color:#d6eeff;padding:8px;border-radius:9px;background:#264f76}
+.boardSwitch button[aria-pressed=true]{background:#73eddb;color:#092445}
+.matchBoard .matchTotals{display:grid;flex:1;gap:7px;background:linear-gradient(120deg,#153d60,#11274b);font-variant-numeric:tabular-nums}
+.matchTotals header{font-size:13px;color:white}
+.matchTotals header span{display:flex;align-items:center;gap:5px;color:#67edff}
+.matchTotals header span:last-child,.duel b:last-of-type{color:#ffda79}
+.matchTotals .clubBadge.kit{width:23px;height:25px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;color:#d5eaff;font-size:12px;font-weight:700;align-content:center}
+.duel b{color:#67edff;font-size:13px}
+.duel b:last-of-type{text-align:right}
+.duel i{grid-column:1/-1;height:4px;border-radius:4px;background:linear-gradient(90deg,#54e7ff var(--left),transparent 0),linear-gradient(-90deg,#ffce59 var(--right),#ffffff21 0)}
+.fitCheck{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px;padding:10px;background:#092745a8;border-radius:14px;margin:12px auto}
+.fitCheck strong{color:#73ffda}
+.fitCheck .mini{background:#295d88}
+.pks button:disabled{background:#375572;color:#acc1da;cursor:not-allowed}
 .matchBoard{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(290px,1fr);gap:14px;text-align:left}
 .matchBoard .turf{height:var(--field-height);container-type:size;background-color:#0b704d}
 .matchBoard .footballer{cursor:pointer}

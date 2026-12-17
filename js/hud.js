@@ -412,7 +412,7 @@ function hud() {
   const A=S.T[0],B=S.T[1],p=S.ctrl,
     mobile=$('#touch').classList.contains('on'),
     training=S.mode==='practice',
-    dark='#05132cf0',gold='#ffdb38',ice='#56eafa';
+    dark='#103764f5',gold='#ffdb38',ice='#56eafa';
   function panel(x,y,width,height,bg,r=8){
     ctx.fillStyle=bg;rr(x,y,width,height,r);ctx.fill();
   }
@@ -421,37 +421,34 @@ function hud() {
   panel(14,14,110,3,A.kit.c1,1.5);
   panel(186,14,91,3,B.kit.c1,1.5);
   printCrest(ctx,A.kit,22,22,34);printCrest(ctx,B.kit,232,22,34);
-  txt(A.kit.k,81,39,'900 18px system-ui','#fff','center');
-  txt(B.kit.k,208,39,'900 18px system-ui','#fff','center');
+  txt(A.kit.k,81,39,'900 18px "Segoe UI Variable",system-ui','#fff','center');
+  txt(B.kit.k,208,39,'900 18px "Segoe UI Variable",system-ui','#fff','center');
   panel(108,14,76,49,'#e8f7ff',4);
-  txt(A.score+' – '+B.score,146,38,'italic 1000 24px system-ui','#071832','center');
+  txt(A.score+' – '+B.score,146,38,'italic 1000 24px "Segoe UI Variable",system-ui','#071832','center');
   const seconds=Math.min(5400,Math.floor(S.clock/S.dur*5400));
   const two=v=>String(v).padStart(2,'0');
-  txt(training?'ANTRENMAN':(S.half===1?'1. YARI':'2. YARI'),320,27,'900 10px system-ui','#acc2de','center');
+  txt(training?'ANTRENMAN':(S.half===1?'1. YARI':'2. YARI'),320,27,'900 10px "Segoe UI Variable",system-ui','#acc2de','center');
   txt(training?Math.ceil(S.dur-S.clock)+' sn':two(Math.floor(seconds/60))+':'+two(seconds%60),
       320,46,'bold 20px monospace',gold,'center');
   if(S.lesson){
     const {item,hits}=S.lesson;
     panel(14,69,298,29,dark);
     txt(item.name+(hits?'   ✓  '+hits+' başarılı':'   /   '+keyLabel(item.key)+' ile dene'),30,83,
-      '850 14px system-ui',hits?'#70ffd0':'#fff');
+      '850 14px "Segoe UI Variable",system-ui',hits?'#70ffd0':'#fff');
   }else if(training){
     panel(14,69,302,29,dark);
     txt(A.st.pasOk+'/5 pas   •   '+A.st.isa+'/2 isabet   •   '+A.score+'/1 gol',
-      30,83,'800 14px system-ui','#fff');
+      30,83,'800 14px "Segoe UI Variable",system-ui','#fff');
   }
   if(p&&!mobile){
     const x=14,y=h-94;
     panel(x,y,273,80,dark,11);
     printCrest(ctx,p.t.kit,x+10,y+11,43);
-    txt('#'+p.num+'  '+shortName(p.name),x+63,y+19,'italic 900 18px system-ui','#fff');
-    txt(String(p.ovr),x+255,y+20,'italic 1000 23px system-ui',RAR[p.rar].ink || RAR[p.rar].c,'right');
-    const action=p.superWind>0?'Özel şut':p.charge>0?'Şut':p.move?MOVES[p.move.id].ad:
-      p.pch>0?(p.pk==='KeyD'?'Pas':p.pk==='KeyW'?'Havadan pas':'Orta'):
-      p.gk?plans[S.plan+1]:S.ball.owner?.t!==p.t?(ozelLeft(p,'kapan')?'Kapan '+Math.ceil(ozelLeft(p,'kapan'))+' sn':'Kapan hazır'):superReady(p)?'Özel şut hazır':'Özel şut '+Math.ceil(ozelLeft(p,'super'))+' sn';
-    txt(ROLE[p.f.r]+'   /   '+action,x+63,y+41,'750 12px system-ui','#c1d6f0');
+    txt('#'+p.num+'  '+shortName(p.name),x+63,y+19,'italic 900 18px "Segoe UI Variable",system-ui','#fff');
+    txt(String(p.ovr),x+255,y+20,'italic 1000 23px "Segoe UI Variable",system-ui',RAR[p.rar].ink || RAR[p.rar].c,'right');
+    txt(ROLE[p.f.r],x+63,y+41,'750 12px "Segoe UI Variable",system-ui','#c1d6f0');
     function gauge(left,name,value,lit){
-      txt(name,x+left,y+63,'800 11px system-ui','#ccddf4');
+      txt(name,x+left,y+63,'800 11px "Segoe UI Variable",system-ui','#ccddf4');
       panel(x+left+62,y+60,57,6,'#ffffff27',3);
       const a=CL(value/100,0,1);
       if(a>0)panel(x+left+62,y+60,a*57,6,value<33?'#ff7547':lit,Math.min(a*31,3));
@@ -461,30 +458,30 @@ function hud() {
   const toastY = mobile ? h-150 : h-78;
   for(const tt of S.toasts){
     ctx.globalAlpha=CL((1.6-tt.t)/.4,0,1);
-    ctx.font='800 16px system-ui';
+    ctx.font='800 16px "Segoe UI Variable",system-ui';
     const tw=ctx.measureText(tt.tx).width+28;
     panel(w/2-tw/2,toastY,tw,34,dark,12);
-    txt(tt.tx,w/2,toastY+17,'800 16px system-ui','#fff','center');
+    txt(tt.tx,w/2,toastY+17,'800 16px "Segoe UI Variable",system-ui','#fff','center');
     ctx.globalAlpha=1;
   }
-  if(!S.lesson&&w>860&&!mobile&&CFG.tips!==false){
+  if(training&&!S.lesson&&w>860&&!mobile&&CFG.tips!==false){
     const own=S.ball.owner;
     const list=own===p&&p?
       [['KeyD','Pas'],['KeyW','Havadan'],['KeyS','Şut']]:
       S.ball.z>1&&!own?[['KeyS','Kafa / vole'],['KeyD','Kafa pası']]:
       S.solo&&own?.t===A?[['KeyQ','Pas iste'],['ShiftLeft','Depar']]:
-      [['KeyB','Kapan'],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
+      [['KeyB',OZEL.kapan.ad],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
     let x=w-14;
     for(const [key,label] of [...list,['KeyP','Mola']].reverse()){
       const cap=keyLabel(key);
-      ctx.font='800 13px system-ui';
+      ctx.font='800 13px "Segoe UI Variable",system-ui';
       const keyW=Math.max(22,ctx.measureText(cap).width+9);
       const wid=ctx.measureText(label).width+keyW+24;
       x-=wid;
       panel(x,15,wid,35,'#03122bc9',7);
       panel(x+7,21,keyW,23,'#e3f2ff',4);
-      txt(cap,x+7+keyW/2,32,'900 12px system-ui','#05152e','center');
-      txt(label,x+keyW+14,32,'800 13px system-ui','#fff');
+      txt(cap,x+7+keyW/2,32,'900 12px "Segoe UI Variable",system-ui','#05152e','center');
+      txt(label,x+keyW+14,32,'800 13px "Segoe UI Variable",system-ui','#fff');
       x-=4;
     }
   }

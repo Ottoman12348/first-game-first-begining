@@ -15,6 +15,10 @@ SFX.play=SFX.init=()=>{};
 $('#learn').click();
 if(!academy.open||$('#lessons').children.length!==11)throw Error('school');
 for(const item of lessons){
+ for(let i=0;i<=40;i++){
+   const {player,ball}=lessonFrame(item.id,i/40);
+   if(![player.x,player.y,...ball].every(Number.isFinite)||ball[2]<-1e-6)throw Error('lesson path '+item.id);
+ }
  $('#lessons [data-lesson="'+item.id+'"]').click();
  $('#trainSkill').click(); __sim(20);
  if(!S.lesson.waiting||S.clock>0)throw Error('skill wait '+item.id);
@@ -297,23 +301,30 @@ for(let id=0;id<3;id++){
 G.newPro(0);G.openHub();
 while(PRO.squad.length<SQMAX)PRO.squad.push(rollPack(0));
 goPage('market');
-const beforePreview=JSON.stringify(PRO);
-if(!$('.rosterWarning')?.textContent.includes('kadrodan 1 oyuncu eksiltin')||!$('[data-a=buy]').disabled)throw Error('full warning');
+const fullRoster=JSON.stringify(PRO);
+if(!$('.rosterWarning')?.textContent.includes('1 yedek oyuncuyu satmalısın')||!$('[data-a=buy]').disabled)throw Error('full warning');
 const priorConfirm=window.confirm;
-window.confirm=()=>false;
-document.querySelector('[data-p="2"]').click();
-if($('#reward')||JSON.stringify(PRO)!==beforePreview)throw Error('cancel preview');
+const locked=[...document.querySelectorAll('[data-a=pack]')];
+if(locked.length!==3||locked.some(b=>!b.disabled))throw Error('pack lock');
 window.confirm=()=>true;
-document.querySelector('[data-p="2"]').click();
-document.querySelector('#skipReward').click();
-if(!document.querySelector('#reward').textContent.includes('ÖNİZLEME')||JSON.stringify(PRO)!==beforePreview)throw Error('full squad');
-document.querySelector('[data-a=keep]').click();
+for(const b of locked){ b.disabled=false;b.click() }
+if($('#reward')||JSON.stringify(PRO)!==fullRoster)throw Error('full squad');
 $('.rosterWarning button').click();
 if(PRO.xi.includes(HSEL))throw Error('reserve');
 $('[data-a=sell]').click();goPage('market');
-if($('.rosterWarning')||PRO.squad.length!==SQMAX-1||$('[data-a=buy]').disabled)throw Error('free slot');
+if($('[data-a=pack]').disabled||$('.rosterWarning')||PRO.squad.length!==SQMAX-1||$('[data-a=buy]').disabled)throw Error('free slot');
 window.confirm=priorConfirm;
+$('[data-a=pack]').click();
+if(!$('#reward[open]')||PRO.squad.length!==SQMAX)throw Error('pack after sale');
+$('#skipReward').click();$('[data-a=keep]').click();
 G.newPro(0);G.openHub();
+if(!$('.fitCheck')?.textContent.includes('Enerji %100'))throw Error('ready lineup');
+const tiredIndex=PRO.xi[3];
+PRO.squad[tiredIndex].fitness=57;renderHub();
+if(!$('.fitCheck').textContent.includes('%57'))throw Error('low fitness');
+$('[data-a=checkFit]').click();
+if(careerPage!=='players'||HSEL!==tiredIndex)throw Error('fitness link');
+PRO.squad[tiredIndex].fitness=100;
 pr=PRO;
 goPage('players');if(document.querySelector('[data-a=face-ed]'))throw Error('team editor');
 const cardSave=JSON.stringify(PRO);
@@ -385,6 +396,9 @@ teamState.ctrl=teamPlayers[1];switchCtrl();
 if(teamState.solo||teamState.ctrl===teamPlayers[1])throw Error('team switch');
 __S().clock=__S().dur/2;__sim(1);
 if(!__S().paused)throw Error('half');
+if(document.querySelectorAll('.matchTotals .duel').length!==6||$('.pauseStats'))throw Error('match stats');
+$('#management [data-tab=bench]').click();
+if(!$('.matchBench')||$('.matchTotals'))throw Error('bench tab');
 if($('#management [data-plan]'))throw Error('pause tactics');
 const chooseSub=i=>{
  $('#management [data-slot="'+i+'"]').click();

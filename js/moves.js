@@ -20,7 +20,7 @@ const MOVES = {
   // Makas: oyuncu yavaşlar, sağ ayağı topun üstünden dışarı doğru döner, omuz ve kalça s tarafına düşer.
   // Ağırlık o ayağa geçer, sonra diğer ayağın dışıyla top karşı tarafa çapraz itilir ve oyuncu patlar.
   makas: {
-    ad: 'Makas',
+    ad: 'Hayalet Makas',
     dur: 0.66,
     cd: 1.3,
     acc: (u) => (u < 0.55 ? 11 : 15),
@@ -39,7 +39,7 @@ const MOVES = {
   // Rulet: oyuncu durur, tabanıyla topu kendine çekerek 360° döner. Gövde rakiple topun arasında kalır,
   // top ayaklarının dibinde döner. Dönüş bitince s tarafına çapraz çıkar.
   rulet: {
-    ad: 'Rulet',
+    ad: 'Kasırga Ruleti',
     dur: 0.82,
     cd: 1.6,
     orbit: true,
@@ -57,7 +57,7 @@ const MOVES = {
   // Ters köşe: oyuncu s tarafına büyük bir yan adım atar gibi yapar, omuz ve kalça o tarafa düşer.
   // Ayağın içiyle top karşı tarafa çekilir, oyuncu çapraz öne patlar.
   terskose: {
-    ad: 'Ters köşe',
+    ad: 'Gölge Adımı',
     dur: 0.5,
     cd: 1.1,
     acc: (u) => (u < 0.42 ? 12 : 16),
@@ -77,7 +77,7 @@ const MOVES = {
   // yukarı kaldırıp başının üstünden öne fırlatır. Top savunmacının üstünden aşar, oyuncu koşup önde yakalar.
   // Top havadayken kimsede değildir: z(u) topun yerdeki yüksekliği, flick çalım bitince topun havaya atılması.
   gokkusagi: {
-    ad: 'Gökkuşağı',
+    ad: 'Anka Aşırtması',
     dur: 0.36,
     cd: 2.2,
     acc: () => 10,

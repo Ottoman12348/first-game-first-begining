@@ -536,7 +536,7 @@ function applyRestart(n) {
       keeper.dive = keeper.rec = keeper.stun = 0;
     }
     if (!pen) makeWall(n.t, p);
-    if (n.t.human && !S.demo && (!S.solo||S.ctrl===p)) toast(pen ? 'Yön + S ile vur' : 'S şut · D pas');
+
   } else if (n.type === 'aut') {
     // Kale vuruşu: top kale önünde yere konur, kaleci topun arkasından ayakla vurur.
     p = n.t.pl[0];
@@ -722,12 +722,6 @@ function goalScored(st) {
     S.goalBy.ms.g++;
     if (b.ast && b.ast !== S.goalBy && b.ast.t === st) b.ast.ms.a++;
   }
-  const own = last && last.t !== st;
-  banner(
-    'GOL!',
-    st.kit.c1 === '#f2f2f2' ? '#ffffff' : st.kit.c1,
-    own ? 'Kendi kalesine' : last ? last.name + ' attı' : '',
-  );
   slow(0.3, 1.1);
   shake(14);
   SFX.play('goal');
