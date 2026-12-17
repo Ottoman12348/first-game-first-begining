@@ -171,7 +171,7 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
   }
   function signs(S) {
     return paint(2048, 96, (c, w, h) => {
-      const words = ['SÜPER AYAK', '★   7 × 7   ★', S.T[0].kit.ad.toUpperCase(), S.T[1].kit.ad.toUpperCase()];
+      const words = ['VOLLEY', '★   7 × 7   ★', S.T[0].kit.ad.toUpperCase(), S.T[1].kit.ad.toUpperCase()];
       for (let i = 0; i < 4; i++) {
         c.fillStyle = (S.th.night?['#150d41','#48efff','#5131b9','#162255']:['#091c43','#ffcb24','#004592','#13314c'])[i];
         c.fillRect(512 * i, 0, 512, h);

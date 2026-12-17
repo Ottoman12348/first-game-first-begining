@@ -283,7 +283,7 @@ function drawPitch() {
     }
   }
 }
-const ADS = ['SÜPER AYAK', 'ROKET ŞUT', 'SÜPER LİG', 'SİHİRLİ PAS', 'GOL GOL GOL', 'HAYALET ÇALIM'];
+const ADS = ['VOLLEY', 'ROKET ŞUT', 'SÜPER LİG', 'SİHİRLİ PAS', 'GOL GOL GOL', 'HAYALET ÇALIM'];
 const ADC = [
   ['#ffd23f', '#1b1400'],
   ['#e63946', '#ffffff'],

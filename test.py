@@ -44,7 +44,10 @@ document.querySelector('#closeSettings').click();
 $('#start').click();document.querySelector('#clubs').click();
 if([$('#teams .kit'),$('#ths .chip.sel'),$('#opps .kit')].some(el=>getComputedStyle(el).backgroundImage==='none'))throw Error('missing badges');
 if(KITS.length!==10||new Set(KITS.map(t=>t.badge)).size!==10||THORDER.length!==2)throw Error('league');
+if(document.title!=='Volley'||$('#diff'))throw Error('brand');
 for(let i=0;i<KITS.length;i++){
+ const fx=mkFixtures(rngOf(i),10,i);
+ if(fx.some((w,k)=>w.find(pair=>pair.includes(i))[k%2]!==i)||new Set(fx.flat().map(String)).size!==90)throw Error('venues');
  board.querySelector('[data-team="'+i+'"]').click();
  if(new Set(draft.xi.map(j=>draft.squad[j].faceId).filter(n=>n!=null)).size<4)throw Error('faces');
  if(board.querySelector('.imports')||draft.squad.some(p=>p.rar!==rarOf(ovr(p))))throw Error('board tier');
@@ -177,6 +180,7 @@ for(const fps of [30,60,120]){
 }
 CFG.th='stadyum';G.openHub();
 let pr=G.pro();
+if(pr.squad.some(p=>p.name.split(' ').length!==2))throw Error('names');
 if(new Set(pr.squad.map(p=>p.portrait)).size!==12)throw Error('portrait');
 const beforeStart=localStorage.superayak_kariyer;
 PRO=null;G.openHub();document.querySelector('[data-a=new]').click();
@@ -190,6 +194,11 @@ if($('#edName').value!=='Ada')throw Error('custom name');
 $('#edTabs [data-panel=faces]').click();
 document.querySelector('[data-f=faceId][data-v="0"]').click();
 if(playerFace(ED.f)!==matchFaces[0])throw Error('keeper face');
+if(WANT3D){
+ if(document.querySelectorAll('[data-f=portrait]').length!==28)throw Error('variants');
+ document.querySelector('[data-f=portrait][data-v="25"]').click();
+ if(ED.f.look.style!==10)throw Error('topknot');
+}
 document.querySelector('[data-f=portrait][data-v="11"]').click();
 document.querySelector('[data-f=skin][data-v="#e0a578"]').click();
 $('#edTabs [data-panel=style]').click();
@@ -202,13 +211,19 @@ if(pr.hero!==3||pr.squad[HSEL].look.build!==2||JSON.parse(localStorage.superayak
 goPage('players');if(document.querySelector('[data-a=face-ed],#heroSelect'))throw Error('old editor');
 goPage('market');
 if(document.querySelector('.pks,[data-a=buy]'))throw Error('solo market');
+pr.coins=0;renderHub();
+if(!document.querySelector('[data-a=equip]').disabled)throw Error('gear budget');
+pr.coins=400;renderHub();
 for(const type of ['boots','wrist','band']){
  document.querySelector('[data-type="'+type+'"]').click();
  document.querySelector('[data-a=equip][data-i="2"]').click();
  if(JSON.parse(localStorage.superayak_kariyer).squad[HSEL].gear[type]!==2)throw Error('equipment '+type);
 }
 document.querySelector('[data-a=equip][data-i="2"]').click();
-if(pr.squad[HSEL].gear.band!=null)throw Error('remove');
+if(pr.squad[HSEL].gear.band!=null||pr.coins!==220)throw Error('remove');
+document.querySelector('[data-a=equip][data-i="2"]').click();
+const equippedPlayer=pr.squad[HSEL];
+if(pr.coins!==220||matchStats(equippedPlayer).pas!==equippedPlayer.st.pas+5)throw Error('gear bonus');
 if(document.querySelector('[data-page=club]'))throw Error('club directory');
 goPage('league');
 if(!document.querySelector('[data-a=reset]'))throw Error('reset missing');
@@ -302,11 +317,14 @@ for(const id of ['heal','restoreFit']){
  const use=()=>document.querySelector('.supplyBag [data-a="'+id+'"]');
  if(!use().disabled)throw Error('empty bag');
  goPage('market');document.querySelector('.supply[data-kind="'+id+'"]').click();
+ if(!$('#unbox[open]')||$('#unbox').querySelectorAll('.items svg').length!==3||PRO.coins!==(id==='heal'?75:30))throw Error('medical pack');
+ $('#unbox button').click();
  goPage('players');if(stock(id)!==3||use().disabled)throw Error('supply');
  use().click();use().click();goPage('market');
  if(stock(id)!==2||JSON.parse(localStorage.superayak_kariyer_takim).supplies[id]!==2)throw Error('bag');
 }
 if(p1.injury||p1.fitness!==100)throw Error('med');
+if(PRO.coins!==30||document.querySelector('.supply:not(:disabled)'))throw Error('medical budget');
 p1.injury=2;p1.fitness=50;
 recoverAfterMatch([],()=>1);
 if(p1.injury!==1||p1.fitness!==74)throw Error('rest');
@@ -332,9 +350,10 @@ pr.coins=3000;G.openHub();goPage('market');
 document.querySelector('[data-a=buy]').click();
 if(pr.squad.length!==13||pr.coins!==3000||!document.querySelector('[data-a=buy]').disabled)throw Error('market');
 goPage('league');if(document.querySelectorAll('.rounds li').length!==18)throw Error('fixtures');goPage('home');
-const level=document.querySelector('#careerDifficulty');
-level.value='2';level.dispatchEvent(new Event('change',{bubbles:true}));
-G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[2])throw Error('difficulty');pr.difficulty=1;
+if($('#careerDifficulty'))throw Error('difficulty menu');
+document.querySelector('[data-a=jersey][data-i="1"]').click();
+if(PRO.jersey!==1)throw Error('jersey');
+G.startCareer();if(__S().T[0].pl[4].f.a!==shapes[2][4][0])throw Error('formation');if(__S().D!==DIFF[1]||__S().T[0].kit.c1===myKit().c1)throw Error('match kit or difficulty');
 const teamState=__S(),teamPlayers=teamState.T[0].pl;
 teamState.ctrl=teamPlayers[1];switchCtrl();
 if(teamState.solo||teamState.ctrl===teamPlayers[1])throw Error('team switch');

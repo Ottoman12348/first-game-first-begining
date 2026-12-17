@@ -43,7 +43,7 @@ const cpuT = (t) => !t.human && !S.demo;
 function mkPlayer(t, i, sp) {
   const shape = S?.mode === 'career' && t.id === 0 ? shapes[PRO.shape] : S?.mode==='quick'?shapes[S.quickShapes[t.id]]:null;
   const f = shape ? { ...FORM[i], a: shape[i][0], b: shape[i][1] } : FORM[i],
-    s = sp.st;
+    s = matchStats(sp);
   const p = {
     t,
     i,
@@ -166,6 +166,12 @@ function mkBall() {
   };
 }
 
+function matchKit(kit,away){
+  if(!away)return kit;
+  const light=cdist(kit.c1,'#ffffff')>200;
+  const c1=light?'#f4f8fc':'#121c32';
+  return {...kit,c1,c2:kit.c1,sh:kit.c1,so:c1,pat:3};
+}
 function newMatch(mode) {
   const demo = mode === 'demo',
     nm = shuffle(NAMES);
@@ -175,7 +181,7 @@ function newMatch(mode) {
     rb,
     th,
     dur = CFG.dur,
-    D = DIFF[CFG.diff];
+    D = DIFF[1];
   let lg = null,quickShapes,plan=0,awayPlan;
   if (mode === 'career') {
     const m = nextFx(),
@@ -183,12 +189,13 @@ function newMatch(mode) {
       oi = home ? m[1] : m[0];
     lg = { oi, home, h: m[0] };
     if(teamCareer)plan=planOf(PRO.plan);
-    ka = myKit();
+    ka = matchKit(myKit(),PRO.jersey??!home);
     kb = KITS[oi];
+    if(cdist(ka.c1,kb.c1)<110)kb=matchKit(kb,true);
     ra = xiOf(PRO.squad, PRO.xi);
     rb = teamXI(oi);
     th = KITS[m[0]].th;
-    D = DIFF[PRO.difficulty] || DIFF[1];
+    D = DIFF[1];
   } else if (demo) {
     ka = KITS[CFG.team];
     kb = pick(KITS.filter((k) => k !== ka));
@@ -201,7 +208,7 @@ function newMatch(mode) {
   } else {
     ka = KITS[CFG.team];
     kb = KITS[CFG.opp];
-    const home=quickRoster(CFG.team),away=quickRoster(CFG.opp,[0,8,16][CFG.diff]);
+    const home=quickRoster(CFG.team),away=quickRoster(CFG.opp);
     ra=xiOf(home.squad,home.xi);
     rb=xiOf(away.squad,away.xi);
     quickShapes=[home.shape,away.shape];

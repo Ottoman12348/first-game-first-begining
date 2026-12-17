@@ -111,6 +111,7 @@ function careerEnd() {
   }
   PRO.signed = [];
   PRO.lastRes = lines;
+  delete PRO.jersey;
   PRO.week++;
   let msg =
     res === 'w'

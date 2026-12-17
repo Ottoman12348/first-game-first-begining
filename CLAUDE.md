@@ -1,4 +1,4 @@
-# Süper Ayak 3D
+# Volley
 
 Kullanıcının kendi özgün 3D futbol oyunu. Kullanıcı Türkçe konuşur ve programlamaya yeni başlıyor; cevaplar Türkçe ve sade olmalı.
 
@@ -24,17 +24,19 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-17)
 
+- Oyunun adı Volley. Eski superayak kayıt anahtarları korunur. Normal zorluk, kulübe göre güç, dönüşümlü saha sırası ve maçlık forma seçimi var. Otomatik futbolcuların ad ve soyadı var. 3D editörde 16 temel profil, 12 stil kombinasyonu ve 5 öne çıkan yüz bulunur.
+
 - Genel puan 55–69 Ender, 70–84 Destansı, 85–94 Efsane, 95–100 İkonik. js/core.js içindeki 10 sabit İkonik kimlik Santra'da birer kulübe dağıtılır. Elmas Paket %5 olasılıkla kadroda olmayan İkonik verir, seri tamamsa Efsane verir. Auralar ayak hizasında kalır.
 
 - Kadro ve Futbolcum ekranlarında Oyuncu kartını gör ile mevcut oyuncuların kartları da açılır. Ender kırmızı, Destansı mor, Efsane altın, İkonik siyah.
 
-- B ile Kapan özel kayışı 12 saniyede yenilenir. Menü müziği ilk etkileşimde başlar. CC0 sesler ve kesitleri AUDIO.md içinde.
+- B ile Kapan özel kayışı 12 saniyede yenilenir. Volley müziği ilk etkileşimde başlar, maçta kısılır. CC0 sesler ve kesitleri AUDIO.md içinde.
 
 - Santra taktiği CFG.lineups, takım kariyeri taktiği PRO.plan ile saklanır. Sağlık paketleri marketten açılır, ürünler Kadro ekranında kullanılır.
 
 - Oyuncu kariyerinin başındaki stüdyoda Oyuncu, Yüz ve Stil sekmeleri bulunur. 3D önizleme sürüklenerek veya ok tuşlarıyla döner. Oyuncu kariyeri kaydı ancak Kariyere başla ile oluşur.
 
-- Takım kariyerinde ücretsiz tedavi ve enerji paketleri üçer ürün verir. PRO.supplies kayıtla saklanır. En iyi 7 sakatları dışarıda bırakıp mevki ve kondisyonu hesaba katar.
+- Takım kariyerinde tedavi paketi 75, enerji paketi 45 altına üçer ürün verir. PRO.supplies kayıtla saklanır. En iyi 7 sakatları dışarıda bırakıp mevki ve kondisyonu hesaba katar.
 
 - Ana menüden Hareketler ile 11 ders açılır. Ayarlanan tuşla veya ekran düğmesiyle dene. İlerleme ayarlara kaydedilir. Santra’da takım, saha ve ilk 7 seçilir.
 
@@ -45,12 +47,12 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Eski sekizli ligde başlamış sezonlar puan kaybetmeden biter. Yeni sezonlar 10 takımlı olur. Model bağlantıları önceki kodlarla korunur.
 
 - 3D oyuncularda yüz, göz kırpma, saç ve bant aynı kafa hareketini takip eder. Takım kariyerinde ilk 7 ve yedekler kadro sahasından yönetilir. Maç sonrası kondisyon ve sakatlıklar kaydedilir.
-- Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette ücretsiz kit ve enerji içeceği bulunur.
+- Takım kariyerinde saha ve yedek kartları sürüklenebilir. Kaleciler ayrı. Maç sonrası kondisyon azalır, oynamayanlar 24 puan toparlar. Sakatlık 1–2 maç sürer, markette tedavi ve enerji paketleri bulunur.
 - Kulüp sekmesi kaldırıldı. Kariyer özeti ve sıfırlama Lig sekmesinde.
 - Santra ayrı maç hazırlık ekranıdır. Ayarlarda oyun ve kayıtlar, görüntü, ses düzeyi ve tuş atamaları var. Ana menü efektleri kapatılabilir.
 - Oyuncu kariyeri başlangıcında beş referans ve 16 portreyi kullanan 3D görünüm editörü ve yüz profiline bağlı dört vücut tipi var. Fizik puanlarından bağımsızdır.
-- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Altın sınırsız, kadro doluyken paketler önizlemedir.
-- Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. Krampon, saç bandı ve bileklik kozmetiktir.
+- Oyuncu kariyeri kariyer oluşturulurken seçilen saha oyuncusuna kilitlenir. Q pas ister. Takım kariyeri ayrı _takim kayıt ve yedek anahtarlarında tüm kadroyu yönetir. Bakiye PRO.coins ile saklanır. Oyuncu paketlerinde deneme sürer, kadro doluyken paketler önizlemedir.
+- Oyuncu kariyerinde Ekipman mağazası, takım kariyerinde transfer ve paket marketi var. 18 ekipman bir kez satın alınır. Takılı ürünler maç özelliklerine +3 ile +5 arası bonus verir.
 - Paketlerde atlanabilir açılış ve nadirliğe göre efektli özellik kartı var.
 - 3D tribünlerde ön sıradaki seyirciler takım atkısı taşır ve golde hareketlenir.
 - Menüde demo simülasyonu durur. Kapak çizimi js/cover.png, logo js/wordmark.svg. Paketler görsel ve fiyat gösterir. Çekiliş oranları değişmedi.
@@ -236,3 +238,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-16, Codex: Paketleri ikiye ayrılan folyo ve kademeli sesle 4,15 saniyeye uzattım. Arka plansız oyuncu, kulüp arması, enderlik rengi ve altı özellikli kart ekledim.
 - 2026-12-16, Codex: Maça, özel şut ve pas izine, çalım ve Kapan efektlerine enderlik halesi ekledim. Gol tekrarında efektler maç zamanı ile eşleşiyor. Beş gol sevinci ve harekete göre kamera ekledim. Menü müziği kariyerde de çalar, paket ve maçta durur. Çim sürtünmesinin sesi kayış sonunda yumuşar.
 - 2026-12-17, Codex: Kartları genel puana bağladım, 10 İkonik oyuncu ekledim, auraları ayak hizasına indirdim ve kadrodan GLB seçimini kaldırdım.
+- 2026-12-17, Codex: Volley logosunu ve müziğini ekledim. Fikstür, forma, kulüp güçleri, isimler, karakterler, ücretli sağlık paketleri, açılış animasyonları ve ekipman bonuslarını güncelledim.

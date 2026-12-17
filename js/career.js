@@ -94,15 +94,18 @@ try {
 }
 readCareer();
 /* çift devreli fikstür (çember yöntemi): ikinci yarıda ev sahibi ve deplasman yer değiştirir */
-function mkFixtures(rng, n = KITS.length) {
+function mkFixtures(rng, n = KITS.length, team = PRO?.team ?? 0) {
   const ids = shufR([...Array(n).keys()], rng),
     R1 = [];
+  // Sabit takımı her hafta farklı tarafa koy. Dönen eşleşmelerde saha sırasını çift belirler.
+  const pivot=ids.indexOf(team);
+  if(pivot>=0)[ids[0],ids[pivot]]=[ids[pivot],ids[0]];
   for (let r = 0; r < n - 1; r++) {
     const w = [];
     for (let k = 0; k < n / 2; k++) {
       let a = ids[k],
         b = ids[n - 1 - k];
-      if ((r + k) % 2) [a, b] = [b, a];
+      if ((k===0?r:k) % 2) [a, b] = [b, a];
       w.push([a, b]);
     }
     R1.push(w);
@@ -183,7 +186,7 @@ function newPro(ti, draftOnly=false) {
     coins: 150,
     season: 1,
     week: 0,
-    fx: mkFixtures(rng),
+    fx: mkFixtures(rng,KITS.length,ti),
     tbl: newTbl(),
     last: null,
     lastRes: null,
@@ -254,7 +257,7 @@ function migrate3() {
     coins: PRO.coins || 0,
     season: PRO.season || 1,
     week: 0,
-    fx: mkFixtures(Math.random),
+    fx: mkFixtures(Math.random,KITS.length,kit),
     tbl: newTbl(),
     last: null,
     lastRes: null,
@@ -291,6 +294,10 @@ function validPro() {
   };
   PRO.squad = PRO.squad.filter(fixP).slice(0, SQMAX);
   if (PRO.squad.length < 7 || !PRO.squad.some((s) => s.pos === 'KL')) return false;
+  const hero=teamCareer?null:PRO.squad[PRO.xi?.[heroSlot()]];
+  const used=new Set(PRO.squad.map(p=>p.name));
+  const pool=shufR(NAMES,rngOf(PRO.seed||1)).filter(n=>!used.has(n));
+  for(const p of PRO.squad)if(p!==hero&&oldNames.includes(p.name))p.name=pool.pop();
   const xi = PRO.xi;
   if (
     !Array.isArray(xi) ||
@@ -320,6 +327,12 @@ function validPro() {
     PRO.tbl=newTbl();
   }
   PRO.week = CL(Math.floor(PRO.week), 0, PRO.fx.length - 1);
+  // Oynanmış haftaları sabit tut. Eski takvimde kalan haftaları saha sırasına göre diz.
+  const home=w=>w.some(([h])=>h===PRO.team);
+  for(let i=PRO.week||1;i<PRO.fx.length;i++){
+    const j=PRO.fx.findIndex((w,k)=>k>=i&&home(w)!==home(PRO.fx[i-1]));
+    if(j>i)PRO.fx.splice(i,0,PRO.fx.splice(j,1)[0]);
+  }
   return true;
 }
 function validateCareer(){
