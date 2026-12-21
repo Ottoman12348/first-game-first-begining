@@ -1,0 +1,20 @@
+# Oyunun telefondan açılan adresi (GitHub Pages): https://ottoman12348.github.io/first-game-first-begining/
+# main dalına her gönderimde gh-pages dalı main ile aynı yapılır, GitHub Pages siteyi oradan yeniler.
+name: Oyunu yayınla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages-sync
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push --force origin HEAD:refs/heads/gh-pages
