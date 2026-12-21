@@ -221,15 +221,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && S && !S.demo && !S.paused && S.phase !== 'over') togglePause();
 });
 for (const b of document.querySelectorAll('#tb button')) {
-  const k = b.dataset.k;
+  // Düğmenin tuşu duruma göre değişir (hud.js touchSync). Basıldığı andaki tuş bırakılırken de kullanılır.
   b.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    const k = (b.held = b.dataset.k);
     if (!K[k]) PR[k] = true;
     K[k] = true;
     b.setPointerCapture(e.pointerId);
   });
   const up = () => {
-    if (K[k]) {
+    const k = b.held;
+    b.held = null;
+    if (k && K[k]) {
       K[k] = false;
       UP[k] = true;
     }
@@ -276,6 +279,17 @@ for (const b of document.querySelectorAll('#tb button')) {
   joy.addEventListener('pointercancel', end);
 }
 
+/* Telefonda oyun yatay ve tam ekran açılır. Tarayıcı bunu yalnızca bir dokunuştan sonra izin verir; dikey tutulursa
+   "Telefonu yan çevir" ekranı çıkar (style.css #rotate). Android uygulamasında yön uygulama ayarından gelecek. */
+if (TOUCH) {
+  const landscape = () => {
+    const lock = () => screen.orientation?.lock?.('landscape').catch(() => {});
+    const d = document.documentElement;
+    if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(lock, () => {});
+    else lock();
+  };
+  addEventListener('pointerup', landscape, { capture: true });
+}
 syncMenuSound();
 introScreen();
 let last = performance.now();

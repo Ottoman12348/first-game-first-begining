@@ -25,6 +25,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Oyunun şu anki durumu (2026-12-17)
 
+- **Telefon (2026-12-21, ilk hedef Android):** dokunmatikte altı düğme var, görevi duruma göre değişir (`touchSync`, hud.js). Top bizdeyken Şut, Pas, Havadan (rakip kaleye 30 m'den yakın ve kanatta Orta), Çalım. Rakipte ya da boşta Kay, Pres, Değiş (solo kariyerde Pas iste). Top havadayken Kafa ve Kafa pası. Yetenek düğmesi oyuncunun tek özel yeteneğini kullanır, uygun değilse soluk görünür. Koş her zaman. Düğme basıldığı andaki tuşu bırakır (main.js). Telefonda ilk dokunuşta tam ekran ve yatay kilit istenir. Dikey tutulunca "Telefonu yan çevir" ekranı çıkar (#rotate). Klavye değişmedi.
 - Arayüz 6 dilde: Türkçe (varsayılan), İngilizce, Almanca, İspanyolca, Fransızca, Portekizce. İlk açılışta tarayıcı Türkçe değilse İngilizce gelir. Oyuncu ve kulüp adları, eski 'SÜPER AYAK' skor tabelası yazısı çevrilmez. Testler Chrome'u `--lang=tr` ile açar.
 
 - Oyunun adı Volley. Eski superayak kayıt anahtarları korunur. Normal zorluk, kulübe göre güç, dönüşümlü saha sırası ve maçlık forma seçimi var. Otomatik futbolcuların ad ve soyadı var. 3D editörde 16 temel profil, 12 stil kombinasyonu ve 5 öne çıkan yüz bulunur.
@@ -251,3 +252,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-17, Codex: Dolu kadroda paket önizlemesini kaldırdım. Maç öncesi sağlık ve enerji durumunu, mola istatistiklerini, 11 hareketin adını ve gösterimini yeniledim. Maç yazılarını sadeleştirip renk ve ışığı açtım.
 - 2026-12-21, Claude: Çok dilli arayüz eklendi (js/i18n.js, 534 satırlık 6 dilli tablo). Ayarlar → Oyun → Dil seçimi, CFG.lang kaydı ve sayfa yenilemeden dil değişimi. Menü, Santra, ayarlar, kariyer, market, paketler, maç içi yazılar, mola, maç sonu ve Hareket Okulu 5 dilde tarandı, Türkçe kalan metin 0.
 - 2026-12-21, Claude: Özel yetenekler oyunculara birer tane, mevkiye göre dağıtıldı (kanat ve orta saha: çalım/şut/pas, forvet: şut/çalım, defans: pas/savunma). Diğer yeteneklerin tuşu çalışmıyor, yetenek maçta, kadroda ve kartta görünüyor. Bilgisayar yalnızca kendi çalımını yapıyor.
+- 2026-12-21, Claude: Telefon kontrolleri sadeleşti: 13 düğme yerine görevi topun kimde olduğuna göre değişen 6 düğme (Şut/Kay, Pas/Pres, Havadan/Orta/Değiş, Çalım, Yetenek, Koş). Ver-kaç, Jilet Orta, Hilal ve Meteor Şut telefonda da kullanılıyor. Telefonda oyun tam ekran ve yatay açılıyor, dikeyde yan çevir uyarısı çıkıyor.

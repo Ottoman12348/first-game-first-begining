@@ -403,8 +403,38 @@ function txt(s, x, y, font, c, al = 'left') {
   ctx.textBaseline = 'middle';
   ctx.fillText(trText(s), x, y);
 }
-let tbFor=undefined;
-const TB_OZEL={KeyZ:'makas',KeyX:'rulet',KeyR:'terskose',KeyC:'gokkusagi',KeyB:'kapan',KeyA:'super'};
+/* Dokunmatik düğmeler (2026-12-21): altı düğme, görevi topun kimde olduğuna göre değişir.
+   Top bizde: Şut, Pas, Havadan (rakip ceza sahası yanında Orta), Çalım. Rakipte ya da boşta: Kay, Pres, Değiş.
+   Top havada: Kafa, Kafa pası. Yetenek düğmesi oyuncunun tek özel yeteneğini kullanır, uygun değilse soluk görünür.
+   Koş her zaman. Klavye tuşları değişmedi. */
+function touchSync(p){
+  const b=S.ball,own=b.owner,mine=!!p&&own===p,ours=!!p&&own?.t===p.t,air=!own&&b.z>1;
+  const wide=mine&&!p.gk&&Math.abs(oppGoalX(p.t)-p.x)<30&&Math.abs(p.y-FH/2)>11;
+  const lesson=S.lesson?.item,oz=lesson?lesson.id:p?.ozel?.[0];
+  let skill=null,ready=false;
+  if(oz){
+    const grp=Object.keys(OZEL_GRUP).find(g=>OZEL_GRUP[g].includes(oz));
+    skill=[lesson?lesson.key:ozelKey(oz),ozelName(oz)];
+    ready=!(OZEL[oz]&&p&&ozelLeft(p,oz)>0)&&(grp==='savunma'?!ours:oz==='vole'?air:mine);
+  }
+  const slots={
+    shot:mine?['KeyS','Şut']:air?['KeyS','Kafa']:['KeyS','Kay'],
+    pass:mine?['KeyD','Pas']:air?['KeyD','Kafa pası']:['KeyD','Pres'],
+    loft:mine?(wide?['KeyE','Orta']:['KeyW','Havadan']):S.solo?(ours?['KeyQ','Pas iste']:null):['KeyQ','Değiş'],
+    dribble:mine&&!p.gk?['Space','Çalım']:null,
+    skill,
+    sprint:['Sprint','Koş'],
+  };
+  for(const btn of document.querySelectorAll('#tb [data-slot]')){
+    const v=slots[btn.dataset.slot];
+    btn.style.visibility=v?'':'hidden';
+    if(!v)continue;
+    btn.dataset.k=v[0];
+    const label=trText(v[1]);
+    if(btn.textContent!==label)btn.textContent=label;
+    if(btn.dataset.slot==='skill')btn.style.opacity=ready?'':'.45';
+  }
+}
 function hud() {
   if (S.demo) return;
   const k = CL(W / 1050, 0.66, 1.15),
@@ -472,14 +502,7 @@ function hud() {
     }
     gauge(12,'Kondisyon',p.fit??100,ice);gauge(143,'Depar',p.stam,gold);
   }
-  // Dokunmatik düğmeler: kontrol edilen oyuncunun sahip olmadığı yetenekler soluk görünür.
-  if(mobile&&tbFor!==(S.lesson?null:p)){
-    tbFor=S.lesson?null:p;
-    for(const btn of document.querySelectorAll('#tb [data-k]')){
-      const id=TB_OZEL[btn.dataset.k];
-      if(id)btn.style.opacity=tbFor&&!hasOzel(tbFor,id)?'.35':'';
-    }
-  }
+  if(mobile)touchSync(p);
   const toastY = mobile ? h-150 : h-78;
   for(const tt of S.toasts){
     ctx.globalAlpha=CL((1.6-tt.t)/.4,0,1);

@@ -560,6 +560,9 @@ const I18N_ROWS = [
   ["Profil {0}", "Profile {0}", "Profil {0}", "Perfil {0}", "Profil {0}", "Perfil {0}"],
   ["{0} yeteneği: {1}", "{0}'s skill: {1}", "Fähigkeit von {0}: {1}", "Habilidad de {0}: {1}", "Compétence de {0} : {1}", "Habilidade de {0}: {1}"],
   ["Bu oyuncunun özel yeteneği yok", "This player has no special skill", "Dieser Spieler hat keine Spezialfähigkeit", "Este jugador no tiene habilidad especial", "Ce joueur n'a pas de compétence spéciale", "Este jogador não tem habilidade especial"],
+  ["Telefonu yan çevir", "Turn your phone sideways", "Drehe dein Handy quer", "Gira el teléfono", "Tourne ton téléphone", "Vire o celular"],
+  ["Volley yatay ekranda oynanır.", "Volley is played in landscape.", "Volley wird im Querformat gespielt.", "Volley se juega en horizontal.", "Volley se joue en paysage.", "Volley é jogado na horizontal."],
+  ["Pres", "Press", "Pressing", "Presión", "Presse", "Pressão"],
   ["Özel yetenek", "Special skill", "Spezialfähigkeit", "Habilidad especial", "Compétence spéciale", "Habilidade especial"],
   // Tekil biçimler
   ["1 galibiyet", "1 win", "1 Sieg", "1 victoria", "1 victoire", "1 vitória"],

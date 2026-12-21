@@ -279,7 +279,6 @@ function newMatch(mode) {
         ph: Math.random() * 6,
       });
   S.T = [mkTeam(0, ka, !demo, ra), mkTeam(1, kb, false, rb)];
-  $('#tb [data-k=KeyQ]').textContent=S.solo?'Pas iste':'Değiş';
   S.firstKick = S.T[Math.random() < 0.5 ? 0 : 1];
   kickoff(S.firstKick);
   cam.x = FW / 2;
