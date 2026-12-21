@@ -311,7 +311,7 @@ function drawBoard(y) {
     ctx.font = `${Math.round((bt - t) * 0.62)}px "Lilita One",Impact,sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(ADS[i % 6], (l + r) / 2, (t + bt) / 2 + 1);
+    ctx.fillText(trText(ADS[i % 6]), (l + r) / 2, (t + bt) / 2 + 1);
   }
   ctx.fillStyle = 'rgba(0,0,0,.35)';
   ctx.fillRect(SX(-8), SY(y, 0), SX(FW + 8) - SX(-8), 3);
@@ -355,7 +355,7 @@ function drawEndBoards() {
       ctx.font = `${Math.round(Math.min(u * 0.62, hgt * 0.16))}px "Lilita One",Impact,sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(ADS[(i + (s > 0 ? 3 : 0)) % 6], 0, 1);
+      ctx.fillText(trText(ADS[(i + (s > 0 ? 3 : 0)) % 6]), 0, 1);
       ctx.restore();
     }
   }

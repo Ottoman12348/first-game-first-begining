@@ -8,7 +8,7 @@ const controls={
 const assigned=action=>CFG.bindings?.[action]||action;
 function keyLabel(action){
  const k=assigned(action);
- return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Boşluk',ShiftLeft:'Shift'})[k]||k.replace(/^(Key|Digit)/,'');
+ return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:tr('Boşluk'),ShiftLeft:'Shift'})[k]||k.replace(/^(Key|Digit)/,'');
 }
 function gameCode(code){
  if(code==='ShiftRight')code='ShiftLeft';
@@ -25,7 +25,7 @@ $('#keyGrid').onclick=e=>{
  const button=e.target.closest('[data-bind]');
  if(!button)return;
  waiting=button.dataset.bind;
- renderKeys(controls[waiting]+' için tuşa bas. Esc ile vazgeçebilirsin.');
+ renderKeys(tr('{0} için tuşa bas. Esc ile vazgeçebilirsin.',trText(controls[waiting])));
 };
 window.addEventListener('keydown',e=>{
  if(!settingsDialog.open||!waiting)return;
@@ -41,7 +41,7 @@ window.addEventListener('keydown',e=>{
  CFG.bindings??={};
  if(other)CFG.bindings[other]=assigned(waiting);
  CFG.bindings[waiting]=code;
- const msg=other&&other!==waiting?controls[waiting]+' ile '+controls[other]+' tuşları yer değiştirdi.':'Tuş kaydedildi.';
+ const msg=other&&other!==waiting?tr('{0} ile {1} tuşları yer değiştirdi.',trText(controls[waiting]),trText(controls[other])):'Tuş kaydedildi.';
  save();waiting=null;renderKeys(msg);
 },true);
 $('#defaults').onclick=()=>{waiting=null;CFG.bindings={};save();renderKeys()};
@@ -65,3 +65,10 @@ $('#cycle').onchange=e=>{
   $('#menu').classList.toggle('static',!CFG.cycle);
   save();
 };
+// Dil seçimi: CFG.lang içinde saklanır, sayfa yenilenmeden uygulanır (js/i18n.js).
+const languageSelect=$('#language');
+languageSelect.innerHTML=LANGS.map(([code,name])=>`<option value="${code}" translate="no">${name}</option>`).join('');
+languageSelect.value=LANG;
+CFG.lang=LANG;
+languageSelect.onchange=()=>{setLang(languageSelect.value);save()};
+i18nRedraw.push(()=>{languageSelect.value=LANG;renderKeys();drawMenu();syncMenuSound();if($("#hub").classList.contains("on"))renderHub()});

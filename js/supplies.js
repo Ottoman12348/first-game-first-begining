@@ -50,7 +50,7 @@ function supplyAction(id,open,sp){
    PRO.coins=balance;PRO.supplies=old;[sp.injury,sp.fitness]=prior;
    return;
  }
- teamNotice=open?`Çantana ${s.qty} adet ${s.unit.toLocaleLowerCase('tr')} eklendi.`:sp.name+(id==='heal'?' tekrar oynayabilir.':' · Kondisyon %100');
+ teamNotice=open?tr('Çantana {0} adet {1} eklendi.',s.qty,LANG==='tr'?s.unit.toLocaleLowerCase('tr'):trText(s.unit)):id==='heal'?tr('{0} tekrar oynayabilir.',sp.name):sp.name+' · Kondisyon %100';
  renderHub();
  if(open){
    const pack=$('.medical .supply.'+id);

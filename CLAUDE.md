@@ -6,6 +6,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Dosyalar
 - `index.html`: giriş sayfası. style.css ve js/ altındaki dosyalar sırayla yüklenir. HTML5 Canvas ve düz JavaScript. Kurulum gerekmez.
+- `js/i18n.js`: çok dilli arayüz (Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce). `I18N_ROWS` içinde her satır `[Türkçe, en, de, es, fr, pt]`; anahtar Türkçe metnin kendisi. Ekrana yazılan metinler (sayfa, title/aria-label, tuval yazıları, banner, toast, confirm) otomatik çevrilir. **Yeni bir Türkçe metin eklersen buraya da satır ekle.** Sayılar `{0}` ile yazılır. Ad geçen cümlede `tr('{0} satılsın mı?', ad)` kullan. Dil `CFG.lang` içinde; Ayarlar → Oyun → Dil ile değişir, sayfa yenilenmez.
 - `KARAKTER_GORSEL_REHBERI.md`: kullanıcı için yapay zekâ ile oyuncu yüzü üretme rehberi.
 - `MESHY_OYUNCU_KOMUTLARI.md`: 19 oyuncu tipi için Meshy'de tam boy chibi futbolcu görseli komutları. Meshy API'si ücretsiz planda görev oluşturmuyor (402).
 - Kayıtlar tarayıcının localStorage'ında: `superayak` (ayarlar), `superayak_kariyer` (kariyer, sürüm 3), `superayak_kariyer_yedek` (bozuk kayıt yedeği).
@@ -23,6 +24,8 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Pas testleri: demo maçta takım topu doğal olarak alınca pas attır, topu kimin aldığını say. Topu rastgele bir oyuncuya ışınlamak yanıltıcı sonuç verir.
 
 ## Oyunun şu anki durumu (2026-12-17)
+
+- Arayüz 6 dilde: Türkçe (varsayılan), İngilizce, Almanca, İspanyolca, Fransızca, Portekizce. İlk açılışta tarayıcı Türkçe değilse İngilizce gelir. Oyuncu ve kulüp adları, eski 'SÜPER AYAK' skor tabelası yazısı çevrilmez. Testler Chrome'u `--lang=tr` ile açar.
 
 - Oyunun adı Volley. Eski superayak kayıt anahtarları korunur. Normal zorluk, kulübe göre güç, dönüşümlü saha sırası ve maçlık forma seçimi var. Otomatik futbolcuların ad ve soyadı var. 3D editörde 16 temel profil, 12 stil kombinasyonu ve 5 öne çıkan yüz bulunur.
 
@@ -245,3 +248,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-17, Codex: Gol tezahüratını küçük stadyum havası için kısalttım, alkış ve uzaktan iki ıslık ekledim.
 - 2026-12-17, Codex: Takım kariyeri marketine dolu kadro uyarısı, yedeklere geçiş ve paket önizlemesi için onay ekledim.
 - 2026-12-17, Codex: Dolu kadroda paket önizlemesini kaldırdım. Maç öncesi sağlık ve enerji durumunu, mola istatistiklerini, 11 hareketin adını ve gösterimini yeniledim. Maç yazılarını sadeleştirip renk ve ışığı açtım.
+- 2026-12-21, Claude: Çok dilli arayüz eklendi (js/i18n.js, 534 satırlık 6 dilli tablo). Ayarlar → Oyun → Dil seçimi, CFG.lang kaydı ve sayfa yenilemeden dil değişimi. Menü, Santra, ayarlar, kariyer, market, paketler, maç içi yazılar, mola, maç sonu ve Hareket Okulu 5 dilde tarandı, Türkçe kalan metin 0.

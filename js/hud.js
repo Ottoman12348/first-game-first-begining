@@ -401,7 +401,7 @@ function txt(s, x, y, font, c, al = 'left') {
   ctx.fillStyle = c;
   ctx.textAlign = al;
   ctx.textBaseline = 'middle';
-  ctx.fillText(s, x, y);
+  ctx.fillText(trText(s), x, y);
 }
 function hud() {
   if (S.demo) return;
@@ -433,7 +433,7 @@ function hud() {
   if(S.lesson){
     const {item,hits}=S.lesson;
     panel(14,69,298,29,dark);
-    txt(item.name+(hits?'   ✓  '+hits+' başarılı':'   /   '+keyLabel(item.key)+' ile dene'),30,83,
+    txt(item.name+(hits?'   ✓  '+tr('{0} başarılı',hits):'   /   '+tr('{0} ile dene',keyLabel(item.key))),30,83,
       '850 14px "Segoe UI Variable",system-ui',hits?'#70ffd0':'#fff');
   }else if(training){
     panel(14,69,302,29,dark);
@@ -472,8 +472,8 @@ function hud() {
       S.solo&&own?.t===A?[['KeyQ','Pas iste'],['ShiftLeft','Depar']]:
       [['KeyB',OZEL.kapan.ad],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
     let x=w-14;
-    for(const [key,label] of [...list,['KeyP','Mola']].reverse()){
-      const cap=keyLabel(key);
+    for(const [key,text] of [...list,['KeyP','Mola']].reverse()){
+      const cap=keyLabel(key),label=trText(text);
       ctx.font='800 13px "Segoe UI Variable",system-ui';
       const keyW=Math.max(22,ctx.measureText(cap).width+9);
       const wid=ctx.measureText(label).width+keyW+24;

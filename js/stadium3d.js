@@ -393,7 +393,7 @@ function makeStadium3D({ T, V, scene, node, mesh, batch, paint, plane, dispose }
       c.textAlign = 'center';
       for (let i = 0; i < 4; i++)
         c.fillText(
-          i % 2 ? '◆    SÜPER LİG    ◆' : th.ad.toUpperCase(),
+          i % 2 ? trText('◆    SÜPER LİG    ◆') : th.ad.toUpperCase(),
           256 + i * 512,
           64,
           470,

@@ -135,7 +135,7 @@ function careerEnd() {
       if (PRO.squad.length < SQMAX) {
         PRO.squad.push(np);
         HNEW = np;
-        msg += ' · Ödül: ' + RAR[np.rar].ad + ' ' + np.name;
+        msg += ' · ' + tr('Ödül: {0} {1}', trText(RAR[np.rar].ad), np.name);
       } else {
         bonus += sellOf(np);
         PRO.coins += sellOf(np);

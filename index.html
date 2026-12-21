@@ -15,11 +15,11 @@
 <link rel="preload" as="image" href="js/cover.png">
 </head>
 <body>
-<noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#06140a;color:#fff;font:700 18px sans-serif;text-align:center;padding:24px">Bu oyun JavaScript ile çalışır.<br>Dosyaya çift tıklayıp Chrome veya Edge ile aç.</div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#06140a;color:#fff;font:700 18px sans-serif;text-align:center;padding:24px">Bu oyun JavaScript ile çalışır.<br>Dosyaya çift tıklayıp Chrome veya Edge ile aç.<br><br>This game needs JavaScript. Open the file in Chrome or Edge.</div></noscript>
 <div id="boot" role="status">
  <div class="burst"></div>
  <img class="gameLogo" alt="Volley" src="js/wordmark.svg">
- <div class="loadMeter"><div></div><p id="bootText">Oyun hazırlanıyor</p></div>
+ <div class="loadMeter"><div></div><p id="bootText" data-i18n>Oyun hazırlanıyor</p></div>
 </div>
 <canvas id="stadium" aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
@@ -45,7 +45,7 @@
  <main class="playMenu">
   <h1><img class="gameLogo" src="js/wordmark.svg" alt="Volley"></h1>
   <nav aria-label="Oyun modları">
-   <button id="start" class="playMode featured"><svg class="glyph"><use href="#i-ball"/></svg><span>Santra</span><svg class="glyph next"><use href="#i-arrow" x="-12"/><use href="#i-arrow"/></svg></button>
+   <button id="start" class="playMode featured"><svg class="glyph"><use href="#i-ball"/></svg><span data-i18n>Santra</span><svg class="glyph next"><use href="#i-arrow" x="-12"/><use href="#i-arrow"/></svg></button>
    <button id="toHub" class="playMode"><svg class="glyph"><use href="#i-jersey"/></svg><span>Oyuncu kariyeri<small id="hubSub"></small></span><svg class="glyph next"><use href="#i-arrow"/></svg></button>
    <button id="toTeam" class="playMode"><svg class="glyph"><use href="#i-tactics"/></svg><span>Takım kariyeri<small id="teamSub"></small></span><svg class="glyph next"><use href="#i-arrow"/></svg></button>
    <div class="subModes">
@@ -56,24 +56,25 @@
  </main>
 </div>
 <dialog id="academy" aria-labelledby="lessonTitle">
- <header><h2 id="lessonTitle">Hareket Okulu</h2><button class="mini" id="closeLessons">Ana menü</button></header>
+ <header><h2 id="lessonTitle" data-i18n>Hareket Okulu</h2><button class="mini" id="closeLessons" data-i18n>Ana menü</button></header>
  <div class="lessonLayout"><div id="lessons"></div><article id="lesson"></article></div>
 </dialog>
-<div id="drillPad" hidden><button id="tryMove"></button><button id="resetMove">Tekrar</button><button id="exitMove">Dersler</button></div>
+<div id="drillPad" hidden><button id="tryMove"></button><button id="resetMove" data-i18n>Tekrar</button><button id="exitMove" data-i18n>Dersler</button></div>
 <dialog id="settings" aria-labelledby="settingsTitle">
- <header><h2 id="settingsTitle">Ayarlar</h2><button id="closeSettings" class="mini">Geri dön</button></header>
- <nav><button data-page="options">Oyun</button><button data-page="displayPrefs">Görüntü</button><button data-page="soundPrefs">Ses</button><button data-page="controls">Tuşlar</button></nav>
+ <header><h2 id="settingsTitle" data-i18n>Ayarlar</h2><button id="closeSettings" class="mini" data-i18n>Geri dön</button></header>
+ <nav><button data-page="options" data-i18n>Oyun</button><button data-page="displayPrefs" data-i18n>Görüntü</button><button data-page="soundPrefs" data-i18n>Ses</button><button data-page="controls" data-i18n>Tuşlar</button></nav>
  <section id="options">
+  <div class="lab" data-i18n>Dil</div><div class="skr"><select class="mini" id="language" aria-label="Dil"></select></div>
   <label><input type="checkbox" id="tips"> Antrenmanda tuş ipuçları</label>
   <label><input type="checkbox" id="cycle"> Ana menü efektleri</label>
-  <div class="lab">Kariyer kayıtları</div>
-   <div class="skr"><label for="slots">Kayıt</label><select class="mini" id="slots"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option></select><select class="mini" aria-label="Yedek türü" id="saveMode"><option value="player">Oyuncu</option><option value="team">Takım</option></select><button class="mini" id="restore">Önceki kayda dön</button></div>
+  <div class="lab" data-i18n>Kariyer kayıtları</div>
+   <div class="skr"><label for="slots" data-i18n>Kayıt</label><select class="mini" id="slots"><option value="1" data-i18n>Yuva 1</option><option value="2" data-i18n>Yuva 2</option><option value="3" data-i18n>Yuva 3</option></select><select class="mini" aria-label="Yedek türü" id="saveMode"><option value="player" data-i18n>Oyuncu</option><option value="team" data-i18n>Takım</option></select><button class="mini" id="restore" data-i18n>Önceki kayda dön</button></div>
 </section>
  <section id="displayPrefs" hidden>
-  <div class="lab">Grafik kalitesi</div><div class="seg" id="graphics"></div>
+  <div class="lab" data-i18n>Grafik kalitesi</div><div class="seg" id="graphics"></div>
   <p class="desc" id="graphicsNote"></p>
-  <div class="lab">Kamera açısı</div><div class="seg" id="angle"></div>
-  <div class="lab">Kamera uzaklığı</div><div class="seg" id="zoom"></div>
+  <div class="lab" data-i18n>Kamera açısı</div><div class="seg" id="angle"></div>
+  <div class="lab" data-i18n>Kamera uzaklığı</div><div class="seg" id="zoom"></div>
  </section>
  <section id="soundPrefs" hidden>
   <label><input type="checkbox" id="sound"> Oyun sesleri</label>
@@ -82,62 +83,62 @@
   <input type="range" id="volume" min="0" max="100" step="5">
  </section>
  <section id="controls" hidden>
- <p id="keyNote" role="status">Değiştireceğin komutu seç ve yeni tuşa bas.</p>
- <div id="keyGrid"></div><button class="mini" id="defaults">Varsayılan tuşlara dön</button>
+ <p id="keyNote" role="status" data-i18n>Değiştireceğin komutu seç ve yeni tuşa bas.</p>
+ <div id="keyGrid"></div><button class="mini" id="defaults" data-i18n>Varsayılan tuşlara dön</button>
  </section>
 </dialog>
 <dialog id="santra" aria-labelledby="santraTitle">
- <header><h2 id="santraTitle">Santra</h2><button id="closeSantra" class="mini">Ana menü</button></header>
+ <header><h2 id="santraTitle" data-i18n>Santra</h2><button id="closeSantra" class="mini" data-i18n>Ana menü</button></header>
  <div class="versus"><strong id="homeName"></strong><em>VS</em><strong id="awayName"></strong></div>
  <section id="setup">
-  <div><div class="lab">Takımın</div><div class="teams" id="teams"></div></div>
-  <div><div class="lab">Rakip</div><div class="teams" id="opps"></div></div>
-  <div><div class="lab">Maç süresi</div><div class="seg" id="dur"></div></div>
+  <div><div class="lab" data-i18n>Takımın</div><div class="teams" id="teams"></div></div>
+  <div><div class="lab" data-i18n>Rakip</div><div class="teams" id="opps"></div></div>
+  <div><div class="lab" data-i18n>Maç süresi</div><div class="seg" id="dur"></div></div>
  </section>
- <div class="lab">Stadyum</div><div class="ths" id="ths"></div>
- <div class="kickoffActions"><button id="clubs"><svg class="glyph"><use href="#i-tactics"/></svg> Dizilişi düzenle</button><button class="go" id="launch">Maça başla　▶</button></div>
+ <div class="lab" data-i18n>Stadyum</div><div class="ths" id="ths"></div>
+ <div class="kickoffActions"><button id="clubs"><svg class="glyph"><use href="#i-tactics"/></svg> Dizilişi düzenle</button><button class="go" id="launch" data-i18n>Maça başla　▶</button></div>
 </dialog>
-<div id="pause" class="ov"><div class="card"><h2>Mola</h2><div id="management"></div><div class="btns"><button class="pri" id="resume">Devam et</button><button id="quit1">Ana menü</button></div></div></div>
+<div id="pause" class="ov"><div class="card"><h2 data-i18n>Mola</h2><div id="management"></div><div class="btns"><button class="pri" id="resume" data-i18n>Devam et</button><button id="quit1" data-i18n>Ana menü</button></div></div></div>
 
 <section id="cinema" hidden aria-label="3D gol tekrarı">
   <strong id="filmTitle"></strong>
   <div class="filmBar">
     <input type="range" id="filmSeek" min="0" max="1000" step="1" aria-label="Tekrar zamanı">
-    <button id="filmToggle" class="mini y">Duraklat</button>
-    <button id="filmAngle" class="mini" title="Kamera değiştir">Şut kamerası</button>
-    <button id="filmExit" class="mini">Sonuçlara dön</button>
+    <button id="filmToggle" class="mini y" data-i18n>Duraklat</button>
+    <button id="filmAngle" class="mini" title="Kamera değiştir" data-i18n>Şut kamerası</button>
+    <button id="filmExit" class="mini" data-i18n>Sonuçlara dön</button>
   </div>
 </section>
 <div id="end" class="ov"><div class="card">
- <h2>Maç bitti</h2>
+ <h2 data-i18n>Maç bitti</h2>
  <div class="score" id="eScore"></div>
  <div class="res" id="eRes"></div>
  <div id="highlights"></div><div class="rows" id="eRows"></div><div id="eRate"></div>
  <div class="rw" id="eRew"></div>
- <div class="btns"><button class="pri" id="again">Rövanş</button><button id="quit2">Ana menü</button></div>
+ <div class="btns"><button class="pri" id="again" data-i18n>Rövanş</button><button id="quit2" data-i18n>Ana menü</button></div>
 </div></div>
 
 <div id="hub" class="ov"><div class="hw" id="hubIn"></div></div>
 
 <div id="edit" class="ov" role="dialog" aria-modal="true" aria-labelledby="edTitle"><div class="ed">
- <header class="studioHeader"><div><small>OYUNCU KARİYERİ</small><h2 id="edTitle">Futbolcunu oluştur</h2></div><strong id="edClub"></strong></header>
+ <header class="studioHeader"><div><small data-i18n>OYUNCU KARİYERİ</small><h2 id="edTitle" data-i18n>Futbolcunu oluştur</h2></div><strong id="edClub"></strong></header>
  <div class="edl">
   <div class="podium"><canvas id="edCv" width="576" height="624" tabindex="0" aria-label="Futbolcu önizlemesi. Sürükleyerek veya yön tuşlarıyla çevir."></canvas>
    <div id="edCaption"></div>
   </div>
-  <div id="edViews"><button data-view="0">Ön</button><button data-view="1.57">Yan</button><button data-view="3.14">Arka</button><button data-view="face">Yüz</button></div>
+  <div id="edViews"><button data-view="0" data-i18n>Ön</button><button data-view="1.57" data-i18n>Yan</button><button data-view="3.14" data-i18n>Arka</button><button data-view="face" data-i18n>Yüz</button></div>
   <small id="edInfo"></small>
  </div>
  <div class="edr">
-  <div id="edTabs" role="group" aria-label="Futbolcu ayarları"><button data-panel="player">Oyuncu</button><button data-panel="faces">Yüz</button><button data-panel="style">Stil</button></div>
+  <div id="edTabs" role="group" aria-label="Futbolcu ayarları"><button data-panel="player" data-i18n>Oyuncu</button><button data-panel="faces" data-i18n>Yüz</button><button data-panel="style" data-i18n>Stil</button></div>
   <div class="studioForm"><label id="edLabel">Forma adı<input id="edName" maxlength="24" autocomplete="off"></label><div id="edBody"></div></div>
  </div>
- <div class="btns edb"><button id="edCancel">Kulüp seçimine dön</button><button id="edRnd">Rastgele görünüm</button><button class="pri" id="edSave">Kariyere başla</button></div>
+ <div class="btns edb"><button id="edCancel" data-i18n>Kulüp seçimine dön</button><button id="edRnd" data-i18n>Rastgele görünüm</button><button class="pri" id="edSave" data-i18n>Kariyere başla</button></div>
 </div></div>
 
 <div id="touch" class="ov">
  <div id="joy"><div id="knob"><i></i></div></div>
- <div id="tb"><button data-k="KeyZ">Makas</button><button data-k="KeyX">Rulet</button><button data-k="KeyR">Gölge</button><button data-k="KeyC">Anka</button><button data-k="Space">Çalım</button><button data-k="KeyQ">Değiş</button><button data-k="KeyE">Orta</button><button data-k="KeyW">Havadan</button><button data-k="Sprint">Koş</button><button data-k="KeyD">Pas</button><button data-k="KeyB">Kapan</button><button data-k="KeyS">Şut</button><button data-k="KeyA">Roket</button></div>
+ <div id="tb"><button data-k="KeyZ" data-i18n>Makas</button><button data-k="KeyX" data-i18n>Rulet</button><button data-k="KeyR" data-i18n>Gölge</button><button data-k="KeyC" data-i18n>Anka</button><button data-k="Space" data-i18n>Çalım</button><button data-k="KeyQ" data-i18n>Değiş</button><button data-k="KeyE" data-i18n>Orta</button><button data-k="KeyW" data-i18n>Havadan</button><button data-k="Sprint" data-i18n>Koş</button><button data-k="KeyD" data-i18n>Pas</button><button data-k="KeyB" data-i18n>Kapan</button><button data-k="KeyS" data-i18n>Şut</button><button data-k="KeyA" data-i18n>Roket</button></div>
  <button id="tp" aria-label="Mola">II</button>
 </div>
 
@@ -157,6 +158,7 @@
 <button hidden id="saveWarning" role="alert" onclick="this.hidden=true"></button>
 <img id="backAtlas" src="js/backs.png" alt="" hidden>
 <img id="headAtlas" alt="" hidden>
+<script src="js/i18n.js"></script>
 <script src="js/headSource.js"></script>
 <script src="js/core.js"></script>
 <script src="js/crests.js"></script>

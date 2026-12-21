@@ -165,7 +165,7 @@ function pRow(s, j, sel, lab) {
 }
 function tblHTML() {
   const rk = rankTbl();
-  return `<table class="ltb"><tr><th>#</th><th class="tl">Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${rk
+  return `<table class="ltb"><tr><th>#</th><th class="tl">Takım</th>${['O','G','B','M','Av','P'].map(h=>`<th>${tr(h)}</th>`).join('')}</tr>${rk
     .map((ti, n) => {
       const r = PRO.tbl[ti],
         k = ti === PRO.team ? myKit() : KITS[ti];
@@ -209,7 +209,7 @@ function hubHTML() {
         c = trainCost(v),
         full = v >= cap || (sp.rar === 4 && ovr(sp) >= 94);
       return `<div class="st"><span>${k==='kon'?'Dayanıklılık':STATDEF[k]}</span><span class="sb"><i style="width:${v}%;background:${stCol(v)}"></i><b style="left:${cap}%"></b></span><span class="v" title="Maç puanı ${effective[k]}">${v}${effective[k]>v?`<sup style="color:#6aefcf">+${effective[k]-v}</sup>`:''}</span>
-  <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${STATDEF[k]} puan ver">+1</button>
+  <button class="mini y" data-a="pt" data-k="${k}" ${!sp.pts || full ? 'disabled' : ''} aria-label="${tr('{0} puan ver',trText(STATDEF[k]))}">+1</button>
   <button class="mini" data-a="tr" data-k="${k}" ${full ? 'disabled' : ''} title="Antrenman">${full ? 'Tavan' : coinTx(c)}</button></div>`;
     })
     .join('');
@@ -237,7 +237,7 @@ function hubHTML() {
     (p, k) =>
       `<div class="pk tier${k}">
          <div class="foil"><img alt="${p.ad}"><i aria-hidden="true">${'★'.repeat(k+1)}</i></div>
-         <button class="mini y" data-a="pack" ${full?'disabled':''} data-p="${k}" aria-label="${p.ad} aç, ${p.cost} altın"
+         <button class="mini y" data-a="pack" ${full?'disabled':''} data-p="${k}" aria-label="${tr('{0} aç, {1} altın',trText(p.ad),p.cost)}"
            >${coinTx(p.cost)}</button>
        </div>`,
   ).join('');
@@ -299,7 +299,7 @@ function hubHTML() {
    ${promo}</div>
 </div>`,
     league:`<div class="stack"><div class="box"><h3>PUAN DURUMU</h3>${PRO.tbl.length<KITS.length?'<p class="desc">Mevcut sezonun puanları korundu. Gelecek sezon lig 10 takıma çıkacak.</p>':''}${lastS}${tblHTML()}
-  ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · Şampiyon ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
+  ${PRO.history?.length ? `<details><summary>Son sezonlar</summary>${PRO.history.map((h) => `<p class="desc">Sezon ${h.season} · ${h.pos}. sıra · ${tr('Şampiyon')} ${KITS[h.champion].ad}</p>`).join('')}</details>` : ''}</div>
 ${lr}<div class="box historyBox"><details><summary>${myKit().ad} · Kariyer geçmişi ve kayıt</summary><p>Şampiyonluk · ${PRO.cups}</p><div class="desc">${PRO.played} maç · ${PRO.won} galibiyet · ${PRO.drawn} beraberlik · ${PRO.played - PRO.won - PRO.drawn} yenilgi · ${PRO.goals} gol</div>
    <div style="margin-top:10px" class="skr"><button class="mini" data-a="reset">Kariyeri sıfırla</button><span class="conf${HCONF ? ' on' : ''}">Emin misin? Tüm ilerleme silinir. <button class="mini y" data-a="reset2">Evet, sil</button><button class="mini" data-a="reset0">Vazgeç</button></span></div></details></div></div><div class="box"><h3>FİKSTÜR</h3><ol class="rounds">${schedule}</ol></div>`,
     market:!teamCareer?(careerPage==='market'?gearShop(sp):''):`${supplyShelf()}
@@ -479,7 +479,7 @@ $('#hubIn').onclick = (e) => {
     }
   } else if (a === 'sell') {
     swapFrom=null;teamNotice='';
-    if (PRO.xi.indexOf(HSEL) < 0 && PRO.squad.length > SQMIN && confirm(sp.name + ' satılsın mı?')) {
+    if (PRO.xi.indexOf(HSEL) < 0 && PRO.squad.length > SQMIN && confirm(tr('{0} satılsın mı?', sp.name))) {
       PRO.coins += sellOf(sp);
       PRO.squad.splice(HSEL, 1);
       PRO.xi = PRO.xi.map((j) => (j > HSEL ? j - 1 : j));

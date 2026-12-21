@@ -81,7 +81,7 @@ function pausePanel(slot=S.ctrl?.i??4, reserve=-1, benchOpen=false){
       ${porHTML('b'+j,36,36,'h')}<span>${esc(sp.name)}<small>${sp.pos} · ${queued?'Girecek':unavailable(sp)?'Sakat':'%'+readiness(sp)}</small></span>
       <b>${ovr(sp)}</b></button>`;
   }).join('');
-  const hint=change?'İlk duraklamada '+esc(shortName(target.name))+' girecek':
+  const hint=change?tr('İlk duraklamada {0} girecek',esc(shortName(target.name))):
     S.off.length+S.pendingSubs.length>=3?'Değişiklik hakkı doldu':active.sub?'Oyuna yeni girdi':
     ready?esc(shortName(active.name))+' → '+esc(shortName(target.name)):'Sahadan bir oyuncu ve yedek seç';
   management.innerHTML=`   <div class="matchBoard"><div class="turf">${field}</div><aside>

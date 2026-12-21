@@ -9,6 +9,9 @@ let out=[];try{
 if(WANT3D&&!world3D)throw Error('WebGL unavailable');
 if(!WANT3D&&world3D)throw Error('Expected Canvas fallback');
 if(!$('#menu #learn')||$('#menu #clubs')||$('#fixture')||!$('.coverArt'))throw Error('lobby');
+if(LANG!=='tr')throw Error('test language '+LANG);
+setLang('en');if($('#practice').textContent.trim()!=='Training'||trText('HAFTA 3 / 18')!=='WEEK 3 / 18'||tr('{0} satılsın mı?','Leon Vega')!=='Sell Leon Vega?')throw Error('i18n en');
+setLang('tr');if($('#practice').textContent.trim()!=='Antrenman'||$('#settingsTitle').textContent!=='Ayarlar')throw Error('i18n tr');
 const wasMute=!!CFG.mute;
 $('#menuSound').click();if(!!CFG.mute===wasMute)throw Error('sound');$('#menuSound').click();
 SFX.play=SFX.init=()=>{};
@@ -526,7 +529,7 @@ if(!validPro()||PRO.played!==18||PRO.season!==2)throw Error('reload');
 G.openHub();G.startCareer();G.render(0);
 if(document.querySelector('#errBox'))throw Error(document.querySelector('#errTx').textContent);
 }catch(e){out.push(e.stack)}document.body.innerText='RESULT'+JSON.stringify(out)+'DONE'</script></body>""".replace("WANT3D",str("--webgl" in sys.argv).lower()).replace("BALANCE",str("--balance" in sys.argv).lower()).replace("DURATION","180" if "--season" in sys.argv else "4")),encoding='utf8')
- r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-webgl','--no-first-run','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=480)
+ r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--use-angle=swiftshader' if '--webgl' in sys.argv else '--disable-webgl','--no-first-run','--lang=tr','--user-data-dir='+d+'/profile','--dump-dom',p.as_uri()],capture_output=True,timeout=480)
  results=re.findall('RESULT(.*?)DONE',r.stdout.decode('utf8','replace'),re.S)
  assert results,r.stderr[-500:]
  data=json.loads(results[-1])

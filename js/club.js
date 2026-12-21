@@ -28,7 +28,7 @@ function buy(i) {
   const { sp, cost } = offer;
   let no = 13;
   while (PRO.squad.some((p) => p.no === no)) no++;
-  if (!confirm(sp.name + ' için ' + cost + ' altın · Ücretsiz transfer edilsin mi?')) return;
+  if (!confirm(tr('{0} için {1} altın', sp.name, cost) + ' · Ücretsiz transfer edilsin mi?')) return;
 
   (PRO.signed ??= []).push(i);
   PRO.squad.push({ ...sp, no, lvl: 1, xp: 0, pts: 0 });

@@ -360,10 +360,10 @@ function confetti(x, y) {
     });
 }
 function banner(tx, c, sub, sm) {
-  S.banners = [{ tx, c, sub, t: 0, d: sm ? 1.3 : 1.7, sm }];
+  S.banners = [{ tx: trText(tx), c, sub: sub && trText(sub), t: 0, d: sm ? 1.3 : 1.7, sm }];
 }
 function toast(tx) {
-  S.toasts = [{ tx, t: 0 }];
+  S.toasts = [{ tx: trText(tx), t: 0 }];
 }
 function slow(to, d) {
   S.slowTo = to;
