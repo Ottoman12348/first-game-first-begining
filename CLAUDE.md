@@ -146,7 +146,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - Değişiklik yapmadan önce dosyayı yeniden oku, Codex onu az önce değiştirmiş olabilir.
 - Her değişiklikten sonra aşağıdaki "Son değişiklikler" bölümüne tarih, "Claude" ve kısa açıklama içeren bir satır ekle.
 - Bu projede yaptığın her değişiklikten sonra açıklayıcı bir mesajla Git commit’i at. Yalnızca kendi değişikliklerini ve ilgili CLAUDE.md kaydını commit’e dahil et.
-- Her commit mesajının başına değişikliği yapan Codex ise `[Codex]`, Claude ise `[Claude]` yaz. Bir boşluk bırakıp değişikliği açıkla.
+- Commit mesajına doğrudan değişikliğin açıklamasıyla başla. Araç etiketi, otomatik imza veya yapay zekâ ortak yazar satırı ekleme. Depodaki Git yazar ayarlarını kullan, komut satırından değiştirme.
 - Commit’ten sonra `git push` ile GitHub’a da gönder. Kullanıcı değişikliklerin GitHub’da görünmesini istiyor. Gönderim başarısız olursa kullanıcıya sade bir dille söyle.
 - Her oyun güncellemesinden sonra son yanıtta güncel `index.html` dosyasını tıklanabilir bağlantı olarak göster.
 
@@ -255,3 +255,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-21, Claude: Özel yetenekler oyunculara birer tane, mevkiye göre dağıtıldı (kanat ve orta saha: çalım/şut/pas, forvet: şut/çalım, defans: pas/savunma). Diğer yeteneklerin tuşu çalışmıyor, yetenek maçta, kadroda ve kartta görünüyor. Bilgisayar yalnızca kendi çalımını yapıyor.
 - 2026-12-21, Claude: Telefon kontrolleri sadeleşti: 13 düğme yerine görevi topun kimde olduğuna göre değişen 6 düğme (Şut/Kay, Pas/Pres, Havadan/Orta/Değiş, Çalım, Yetenek, Koş). Ver-kaç, Jilet Orta, Hilal ve Meteor Şut telefonda da kullanılıyor. Telefonda oyun tam ekran ve yatay açılıyor, dikeyde yan çevir uyarısı çıkıyor.
 - 2026-12-21, Claude: Oyun GitHub Pages'te yayınlandı (https://ottoman12348.github.io/first-game-first-begining/), main'e her gönderimde kendiliğinden güncellenir. Maç açılışında boş Yetenek düğmesi gizlendi.
+- 2026-12-21, Codex: Commit başlıklarından araç etiketleri kaldırıldı ve otomatik ortak yazar kaydı kapatıldı.
