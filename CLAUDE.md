@@ -13,6 +13,7 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 
 ## Çalıştırma ve test
 - Kullanıcı oyunu Chrome'da `index.html`'e çift tıklayarak açar.
+- Telefondan açılan adres (GitHub Pages, herkese açık): https://ottoman12348.github.io/first-game-first-begining/ . `.github/workflows/pages.yml` main'e her gönderimde `gh-pages` dalını main ile eşitler, site yaklaşık 1 dakikada yenilenir. `gh-pages` dalına elle commit atma.
 - Uygulamanın tarayıcı panelinde `file://` adresiyle açılınca JS çalışmaz. Önizleme için `.claude/launch.json` içindeki "super-ayak" sunucusunu kullan: http://localhost:8765.
 - Chrome testi: proje kökünde python test.py (kısa kontrol), python test.py --webgl (3D kameralar ve tekrar), python test.py --season (18 tam maç), python test.py --balance (24 eşit kadrolu maç).
 - Test kancaları:
@@ -253,3 +254,4 @@ Bu proje Goley bot projesiyle ilgili değil. Oyun özgündür, var olan bir oyun
 - 2026-12-21, Claude: Çok dilli arayüz eklendi (js/i18n.js, 534 satırlık 6 dilli tablo). Ayarlar → Oyun → Dil seçimi, CFG.lang kaydı ve sayfa yenilemeden dil değişimi. Menü, Santra, ayarlar, kariyer, market, paketler, maç içi yazılar, mola, maç sonu ve Hareket Okulu 5 dilde tarandı, Türkçe kalan metin 0.
 - 2026-12-21, Claude: Özel yetenekler oyunculara birer tane, mevkiye göre dağıtıldı (kanat ve orta saha: çalım/şut/pas, forvet: şut/çalım, defans: pas/savunma). Diğer yeteneklerin tuşu çalışmıyor, yetenek maçta, kadroda ve kartta görünüyor. Bilgisayar yalnızca kendi çalımını yapıyor.
 - 2026-12-21, Claude: Telefon kontrolleri sadeleşti: 13 düğme yerine görevi topun kimde olduğuna göre değişen 6 düğme (Şut/Kay, Pas/Pres, Havadan/Orta/Değiş, Çalım, Yetenek, Koş). Ver-kaç, Jilet Orta, Hilal ve Meteor Şut telefonda da kullanılıyor. Telefonda oyun tam ekran ve yatay açılıyor, dikeyde yan çevir uyarısı çıkıyor.
+- 2026-12-21, Claude: Oyun GitHub Pages'te yayınlandı (https://ottoman12348.github.io/first-game-first-begining/), main'e her gönderimde kendiliğinden güncellenir. Maç açılışında boş Yetenek düğmesi gizlendi.
