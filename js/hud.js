@@ -403,6 +403,8 @@ function txt(s, x, y, font, c, al = 'left') {
   ctx.textBaseline = 'middle';
   ctx.fillText(trText(s), x, y);
 }
+let tbFor=undefined;
+const TB_OZEL={KeyZ:'makas',KeyX:'rulet',KeyR:'terskose',KeyC:'gokkusagi',KeyB:'kapan',KeyA:'super'};
 function hud() {
   if (S.demo) return;
   const k = CL(W / 1050, 0.66, 1.15),
@@ -447,6 +449,21 @@ function hud() {
     txt('#'+p.num+'  '+shortName(p.name),x+63,y+19,'italic 900 18px "Segoe UI Variable",system-ui','#fff');
     txt(String(p.ovr),x+255,y+20,'italic 1000 23px "Segoe UI Variable",system-ui',RAR[p.rar].ink || RAR[p.rar].c,'right');
     txt(ROLE[p.f.r],x+63,y+41,'750 12px "Segoe UI Variable",system-ui','#c1d6f0');
+    // Oyuncunun tek özel yeteneği: panelin üstünde küçük bir şerit (tuş, ad, bekleme süresi).
+    const oz=p.ozel?.[0];
+    if(oz){
+      const left=OZEL[oz]?Math.ceil(ozelLeft(p,oz)):0,
+        cap=keyLabel(ozelKey(oz)),
+        label=trText(ozelName(oz))+(left>0?'  '+left+' sn':'');
+      ctx.font='900 11px "Segoe UI Variable",system-ui';
+      const keyW=Math.max(18,ctx.measureText(cap).width+8);
+      ctx.font='800 12px "Segoe UI Variable",system-ui';
+      const wid=Math.min(273,keyW+ctx.measureText(trText(label)).width+22);
+      panel(x,y-27,wid,23,dark,7);
+      panel(x+5,y-23,keyW,15,left>0?'#8aa0bd':'#ffd36b',3);
+      txt(cap,x+5+keyW/2,y-15,'900 11px "Segoe UI Variable",system-ui','#05152e','center');
+      txt(label,x+keyW+12,y-15,'800 12px "Segoe UI Variable",system-ui',left>0?'#8aa0bd':'#ffe9a8');
+    }
     function gauge(left,name,value,lit){
       txt(name,x+left,y+63,'800 11px "Segoe UI Variable",system-ui','#ccddf4');
       panel(x+left+62,y+60,57,6,'#ffffff27',3);
@@ -454,6 +471,14 @@ function hud() {
       if(a>0)panel(x+left+62,y+60,a*57,6,value<33?'#ff7547':lit,Math.min(a*31,3));
     }
     gauge(12,'Kondisyon',p.fit??100,ice);gauge(143,'Depar',p.stam,gold);
+  }
+  // Dokunmatik düğmeler: kontrol edilen oyuncunun sahip olmadığı yetenekler soluk görünür.
+  if(mobile&&tbFor!==(S.lesson?null:p)){
+    tbFor=S.lesson?null:p;
+    for(const btn of document.querySelectorAll('#tb [data-k]')){
+      const id=TB_OZEL[btn.dataset.k];
+      if(id)btn.style.opacity=tbFor&&!hasOzel(tbFor,id)?'.35':'';
+    }
   }
   const toastY = mobile ? h-150 : h-78;
   for(const tt of S.toasts){
@@ -470,7 +495,7 @@ function hud() {
       [['KeyD','Pas'],['KeyW','Havadan'],['KeyS','Şut']]:
       S.ball.z>1&&!own?[['KeyS','Kafa / vole'],['KeyD','Kafa pası']]:
       S.solo&&own?.t===A?[['KeyQ','Pas iste'],['ShiftLeft','Depar']]:
-      [['KeyB',OZEL.kapan.ad],['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
+      [...(p&&hasOzel(p,'kapan')?[['KeyB',OZEL.kapan.ad]]:[]),['KeyS','Kay'],[S.solo?'ShiftLeft':'KeyQ',S.solo?'Depar':'Değiştir']];
     let x=w-14;
     for(const [key,text] of [...list,['KeyP','Mola']].reverse()){
       const cap=keyLabel(key),label=trText(text);

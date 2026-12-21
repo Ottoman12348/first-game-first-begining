@@ -12,7 +12,9 @@
    - Ölü yaprak (H): top yükselir, en yüksek noktadan sonra sertçe aşağı düşer ve hafifçe titreyerek üst köşeye iner.
    - Vole (S, havadaki topa): tam yukarıdan düşen top yere değmeden sert vurulur.
    Kafa vuruşu özel hareket değil, herkes vurur: top havadayken S kaleye, D arkadaşa kafa (headNow). */
-const OZEL_HERKES = true;
+/* 2026-12-21: her saha oyuncusunun tek bir özel yeteneği var, mevkisine göre (ozelOf). OZEL_HERKES=true yaparsan
+   test için herkes hepsini kullanır. Hareket Okulu'nda (S.lesson) her ders kendi hareketini açar. */
+const OZEL_HERKES = false;
 const OZEL = {
   super: { ad: 'Roket Şut', key: 'KeyA', cd: 25 },
   verkac: { ad: 'Şimşek Duvarı', key: 'KeyF', cd: 6 },
@@ -22,7 +24,46 @@ const OZEL = {
   kapan: { ad: 'Buz Kapanı', key: 'KeyB', cd: 12 },
   vole: { ad: 'Yıldırım Vole', key: 'KeyS', cd: 3 },
 };
-const hasOzel = (p, id) => !p.gk && (OZEL_HERKES || !!p.ozel?.includes(id));
+/* Yetenek grupları ve mevkilere göre havuzlar. Kanat ve orta saha: çalım, şut, pas. Forvet: şut, çalım.
+   Defans: pas, savunma. Kaleci yetenek almaz. */
+const OZEL_GRUP = {
+  calim: ['makas', 'rulet', 'terskose', 'gokkusagi'],
+  sut: ['super', 'falso', 'yaprak', 'vole'],
+  pas: ['verkac', 'kesme'],
+  savunma: ['kapan'],
+};
+const OZEL_MEVKI = { DEF: ['pas', 'savunma'], KAN: ['calim', 'sut', 'pas'], MO: ['calim', 'sut', 'pas'], FV: ['sut', 'calim'] };
+// Grubu seçerken bakılan özellik: çalım puanı yüksek olan çoğunlukla çalım, şut puanı yüksek olan şut yeteneği alır.
+const OZEL_STAT = { calim: 'cal', sut: 'sut', pas: 'pas', savunma: 'def' };
+/* Oyuncunun tek özel yeteneği. Kayıtta sp.ozel varsa ve mevkiye uygunsa o kullanılır (kartlar ileride elle dağıtılınca).
+   Yoksa ad, tip ve mevkiden sabit olarak hesaplanır: aynı oyuncu her maçta, kayıt değişmeden aynı yeteneği alır. */
+function ozelOf(sp, slotPos) {
+  const pos = sp.pos || slotPos;
+  const grp = OZEL_MEVKI[pos];
+  if (!grp) return null;
+  const ok = grp.flatMap((g) => OZEL_GRUP[g]);
+  const own = [].concat(sp.ozel || []).find((id) => ok.includes(id));
+  if (own) return own;
+  const h = hashS((sp.name || '') + '|' + (sp.ty || '') + '|' + pos);
+  const st = sp.st || {};
+  const w = grp.map((g) => Math.max(10, st[OZEL_STAT[g]] || 50) ** 2);
+  let r = ((h % 10007) / 10007) * w.reduce((a, b) => a + b, 0),
+    k = 0;
+  while (k < w.length - 1 && r >= w[k]) r -= w[k++];
+  const list = OZEL_GRUP[grp[k]];
+  return list[Math.floor(h / 10007) % list.length];
+}
+const ozelName = (id) => (OZEL[id] || MOVES[id])?.ad || '';
+const ozelKey = (id) => OZEL[id]?.key || { makas: 'KeyZ', rulet: 'KeyX', terskose: 'KeyR', gokkusagi: 'KeyC' }[id];
+const hasOzel = (p, id) =>
+  !p.gk && (OZEL_HERKES || S?.lesson?.item?.id === id || !!p.ozel?.includes(id));
+/* Kullanıcı sahip olmadığı yeteneğin tuşuna basınca oyuncunun kendi yeteneği hatırlatılır. */
+function ozelHint(p) {
+  if (!ozelHum(p) || S.lesson || S.time < (S.ozHintT || 0)) return;
+  S.ozHintT = S.time + 2.5;
+  const id = p.ozel?.[0];
+  toast(id ? tr('{0} yeteneği: {1}', shortName(p.name), ozelName(id)) + ' (' + keyLabel(ozelKey(id)) + ')' : tr('Bu oyuncunun özel yeteneği yok'));
+}
 const ozelLeft = (p, id) => Math.max(0, (p.ozCd?.[id] || 0) - S.time);
 function ozelUse(p, id) {
   flare(p,id,id==='kapan'?.78:1.15);
@@ -30,8 +71,9 @@ function ozelUse(p, id) {
   (p.ozCd ??= {})[id] = S.time + OZEL[id].cd;
 }
 function ozelCan(p, id) {
-  const ready=hasOzel(p,id)&&ozelLeft(p,id)<=0;
+  const has=hasOzel(p,id),ready=has&&ozelLeft(p,id)<=0;
   if(!ready)SFX.play('no');
+  if(!has)ozelHint(p);
   return ready;
 }
 const ozelHum = (p) => p.t.human && !S.demo && (!S.solo || S.ctrl === p);

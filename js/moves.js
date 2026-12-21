@@ -105,6 +105,13 @@ function startMove(p, id, side) {
     b = S.ball;
   if (!M || b.owner !== p || p.move || p.strike || p.gk || S.phase !== 'live') return false;
   if (S.time < (p.nextMove || 0) || p.stun > 0 || p.slide > 0 || p.rec > 0 || p.lunge > 0) return false;
+  // Çalım özel yetenektir: oyuncu yalnızca kendi çalımını yapabilir (specials.js hasOzel).
+  if (!hasOzel(p, id)) {
+    SFX.play('no');
+    ozelHint(p);
+    p.nextMove = S.time + 0.4;
+    return false;
+  }
   const fx = p.fx,
     fy = p.fy;
   if (!side) {
@@ -279,5 +286,11 @@ function aiMove(p, dt) {
           : r < 0.5
             ? 'makas'
             : 'terskose';
+  // Oyuncu yalnızca kendi çalım yeteneğini kullanır; çalım yeteneği olmayan bilgisayar oyuncusu özel çalım yapmaz.
+  if (!hasOzel(p, id)) {
+    const own = p.ozel?.find((k) => MOVES[k]);
+    if (!own || (own === 'gokkusagi' && !(qd > 2.2 && HY(p.vx, p.vy) > 4))) return false;
+    return startMove(p, own);
+  }
   return startMove(p, id);
 }

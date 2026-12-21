@@ -558,6 +558,9 @@ const I18N_ROWS = [
   ["Çevirmek için futbolcuyu sürükle", "Drag the player to rotate", "Ziehe den Spieler zum Drehen", "Arrastra al jugador para girarlo", "Glisse le joueur pour le faire pivoter", "Arraste o jogador para girar"],
   ["Sakatlık yok", "No injury", "Keine Verletzung", "Sin lesión", "Pas de blessure", "Sem lesão"],
   ["Profil {0}", "Profile {0}", "Profil {0}", "Perfil {0}", "Profil {0}", "Perfil {0}"],
+  ["{0} yeteneği: {1}", "{0}'s skill: {1}", "Fähigkeit von {0}: {1}", "Habilidad de {0}: {1}", "Compétence de {0} : {1}", "Habilidade de {0}: {1}"],
+  ["Bu oyuncunun özel yeteneği yok", "This player has no special skill", "Dieser Spieler hat keine Spezialfähigkeit", "Este jugador no tiene habilidad especial", "Ce joueur n'a pas de compétence spéciale", "Este jogador não tem habilidade especial"],
+  ["Özel yetenek", "Special skill", "Spezialfähigkeit", "Habilidad especial", "Compétence spéciale", "Habilidade especial"],
   // Tekil biçimler
   ["1 galibiyet", "1 win", "1 Sieg", "1 victoria", "1 victoire", "1 vitória"],
   ["1 beraberlik", "1 draw", "1 Unentschieden", "1 empate", "1 nul", "1 empate"],

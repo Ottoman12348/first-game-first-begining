@@ -160,7 +160,7 @@ const tyName = (s) => (TYPES[s.ty] ? TYPES[s.ty].ad : '');
 function pRow(s, j, sel, lab) {
   const r = RAR[s.rar];
   return `<button class="pr${sel ? ' sel' : ''}" style="--rc:${r.c}" data-a="sel" data-i="${j}"><span class="pf">${porHTML('r' + j, 42, 42, 'h')}<i>${s.no}</i></span>
- <span class="pn">${esc(s.name)} ${rarTag(s.rar)}${s.pts ? `<span class="badge">+${s.pts}</span>` : ''}<small>${lab} · ${tyName(s)}</small><span class="xpb"><i style="width:${Math.min(100, (s.xp / xpNeed(s.lvl)) * 100)}%"></i></span></span>
+ <span class="pn">${esc(s.name)} ${rarTag(s.rar)}${s.pts ? `<span class="badge">+${s.pts}</span>` : ''}<small>${lab} · ${tyName(s)}${ozelOf(s) ? ` · <span style="white-space:nowrap">★ ${ozelName(ozelOf(s))}</span>` : ''}</small><span class="xpb"><i style="width:${Math.min(100, (s.xp / xpNeed(s.lvl)) * 100)}%"></i></span></span>
  <span class="lv">Seviye ${s.lvl}</span><span class="ov2" style="color:${r.ink || r.c}">${ovr(s)}</span></button>`;
 }
 function tblHTML() {

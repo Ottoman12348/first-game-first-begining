@@ -50,6 +50,8 @@ function mkPlayer(t, i, sp) {
     f,
     gk: i === 0,
     sk: i === 0 ? null : sp.sk || null,
+    // Tek özel yetenek, mevkiye göre (specials.js ozelOf).
+    ozel: i === 0 ? [] : [ozelOf(sp, SLOTPOS[i])].filter(Boolean),
     skl: sp.skl || 1,
     rar: sp.rar || 0,
     lvl: sp.lvl || 1,

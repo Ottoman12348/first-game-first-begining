@@ -24,6 +24,7 @@ function rewardHTML(s,view=false){
  </article>
  <div class="ability"><small>${tag}</small><h2>${tyName(s)}</h2><p>${TYPES[s.ty].d}</p>
  <div class="roleBadge">${POS[s.pos].ad}　·　Seviye ${s.lvl||1}</div>
+ ${ozelOf(s)?`<div class="roleBadge">Özel yetenek: ${ozelName(ozelOf(s))} (${keyLabel(ozelKey(ozelOf(s)))})</div>`:''}
  <button class="mini y" data-a="keep">${view?'Kapat':careerPage==='market'?'Markete dön':'Devam et'}</button></div>
  </section></div></dialog>`;
 }

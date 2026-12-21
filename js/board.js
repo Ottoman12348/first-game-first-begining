@@ -89,7 +89,7 @@ function boardCard(j,slot=-1){
   const fit=readiness(sp),hurt=unavailable(sp);
   const status=hurt?'✚ '+sp.injury+' maç':'%'+fit;
   return `<button data-rarity="${sp.rar}" class="footballer ${boardCanSwap(draft.selected,j)?'possible':''}" data-player="${j}" draggable="true"
-    aria-pressed="${draft.selected===j}" title="${esc(sp.name)} · ${tyName(sp)} · ${healthLabel(sp)}"
+    aria-pressed="${draft.selected===j}" title="${esc(sp.name)} · ${tyName(sp)}${ozelOf(sp)?' · '+ozelName(ozelOf(sp)):''} · ${healthLabel(sp)}"
     style="${where}--club:${draft.kit.c1};--rim:${RAR[sp.rar].c};--fit:${fit}%;--bar:${hurt?'#ff867b':fit<65?'#ffcd54':'#50f4bc'}">
     <span>${sp.pos} <strong>${ovr(sp)}</strong></span>
     ${porHTML('r'+j,68,68,'h')}<b>${esc(shortName(sp.name))}</b>
