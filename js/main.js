@@ -266,12 +266,18 @@ for (const b of document.querySelectorAll('#tb button')) {
     }
     JOY.x = dx;
     JOY.y = dy;
-    knob.firstChild.style.transform = `translate(${dx * 32}px,${dy * 32}px)`;
+    // Joystick halkanın dışına (65 px) çekilirse oyuncu depar atar; Koş düğmesi yok (2026-12-21).
+    const run = n > JOY_RUN;
+    K.Sprint = run;
+    knob.classList.toggle('run', run);
+    knob.firstChild.style.transform = `translate(${dx * (run ? 44 : 32)}px,${dy * (run ? 44 : 32)}px)`;
   });
   const end = (e) => {
     if (e.pointerId !== id) return;
     id = null;
     JOY.x = JOY.y = 0;
+    K.Sprint = false;
+    knob.classList.remove('run');
     knob.style.display = 'none';
     knob.firstChild.style.transform = '';
   };

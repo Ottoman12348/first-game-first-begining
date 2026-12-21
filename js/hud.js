@@ -406,7 +406,8 @@ function txt(s, x, y, font, c, al = 'left') {
 /* Dokunmatik düğmeler (2026-12-21): altı düğme, görevi topun kimde olduğuna göre değişir.
    Top bizde: Şut, Pas, Havadan (rakip ceza sahası yanında Orta), Çalım. Rakipte ya da boşta: Kay, Pres, Değiş.
    Top havada: Kafa, Kafa pası. Yetenek düğmesi oyuncunun tek özel yeteneğini kullanır, uygun değilse soluk görünür.
-   Koş her zaman. Klavye tuşları değişmedi. */
+   Depar joystick'i sonuna kadar çekince (main.js). Oyuncu değiştirme düğmesi yok: kontrol kendiliğinden geçer
+   (simulation.js autoSwitch). Klavye tuşları değişmedi. */
 function touchSync(p){
   const b=S.ball,own=b.owner,mine=!!p&&own===p,ours=!!p&&own?.t===p.t,air=!own&&b.z>1;
   const wide=mine&&!p.gk&&Math.abs(oppGoalX(p.t)-p.x)<30&&Math.abs(p.y-FH/2)>11;
@@ -420,10 +421,9 @@ function touchSync(p){
   const slots={
     shot:mine?['KeyS','Şut']:air?['KeyS','Kafa']:['KeyS','Kay'],
     pass:mine?['KeyD','Pas']:air?['KeyD','Kafa pası']:['KeyD','Pres'],
-    loft:mine?(wide?['KeyE','Orta']:['KeyW','Havadan']):S.solo?(ours?['KeyQ','Pas iste']:null):['KeyQ','Değiş'],
+    loft:mine?(wide?['KeyE','Orta']:['KeyW','Havadan']):S.solo&&ours?['KeyQ','Pas iste']:null,
     dribble:mine&&!p.gk?['Space','Çalım']:null,
     skill,
-    sprint:['Sprint','Koş'],
   };
   for(const btn of document.querySelectorAll('#tb [data-slot]')){
     const v=slots[btn.dataset.slot];

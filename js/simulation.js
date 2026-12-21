@@ -3,7 +3,8 @@
 const K = {},
   PR = {},
   UP = {},
-  JOY = { x: 0, y: 0 };
+  JOY = { x: 0, y: 0 },
+  JOY_RUN = 1.3; // joystick bu kadar (yarıçapın 1,3 katı) çekilince depar
 const inVec = () => {
   const x = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0) + JOY.x,
     y = (K.ArrowDown ? 1 : 0) - (K.ArrowUp ? 1 : 0) + JOY.y,
@@ -208,6 +209,9 @@ function human(p, dt) {
     }
   }
 }
+// Otomatik oyuncu değiştirme ayarları: geçiş eşiği (puan), geçişten sonra bekleme (sn), eski oyuncuya dönmeme süresi
+// (sn) ve rakibin önünde durma avantajı (m).
+const SWITCH = { hyst: 1.5, wait: 0.5, back: 2.5, front: 6 };
 function autoSwitch(dt) {
   if (S.solo || S.demo || !S.ctrl) return;
   S.swT -= dt;
@@ -216,18 +220,49 @@ function autoSwitch(dt) {
   if (b.owner && b.owner.t === h) return;
   if (b.intended && b.intended.t === h) return;
   if (S.swT > 0) return;
-  // Basit kural (2026-12-15): top bizde değilken kontrol topa en yakın oyuncudadır. Oyuncu kayarken, düşmüşken
-  // ya da ayak uzatırken değişmez; diğer oyuncu belirgin şekilde (3 m) daha yakınsa geçer.
+  // Kural (2026-12-21, kullanıcı isteği): top bizde değilken kontrol, rakibin önünde (rakiple kalemizin arasında)
+  // duran oyuncuya, öyle biri yoksa rakibe en yakın oyuncuya geçer (defScore). Oyuncu kayarken, düşmüşken ya da
+  // ayak uzatırken değişmez; yeni oyuncu belirgin şekilde daha uygunsa geçer (SWITCH).
   const c = S.ctrl;
   if (c.slide > 0 || c.lunge > 0 || c.fall > 0) return;
-  const best = nearestMate(c, true);
-  if (!best || best === c) return;
-  const cur = HY(c.x - b.x, c.y - b.y),
-    bd = HY(best.x - b.x, best.y - b.y);
-  if (c.gk || c.stun > 0 || bd < cur - 3) {
-    S.ctrl = best;
-    S.swT = 0.6;
+  let best = null,
+    bs = 1e9;
+  for (const q of h.pl) {
+    if (q.gk) continue;
+    const s = defScore(q);
+    if (s < bs) {
+      bs = s;
+      best = q;
+    }
   }
+  if (!best || best === c) return;
+  // Aynı rakibe karşı az önce bırakılan oyuncuya 2,5 sn geri dönülmez (kontrol iki oyuncu arasında titremesin).
+  const tg = b.owner || b.intended || null,
+    sw = S.swBack;
+  if (sw && sw.p === best && sw.tg === tg && S.time < sw.until && !c.gk && !(c.stun > 0)) return;
+  if (c.gk || c.stun > 0 || bs < defScore(c) - SWITCH.hyst) {
+    S.swBack = { p: c, tg, until: S.time + SWITCH.back };
+    S.ctrl = best;
+    S.swT = SWITCH.wait;
+  }
+}
+/* Savunmada kontrol puanı (küçük olan seçilir). Hedef: topu süren rakip, pas yoldaysa pası alacak rakip, yoksa top.
+   Rakibin önünde, yani rakipten kalemize doğru 0,5-14 m ileride ve o çizgiye 3-5 m'den yakın duran oyuncu 6 m'ye kadar avantaj alır. */
+function defScore(q) {
+  const b = S.ball,
+    o = b.owner && b.owner.t !== q.t ? b.owner : b.intended && b.intended.t !== q.t ? b.intended : null,
+    tx = o ? o.x : b.x,
+    ty = o ? o.y : b.y,
+    d = HY(q.x - tx, q.y - ty);
+  if (!o) return d;
+  const gx = ownGoalX(q.t) - tx,
+    gy = FH / 2 - ty,
+    gl = HY(gx, gy) || 1,
+    along = ((q.x - tx) * gx + (q.y - ty) * gy) / gl,
+    lat = Math.abs((q.x - tx) * gy - (q.y - ty) * gx) / gl;
+  // Avantaj yumuşak geçişlidir: sınırda duran oyuncu yüzünden kontrol iki oyuncu arasında gidip gelmesin.
+  const w = CL((5 - lat) / 2, 0, 1) * CL((along - 0.3) / 1.5, 0, 1) * CL((15 - along) / 3, 0, 1);
+  return d - SWITCH.front * w;
 }
 /* Topa en yakın saha oyuncusu (kaleci hariç). withSelf false ise şu an kontrol edilen oyuncu sayılmaz. */
 function nearestMate(c, withSelf) {

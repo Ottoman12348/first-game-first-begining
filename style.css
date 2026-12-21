@@ -261,6 +261,12 @@ kbd {
   border: 3px solid rgba(255, 255, 255, 0.35);
   display: none;
 }
+#knob.run {
+  border-color: rgba(255, 210, 63, 0.85);
+}
+#knob.run i {
+  background: rgba(255, 210, 63, 0.8);
+}
 #knob i {
   position: absolute;
   left: 50%;
